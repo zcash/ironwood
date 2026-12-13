@@ -73,6 +73,8 @@ and this project adheres to Rust's notion of
   `deployedAcceptsRawBytes_to_bytes`, a restatement of `DeployedAcceptsRawBytes`'s definition.
 
 ### Changed
+- BLAKE2b now processes long messages in linear time without changing transcript or verifying-key
+  digests.
 - `scripts/regenerate-fingerprint-fixtures.sh` fetches the pinned Orchard commit by SHA when
   `refs/pull/544/head` has moved past it, and names the pin in its failure otherwise.
 - `Describes` takes the designated canonical key and the verifier-used key, and
