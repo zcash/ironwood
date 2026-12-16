@@ -232,6 +232,14 @@ shapes its start is strictly after the owner's first token. -/
 def rangeStartsInside (outer inner : DeclarationRange) : Bool :=
   positionLT outer.pos inner.pos && positionLE inner.pos outer.endPos
 
+/-- The module that a private name belongs to, read from the name: a private name is its
+module's name between a `_private` component and a numeric one, then the name as written. -/
+def privateNameModule? (n : Name) : Option Name :=
+  match n.components with
+  | `_private :: rest =>
+    some ((rest.takeWhile fun c => !(c matches .num ..)).foldl Name.append Name.anonymous)
+  | _ => none
+
 /-- The `native_decide` axioms genuinely owned by `owner`: each must occur in the owner's own
 transitive axiom footprint, have the compiler-generated owner prefix, come from the same module,
 and start inside the owner's declaration. The range condition distinguishes an auxiliary emitted
@@ -245,6 +253,15 @@ def nativeAxiomsOwnedBy (owner : Name) : CommandElabM (Array Name) := do
     let sameModule := env.getModuleIdxFor? owner == env.getModuleIdxFor? ax
     let ownerRanges? ← findDeclarationRanges? owner
     let axRanges? ← findDeclarationRanges? ax
+    -- In a module the auxiliary axiom is private, and so is its source range: an importer sees
+    -- it only through the owning module's private scope. Say so, and name the import, instead
+    -- of reporting an axiom whose position could not be read as one emitted elsewhere.
+    if axRanges?.isNone then
+      let hint := match privateNameModule? ax with
+        | some m => s!": add `import all {m}` to this file"
+        | none => ""
+      throwError "the source range of '{ax}', which looks like a native_decide axiom owned by \
+        '{owner}', is not visible here{hint}"
     let rangeValid := match ownerRanges?, axRanges? with
       | some ownerRanges, some axRanges => rangeStartsInside ownerRanges.range axRanges.range
       | _, _ => false

@@ -25,6 +25,21 @@ public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
 public meta import Zcash.Snark.Fixtures.SingleAction.Honest.ProofBytes
 public meta import Zcash.Snark.Fixtures.PinnedKey
 public meta import Zcash.Meta.AxiomCheck
+-- The modules that own the compiled checks pinned below: the census reads where each
+-- check's axiom was emitted, which is in its owner's private scope.
+import all Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+import all Zcash.Snark.Fixtures.SingleAction.Honest.Negative
+import all Zcash.Snark.Fixtures.SingleAction.Honest.Negative.Sweep
+import all Zcash.Snark.Fixtures.SingleAction.Honest.StaticChecks
+import all Zcash.Snark.Fixtures.SingleAction.Honest.VkMatch
+import all Zcash.Snark.Keygen.Certificate
+import all CompElliptic.Curves.PastaOrder
+import all CompElliptic.Fields.Pasta
+import all Zcash.Snark.Fixtures.PinnedKey
+import all Zcash.Snark.Fixtures.SingleAction.Honest.FiatShamir
+import all Zcash.Snark.Fixtures.SingleAction.Honest.ProofBytes
+import all Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
+import all Zcash.Snark.Keygen.InstanceCapture
 
 @[expose] public section
 
@@ -388,10 +403,10 @@ assert_axioms Zcash.Snark.Fixture.nonInteractiveFingerprint_matches_derived_inpu
 /-- info: 'Zcash.Snark.Fixture.nonInteractiveFingerprint_matches_derived' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
+ Zcash.Snark.Keygen.certificate._native.native_decide.ax_1_1,
  Zcash.Snark.Fixture.deriveChallenges_matches_captured_schedule._native.native_decide.ax_1_1,
  Zcash.Snark.Fixture.fingerprint_matches._native.native_decide.ax_1_1,
  Zcash.Snark.Fixture.instance_commitments_derived._native.native_decide.ax_1_1,
- Zcash.Snark.Keygen.certificate._native.native_decide.ax_1_1,
  CompElliptic.Curves.Pasta.Pallas.q_nsmul_Gpt._native.native_decide.ax_1_1,
  CompElliptic.Curves.Pasta.Vesta.p_nsmul_Gpt._native.native_decide.ax_1_1] -/
 #guard_msgs (whitespace := lax) in

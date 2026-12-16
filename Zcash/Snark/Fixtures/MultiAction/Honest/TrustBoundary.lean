@@ -34,6 +34,21 @@ public meta import Zcash.Snark.Fixtures.PostNu63
 public meta import Zcash.Snark.Fixtures.MultiAction.Honest.Transcript
 public meta import Zcash.Snark.Fixtures.MultiAction.Honest.ProofBytes
 public meta import Zcash.Meta.AxiomCheck
+-- The modules that own the compiled checks pinned below: the census reads where each
+-- check's axiom was emitted, which is in its owner's private scope.
+import all Zcash.Snark.Soundness.Action.AdaptiveStatementCost
+import all Zcash.Snark.Fixtures.MultiAction.Honest.Fixture
+import all Zcash.Snark.Fixtures.MultiAction.Honest.Negative
+import all Zcash.Snark.Fixtures.MultiAction.Honest.Negative.Sweep
+import all CompElliptic.Curves.PastaOrder
+import all CompElliptic.Fields.Pasta
+import all Zcash.Snark.Fixtures.MultiAction.Honest.Degree
+import all Zcash.Snark.Fixtures.MultiAction.Honest.FiatShamir
+import all Zcash.Snark.Fixtures.MultiAction.Honest.ProofBytes
+import all Zcash.Snark.Fixtures.MultiAction.Honest.Transcript
+import all Zcash.Snark.Fixtures.PostNu63
+import all Zcash.Snark.Fixtures.SingleAction.Honest.StaticChecks
+import all Zcash.Snark.Keygen.Certificate
 
 @[expose] public section
 
@@ -685,14 +700,14 @@ assert_axioms Zcash.Snark.FixtureMax.straightLineConstraintFailure_prob_le_at_co
 /-- info: 'Zcash.Snark.Fixture2.nonInteractiveFingerprint_matches_derived' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
- Zcash.Snark.Fixture2.deriveChallenges_matches_captured_schedule._native.native_decide.ax_1_1,
- Zcash.Snark.Fixture2.fingerprint_matches._native.native_decide.ax_1_1,
- Zcash.Snark.Fixture2.instance_commitments_derived._native.native_decide.ax_1_1,
- Zcash.Snark.Keygen.certificate._native.native_decide.ax_1_1,
  Zcash.Snark.PostNu63Fixture.captures_use_same_fixedCommitments._native.native_decide.ax_1_1,
  Zcash.Snark.PostNu63Fixture.captures_use_same_permutationCommonCommitments._native.native_decide.ax_1_1,
  Zcash.Snark.PostNu63Fixture.captures_use_same_ursG._native.native_decide.ax_1_1,
  Zcash.Snark.PostNu63Fixture.captures_use_same_wu._native.native_decide.ax_1_1,
+ Zcash.Snark.Keygen.certificate._native.native_decide.ax_1_1,
+ Zcash.Snark.Fixture2.deriveChallenges_matches_captured_schedule._native.native_decide.ax_1_1,
+ Zcash.Snark.Fixture2.fingerprint_matches._native.native_decide.ax_1_1,
+ Zcash.Snark.Fixture2.instance_commitments_derived._native.native_decide.ax_1_1,
  CompElliptic.Curves.Pasta.Pallas.q_nsmul_Gpt._native.native_decide.ax_1_1,
  CompElliptic.Curves.Pasta.Vesta.p_nsmul_Gpt._native.native_decide.ax_1_1] -/
 #guard_msgs (whitespace := lax) in

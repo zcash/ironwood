@@ -187,6 +187,12 @@ public meta import Zcash.Snark.Soundness.Action.DeploymentRecord
 public meta import Zcash.Security.GroupHash.Indiff
 public meta import Zcash.Security.GroupHash.Pasta
 public meta import Zcash.Security.GroupHash.TwoOracle
+-- The modules that own the compiled checks pinned below: the census reads where each
+-- check's axiom was emitted, which is in its owner's private scope.
+import all CompElliptic.Curves.PastaOrder
+import all CompElliptic.Fields.Pasta
+import all Zcash.Snark.Fixtures.SingleAction.Honest.StaticChecks
+import all Zcash.Snark.Keygen.Certificate
 
 @[expose] public section
 
