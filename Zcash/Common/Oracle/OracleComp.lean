@@ -652,10 +652,8 @@ theorem sum_table_fiber_blind {T F : Type*} [Fintype T] [DecidableEq T] [Fintype
     (fun O hO => ?_) (fun O hO => ?_) (fun O hO => ?_) (fun O hO => ?_) (fun O hO => ?_)
   · simp
   · simp
-  · dsimp only
-    rw [Function.update_idem, ← (Finset.mem_filter.mp hO).2, Function.update_eq_self]
-  · dsimp only
-    rw [Function.update_idem, ← (Finset.mem_filter.mp hO).2, Function.update_eq_self]
+  · rw [Function.update_idem, ← (Finset.mem_filter.mp hO).2, Function.update_eq_self]
+  · rw [Function.update_idem, ← (Finset.mem_filter.mp hO).2, Function.update_eq_self]
   · exact (hblind O u').symm
 
 /-- Summing a coordinate-blind summand over one fiber recovers the full sum after scaling by the

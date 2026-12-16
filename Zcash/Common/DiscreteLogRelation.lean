@@ -362,7 +362,7 @@ def NontrivialRelation.toOne {n : ℕ} {g : Fin n → G} {U : G}
       have hr := rel.relation
       simp only [Fin.sum_univ_one, Matrix.cons_val_zero]
       simpa [NontrivialRelation.α, representationEval, Fintype.sum_sum_type,
-        Fin.sum_univ_two, augmentedBasis, BasisIndex.gen, BasisIndex.u] using hr)
+        Fin.sum_univ_two, augmentedBasis, BasisIndex.gen, BasisIndex.u, commitGen] using hr)
 
 /-! ### The known-log relation-to-DL dischargers
 

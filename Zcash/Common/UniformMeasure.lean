@@ -31,27 +31,22 @@ open scoped ENNReal
 
 variable {α : Type*}
 
-/-- The uniform distribution on a nonempty finite type, as a `PMF`: every element has the
-inverse of the type's cardinality.
-
-Mathlib provided this as `uniformPMF` until it began to replace `PMF` by measures:
-that name is now an alias of a measure on a finite set. The `PMF` type, its monad, and its
-constructions remain, and this development states its probabilities through them, so the
-distribution is defined here. -/
+/-- The uniform distribution on a nonempty finite type, as a `PMF`: every element has
+probability `1 / |α|`. Mathlib's uniform distributions are measures, and this development
+states its probabilities through `PMF`, so the `PMF` is defined here. -/
 noncomputable def uniformPMF (α : Type*) [Fintype α] [Nonempty α] : PMF α :=
   PMF.ofFintype (fun _ => (Fintype.card α : ℝ≥0∞)⁻¹) (by
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     exact ENNReal.mul_inv_cancel (by simp) (ENNReal.natCast_ne_top _))
 
-/-- The uniform distribution gives every element the inverse of the cardinality. -/
+/-- The uniform distribution gives every element probability `1 / |α|`. -/
 @[simp]
 theorem uniformPMF_apply [Fintype α] [Nonempty α] (a : α) :
     uniformPMF α a = (Fintype.card α : ℝ≥0∞)⁻¹ :=
   rfl
 
-/-- The uniform distribution on a nonempty finite set, as a `PMF`: every element of the set
-has the inverse of the set's size, and every other element has `0`. Mathlib's
-`uniformFinsetPMF` became a measure with `PMF.uniformOfFintype`. -/
+/-- The uniform distribution on a nonempty finite set, as a `PMF`: an element of the set has
+probability `1 / |s|`, and every other element has `0`. -/
 noncomputable def uniformFinsetPMF (s : Finset α) (hs : s.Nonempty) : PMF α := by
   classical
   exact PMF.ofFinset (fun a => if a ∈ s then (s.card : ℝ≥0∞)⁻¹ else 0) s
@@ -60,7 +55,7 @@ noncomputable def uniformFinsetPMF (s : Finset α) (hs : s.Nonempty) : PMF α :=
       exact ENNReal.mul_inv_cancel (by simpa using hs.ne_empty) (ENNReal.natCast_ne_top _))
     (fun a ha => by simp [ha])
 
-/-- An element of the set has the inverse of the set's size. -/
+/-- An element of the set has probability `1 / |s|`. -/
 theorem uniformFinsetPMF_apply_of_mem {s : Finset α} (hs : s.Nonempty) {a : α} (ha : a ∈ s) :
     uniformFinsetPMF s hs a = (s.card : ℝ≥0∞)⁻¹ := by
   classical

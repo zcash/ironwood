@@ -70,31 +70,28 @@ private theorem brStep_eq (r m : ℕ) : r <<< 1 ||| m &&& 1 = 2 * r + m % 2 := b
 
 private theorem bitreverse_eq_foldl (n l : ℕ) :
     bitreverse n l =
-      ((List.range l).foldl (fun (p : MProd ℕ ℕ) _ => ⟨p.1 / 2, 2 * p.2 + p.1 % 2⟩)
-        ⟨n, 0⟩).2 := by
-  show (forIn (m := Id) [0:l] (⟨n, 0⟩ : MProd ℕ ℕ) (fun _ p =>
-      pure (ForInStep.yield ⟨p.1 >>> 1, p.2 <<< 1 ||| p.1 &&& 1⟩)) >>= fun r =>
-        match r with | ⟨_, r⟩ => (pure r : Id ℕ)) = _
-  simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
-    Nat.add_sub_cancel, Nat.div_one, ← List.range_eq_range', List.forIn_pure_yield_eq_foldl,
-    brStep_eq, Nat.shiftRight_one]
+      ((List.range l).foldl (fun (p : ℕ × ℕ) _ => ⟨2 * p.1 + p.2 % 2, p.2 / 2⟩)
+        ⟨0, n⟩).1 := by
+  simp only [bitreverse, Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
+    Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, ← List.range_eq_range',
+    List.forIn_pure_yield_eq_foldl, brStep_eq, Nat.shiftRight_one]
   rfl
 
 private theorem foldl_bitrev (l : ℕ) : ∀ r m : ℕ,
-    (List.range l).foldl (fun (p : MProd ℕ ℕ) _ => ⟨p.1 / 2, 2 * p.2 + p.1 % 2⟩)
-        (⟨m, r⟩ : MProd ℕ ℕ) = ⟨m / 2 ^ l, r * 2 ^ l + bitrev l m⟩ := by
+    (List.range l).foldl (fun (p : ℕ × ℕ) _ => ⟨2 * p.1 + p.2 % 2, p.2 / 2⟩)
+        (⟨r, m⟩ : ℕ × ℕ) = ⟨r * 2 ^ l + bitrev l m, m / 2 ^ l⟩ := by
   induction l with
   | zero => intro r m; simp [bitrev]
   | succ l ih =>
     intro r m
     rw [List.range_succ_eq_map]
     simp only [List.foldl_cons, List.foldl_map, ih]
-    refine congrArg₂ MProd.mk ?_ ?_
+    refine congrArg₂ Prod.mk ?_ ?_
+    · rw [bitrev_succ]
+      ring
     · rw [Nat.div_div_eq_div_mul]
       congr 1
       rw [pow_succ]
-      ring
-    · rw [bitrev_succ]
       ring
 
 /-- The imperative `bitreverse` computes the pure recursion `bitrev`. -/
@@ -249,9 +246,9 @@ private theorem brPermImp_eq_foldl (a0 : Array G) (logN : ℕ) :
 private theorem twImp_eq_foldl (omega : Fp) (m : ℕ) :
     twImp omega m =
       ((List.range m).foldl
-        (fun (p : MProd (Array Fp) Fp) _ => ⟨p.1.push p.2, p.2 * omega⟩)
+        (fun (p : Array Fp × Fp) _ => ⟨p.1.push p.2, p.2 * omega⟩)
         ⟨Array.mkEmpty m, 1⟩).1 := by
-  show (forIn (m := Id) [0:m] (⟨Array.mkEmpty m, 1⟩ : MProd (Array Fp) Fp) (fun _ p =>
+  show (forIn (m := Id) [0:m] (⟨Array.mkEmpty m, 1⟩ : Array Fp × Fp) (fun _ p =>
       pure (ForInStep.yield ⟨p.1.push p.2, p.2 * omega⟩)) >>= fun r =>
         match r with | ⟨tw, _⟩ => (pure tw : Id (Array Fp))) = _
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
@@ -260,14 +257,14 @@ private theorem twImp_eq_foldl (omega : Fp) (m : ℕ) :
 
 /-- The twiddle fold builds exactly the power table `[ω^0 … ω^(l−1)]`. -/
 private theorem twFold_eq (omega : Fp) (m l : ℕ) :
-    (List.range l).foldl (fun (p : MProd (Array Fp) Fp) _ => ⟨p.1.push p.2, p.2 * omega⟩)
+    (List.range l).foldl (fun (p : Array Fp × Fp) _ => ⟨p.1.push p.2, p.2 * omega⟩)
         ⟨Array.mkEmpty m, 1⟩ =
       ⟨((List.range l).map (omega ^ ·)).toArray, omega ^ l⟩ := by
   induction l with
   | zero => simp
   | succ l ih =>
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]
-    refine congrArg₂ MProd.mk ?_ (by rw [pow_succ])
+    refine congrArg₂ Prod.mk ?_ (by rw [pow_succ])
     rw [List.map_append, List.map_cons, List.map_nil, ← List.push_toArray]
 
 /-- The twiddled point of butterfly `(c, j)`: `tw[j·(n/chunk)]!.val • a[bIdx]!`, exactly as
@@ -287,13 +284,13 @@ private def roundFold (n half : ℕ) (tw : Array Fp) (a0 : Array G) : Array G :=
 
 private theorem roundsImp_eq_foldl (n : ℕ) (tw : Array Fp) (a0 : Array G) (logN : ℕ) :
     roundsImp n tw a0 logN =
-      ((List.range logN).foldl (fun (p : MProd (Array G) ℕ) _ =>
+      ((List.range logN).foldl (fun (p : Array G × ℕ) _ =>
         ⟨roundFold n p.2 tw p.1, 2 * p.2⟩) ⟨a0, 1⟩).1 := by
-  show (forIn (m := Id) [0:logN] (⟨a0, 1⟩ : MProd (Array G) ℕ) (fun _ p =>
+  show (forIn (m := Id) [0:logN] (⟨a0, 1⟩ : Array G × ℕ) (fun _ p =>
       (forIn (m := Id) [0:n / (2 * p.2)] p.1 (fun c a =>
         ForInStep.yield <$> forIn (m := Id) [0:p.2] a (fun j a =>
           pure (ForInStep.yield (butterflyG n p.2 tw c j a)))) >>= fun a =>
-        pure (ForInStep.yield (⟨a, 2 * p.2⟩ : MProd (Array G) ℕ)))) >>= fun r =>
+        pure (ForInStep.yield (⟨a, 2 * p.2⟩ : Array G × ℕ)))) >>= fun r =>
       match r with | ⟨a, _⟩ => (pure a : Id (Array G))) = _
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one, ← List.range_eq_range', List.forIn_pure_yield_eq_foldl,
@@ -301,7 +298,7 @@ private theorem roundsImp_eq_foldl (n : ℕ) (tw : Array Fp) (a0 : Array G) (log
   rfl
 
 private theorem foldl_rounds_half (n : ℕ) (tw : Array Fp) (l : ℕ) (a : Array G) :
-    (List.range l).foldl (fun (p : MProd (Array G) ℕ) _ =>
+    (List.range l).foldl (fun (p : Array G × ℕ) _ =>
         ⟨roundFold n p.2 tw p.1, 2 * p.2⟩) ⟨a, 1⟩ =
       ⟨(List.range l).foldl (fun a r => roundFold n (2 ^ r) tw a) a, 2 ^ l⟩ := by
   induction l with
@@ -309,7 +306,7 @@ private theorem foldl_rounds_half (n : ℕ) (tw : Array Fp) (l : ℕ) (a : Array
   | succ l ih =>
     rw [List.range_succ, List.foldl_append, List.foldl_append, ih]
     simp only [List.foldl_cons, List.foldl_nil]
-    refine congrArg₂ MProd.mk rfl ?_
+    refine congrArg₂ Prod.mk rfl ?_
     rw [pow_succ]
     ring
 

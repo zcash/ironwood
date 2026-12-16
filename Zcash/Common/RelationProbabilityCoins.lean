@@ -107,7 +107,8 @@ theorem independentProductPMF_uniform {A B : Type*} [Fintype A] [Fintype B]
         ((Fintype.card B : ℝ≥0∞))⁻¹ else 0) = 0 := ENNReal.tsum_eq_zero.mpr fun b' => by
       rw [ite_eq_right]
       exact fun h => ha' (Prod.mk.inj h).1.symm
-    rw [hzero, mul_zero]
+    refine mul_eq_zero_of_right _ ?_
+    convert hzero
   · simp
 
 /-- Evaluating one coordinate of a uniform function draw is a uniform draw on that
@@ -460,7 +461,8 @@ theorem relSetWithCoins_subset_truncate_union_tail
   intro p hp
   by_cases hbudget : calls (scalarBasis B p.1) p.2 <= L
   · apply Finset.mem_union_left
-    simpa [relSetWithCoins, truncateRelationFinder, hbudget] using hp
+    simp only [relSetWithCoins, Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
+    simpa [truncateRelationFinder, hbudget] using hp
   · apply Finset.mem_union_right
     simp only [relationFinderCallTail, Finset.mem_filter, Finset.mem_univ, true_and]
     exact Nat.lt_of_not_ge hbudget

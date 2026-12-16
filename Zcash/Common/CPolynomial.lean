@@ -8,6 +8,7 @@ public import CompPoly.Univariate.Linear
 public import CompPoly.Univariate.Roots.Enumeration
 public import CompPoly.Univariate.DivisionCorrectness
 public import CompPoly.Univariate.Lagrange
+import CompPoly.Univariate.Bytes
 
 @[expose] public section
 
@@ -37,55 +38,11 @@ variable {R : Type*}
 
 /-! ## Evaluation algebra
 
-CompPoly proves `eval_C`, `eval_mul`, `eval_one` and `eval_sub`; the additive and `X`/`pow` cases
-are proved here.  Together they form a simp set that discharges the evaluation inductions in the
-verifier layer without any manual transport to the Mathlib image. -/
+CompPoly proves how `eval` acts on each ring operation.  Marked `simp` together, its lemmas
+discharge the evaluation inductions in the verifier layer without any manual transport to the
+Mathlib image. -/
 
-@[simp]
-theorem eval_zero [Semiring R] [BEq R] [LawfulBEq R] (x : R) :
-    (0 : CPolynomial R).eval x = 0 := by
-  rw [eval_toPoly, toPoly_zero, Polynomial.eval_zero]
-
-@[simp]
-theorem eval_add [Semiring R] [BEq R] [LawfulBEq R] (x : R) (p q : CPolynomial R) :
-    (p + q).eval x = p.eval x + q.eval x := by
-  rw [eval_toPoly, toPoly_add, Polynomial.eval_add, ← eval_toPoly, ← eval_toPoly]
-
-@[simp]
-theorem eval_neg [Ring R] [BEq R] [LawfulBEq R] (x : R) (p : CPolynomial R) :
-    (-p).eval x = -p.eval x := by
-  rw [eval_toPoly, toPoly_neg, Polynomial.eval_neg, ← eval_toPoly]
-
-@[simp]
-theorem eval_X [Semiring R] [BEq R] [LawfulBEq R] [Nontrivial R] (x : R) :
-    (X : CPolynomial R).eval x = x := by
-  rw [eval_toPoly, X_toPoly, Polynomial.eval_X]
-
-@[simp]
-theorem eval_pow [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
-    (x : R) (p : CPolynomial R) (n : ℕ) :
-    (p ^ n).eval x = p.eval x ^ n := by
-  induction n with
-  | zero => simp [eval_one]
-  | succ n ih => rw [pow_succ, pow_succ, eval_mul, ih]
-
-theorem eval_finsetSum {ι : Type*} [DecidableEq ι] [CommSemiring R] [BEq R] [LawfulBEq R]
-    [Nontrivial R] (s : Finset ι) (f : ι → CPolynomial R) (x : R) :
-    (∑ i ∈ s, f i).eval x = ∑ i ∈ s, (f i).eval x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, eval_add, ih]
-
-theorem eval_prod {ι : Type*} [DecidableEq ι] [CommSemiring R] [BEq R] [LawfulBEq R]
-    [Nontrivial R] (s : Finset ι) (f : ι → CPolynomial R) (x : R) :
-    (∏ i ∈ s, f i).eval x = ∏ i ∈ s, (f i).eval x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [eval_one]
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.prod_insert ha, eval_mul, ih]
-
-attribute [simp] eval_C eval_mul eval_one eval_sub
+attribute [simp] eval_C eval_mul eval_one eval_sub eval_zero eval_add eval_neg eval_X eval_pow
 
 /-! ## Transport to the Mathlib image
 
@@ -95,34 +52,36 @@ representation becomes a goal about `Polynomial R` in one `simp` call. -/
 attribute [simp] toPoly_add toPoly_mul toPoly_sub toPoly_neg toPoly_one toPoly_zero
   C_toPoly X_toPoly
 
+/-- Two polynomials with one image under `toPoly` are equal. CompPoly's `toPoly_injective` says
+the same over a nontrivial commutative semiring; this needs only a semiring. -/
+theorem eq_of_toPoly_eq [Semiring R] [BEq R] [LawfulBEq R] {p q : CPolynomial R}
+    (h : p.toPoly = q.toPoly) : p = q :=
+  eq_iff_coeff.mpr fun i => by rw [coeff_toPoly, coeff_toPoly, h]
+
+/-- The ring isomorphism's forward map is `toPoly`, as functions. -/
+theorem coe_ringEquiv [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R] :
+    ((ringEquiv : CPolynomial R ≃+* Polynomial R) : CPolynomial R → Polynomial R) = toPoly :=
+  funext ringEquiv_apply
+
 /-- `toPoly` of a list product.  CompPoly has the `Finset` versions (`toPoly_prod`, `toPoly_sum`);
 the row-polynomial constructions build their products over `List.ofFn`, where a `Finset` reindexing
 would only be noise. -/
 theorem toPoly_list_prod [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
-    (l : List (CPolynomial R)) : l.prod.toPoly = (l.map toPoly).prod :=
-  map_list_prod (ringEquiv : CPolynomial R ≃+* Polynomial R) l
+    (l : List (CPolynomial R)) : l.prod.toPoly = (l.map toPoly).prod := by
+  simpa only [ringEquiv_apply, coe_ringEquiv] using
+    map_list_prod (ringEquiv : CPolynomial R ≃+* Polynomial R) l
 
 /-- `toPoly` of a list sum. -/
 theorem toPoly_list_sum [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
-    (l : List (CPolynomial R)) : l.sum.toPoly = (l.map toPoly).sum :=
-  map_list_sum (ringEquiv : CPolynomial R ≃+* Polynomial R) l
+    (l : List (CPolynomial R)) : l.sum.toPoly = (l.map toPoly).sum := by
+  simpa only [ringEquiv_apply, coe_ringEquiv] using
+    map_list_sum (ringEquiv : CPolynomial R ≃+* Polynomial R) l
 
 /-- `toPoly` of a multiset product. -/
 theorem toPoly_multiset_prod [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
-    (m : Multiset (CPolynomial R)) : m.prod.toPoly = (m.map toPoly).prod :=
-  map_multiset_prod (ringEquiv : CPolynomial R ≃+* Polynomial R) m
-
-/-- `toPoly` is injective.  CompPoly states this as `toPolyLinearEquiv.injective`, whose hypothesis
-is phrased through the bundled coercion; this restates it directly on `toPoly` so callers do not
-need a `change` at every use. -/
-theorem toPoly_injective [Semiring R] [BEq R] [LawfulBEq R] {p q : CPolynomial R}
-    (h : p.toPoly = q.toPoly) : p = q :=
-  toPolyLinearEquiv.injective h
-
-/-- Coefficient extensionality, the computable counterpart of `Polynomial.ext`. -/
-theorem ext_coeff [Semiring R] [BEq R] [LawfulBEq R] {p q : CPolynomial R}
-    (h : ∀ n, p.coeff n = q.coeff n) : p = q :=
-  toPoly_injective (Polynomial.ext fun n => by rw [← coeff_toPoly, ← coeff_toPoly, h])
+    (m : Multiset (CPolynomial R)) : m.prod.toPoly = (m.map toPoly).prod := by
+  simpa only [ringEquiv_apply, coe_ringEquiv] using
+    map_multiset_prod (ringEquiv : CPolynomial R ≃+* Polynomial R) m
 
 /-! ## Functoriality in the coefficient ring
 
@@ -143,7 +102,10 @@ def map [Semiring R] [BEq R] [LawfulBEq R] [Semiring S] [BEq S] [LawfulBEq S]
 @[simp] theorem coeff_map [Semiring R] [BEq R] [LawfulBEq R] [Semiring S] [BEq S] [LawfulBEq S]
     (f : R →+* S) (p : CPolynomial R) (n : ℕ) : (map f p).coeff n = f (p.coeff n) := by
   rw [map, coeff_ofArray]
-  show (p.val.map f).getD n 0 = f (p.val.getD n 0)
+  have hc : p.coeff n = p.val.getD n 0 := by
+    conv_lhs => rw [← ofArray_val p]
+    exact coeff_ofArray _ _
+  rw [hc]
   by_cases h : n < p.val.size
   · rw [Array.getD, Array.getD, dite_eq_left (by simpa using h), dite_eq_left h]
     simp
@@ -159,45 +121,36 @@ theorem toPoly_map [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
 @[simp] theorem map_zero [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
     [CommSemiring S] [BEq S] [LawfulBEq S] [Nontrivial S] (f : R →+* S) :
     map f (0 : CPolynomial R) = 0 :=
-  ext_coeff fun n => by rw [coeff_map, coeff_zero, coeff_zero, _root_.map_zero]
+  eq_iff_coeff.mpr fun n => by rw [coeff_map, coeff_zero, coeff_zero, _root_.map_zero]
 
 @[simp] theorem map_C [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
     [CommSemiring S] [BEq S] [LawfulBEq S] [Nontrivial S] (f : R →+* S) (r : R) :
     map f (C r) = C (f r) :=
-  ext_coeff fun n => by
+  eq_iff_coeff.mpr fun n => by
     rw [coeff_map, coeff_C, coeff_C]
     split <;> simp
 
 @[simp] theorem map_X [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
     [CommSemiring S] [BEq S] [LawfulBEq S] [Nontrivial S] (f : R →+* S) :
     map f (X : CPolynomial R) = X :=
-  toPoly_injective (by rw [toPoly_map, X_toPoly, Polynomial.map_X, X_toPoly])
+  eq_of_toPoly_eq (by rw [toPoly_map, X_toPoly, Polynomial.map_X, X_toPoly])
 
 theorem map_add [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
     [CommSemiring S] [BEq S] [LawfulBEq S] [Nontrivial S] (f : R →+* S) (p q : CPolynomial R) :
     map f (p + q) = map f p + map f q :=
-  ext_coeff fun n => by
+  eq_iff_coeff.mpr fun n => by
     rw [coeff_map, coeff_add, coeff_add, coeff_map, coeff_map, _root_.map_add]
 
 theorem map_mul [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
     [CommSemiring S] [BEq S] [LawfulBEq S] [Nontrivial S] (f : R →+* S) (p q : CPolynomial R) :
     map f (p * q) = map f p * map f q :=
-  toPoly_injective (by rw [toPoly_map, toPoly_mul, Polynomial.map_mul, ← toPoly_map, ← toPoly_map,
+  eq_of_toPoly_eq (by rw [toPoly_map, toPoly_mul, Polynomial.map_mul, ← toPoly_map, ← toPoly_map,
     ← toPoly_mul])
-
-/-- `map` bundled as a ring hom. -/
-def mapRingHom [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
-    [CommSemiring S] [BEq S] [LawfulBEq S] [Nontrivial S] (f : R →+* S) :
-    CPolynomial R →+* CPolynomial S where
-  toFun := map f
-  map_one' := toPoly_injective (by rw [toPoly_map, toPoly_one, Polynomial.map_one, toPoly_one])
-  map_mul' := map_mul f
-  map_zero' := map_zero f
-  map_add' := map_add f
 
 @[simp] theorem coe_mapRingHom [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
     [CommSemiring S] [BEq S] [LawfulBEq S] [Nontrivial S] (f : R →+* S) :
-    (mapRingHom f : CPolynomial R → CPolynomial S) = map f := rfl
+    (mapRingHom f : CPolynomial R → CPolynomial S) = map f :=
+  funext fun p => eq_of_toPoly_eq (by rw [toPoly_mapRingHom, toPoly_map])
 
 theorem map_multiset_prod [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
     [CommSemiring S] [BEq S] [LawfulBEq S] [Nontrivial S] (f : R →+* S)
@@ -213,19 +166,6 @@ end Map
 
 /-! ## Coefficients -/
 
-theorem coeff_finsetSum {ι : Type*} [DecidableEq ι] [CommSemiring R] [BEq R] [LawfulBEq R]
-    [Nontrivial R] (s : Finset ι) (f : ι → CPolynomial R) (n : ℕ) :
-    (∑ i ∈ s, f i).coeff n = ∑ i ∈ s, (f i).coeff n := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty, Finset.sum_empty, coeff_zero]
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, coeff_add, ih]
-
-theorem coeff_eq_zero_of_natDegree_lt [Semiring R] [BEq R] [LawfulBEq R] {p : CPolynomial R}
-    {n : ℕ} (h : p.natDegree < n) : p.coeff n = 0 := by
-  rw [coeff_toPoly]
-  exact Polynomial.coeff_eq_zero_of_natDegree_lt (by rwa [← natDegree_toPoly])
-
 theorem coeff_X_pow [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R] (k n : ℕ) :
     ((X : CPolynomial R) ^ k).coeff n = if n = k then 1 else 0 := by
   rw [coeff_toPoly, toPoly_pow, X_toPoly, Polynomial.coeff_X_pow]
@@ -237,7 +177,7 @@ theorem eq_zero_of_natDegree_lt_card_of_eval_eq_zero [CommRing R] [IsDomain R] [
     [LawfulBEq R] [Nontrivial R] (p : CPolynomial R) {ι : Type*} [Fintype ι] {f : ι → R}
     (hf : Function.Injective f) (heval : ∀ i, p.eval (f i) = 0)
     (hcard : p.natDegree < Fintype.card ι) : p = 0 := by
-  refine toPoly_injective ?_
+  refine eq_of_toPoly_eq ?_
   rw [toPoly_zero]
   refine Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero _ hf (fun i => ?_) ?_
   · rw [← eval_toPoly]; exact heval i
@@ -377,48 +317,13 @@ theorem natDegree_map_le {S : Type*} [CommSemiring R] [BEq R] [LawfulBEq R] [Non
   natDegree_le_iff_coeff_eq_zero.mpr fun n hn => by
     rw [coeff_map, coeff_eq_zero_of_natDegree_lt hn, _root_.map_zero]
 
-theorem natDegree_sub_le [Ring R] [BEq R] [LawfulBEq R] (p q : CPolynomial R) :
-    (p - q).natDegree ≤ max p.natDegree q.natDegree := by
-  rw [natDegree_toPoly, natDegree_toPoly, natDegree_toPoly, toPoly_sub]
-  exact Polynomial.natDegree_sub_le _ _
-
-theorem natDegree_mul_le [Semiring R] [BEq R] [LawfulBEq R] {p q : CPolynomial R} :
-    (p * q).natDegree ≤ p.natDegree + q.natDegree := by
-  rw [natDegree_toPoly, natDegree_toPoly, natDegree_toPoly, toPoly_mul]
-  exact Polynomial.natDegree_mul_le
-
 theorem natDegree_X_pow_le [Semiring R] [BEq R] [LawfulBEq R] [Nontrivial R] (n : ℕ) :
     ((X : CPolynomial R) ^ n).natDegree ≤ n := by
   rw [natDegree_toPoly, toPoly_pow, X_toPoly]
   simp
 
-@[simp]
-theorem natDegree_zero [Semiring R] [BEq R] [LawfulBEq R] :
-    (0 : CPolynomial R).natDegree = 0 := by
-  rw [natDegree_toPoly, toPoly_zero, Polynomial.natDegree_zero]
-
-@[simp]
-theorem natDegree_one [Semiring R] [BEq R] [LawfulBEq R] [Nontrivial R] :
-    (1 : CPolynomial R).natDegree = 0 := by
-  rw [natDegree_toPoly, toPoly_one, Polynomial.natDegree_one]
-
-@[simp]
-theorem natDegree_X [Semiring R] [BEq R] [LawfulBEq R] [Nontrivial R] :
-    (X : CPolynomial R).natDegree = 1 := by
-  rw [natDegree_toPoly, X_toPoly, Polynomial.natDegree_X]
-
 theorem natDegree_X_le [Semiring R] [BEq R] [LawfulBEq R] [Nontrivial R] :
     (X : CPolynomial R).natDegree ≤ 1 := natDegree_X.le
-
-@[simp]
-theorem natDegree_neg [Ring R] [BEq R] [LawfulBEq R] (p : CPolynomial R) :
-    (-p).natDegree = p.natDegree := by
-  rw [natDegree_toPoly, natDegree_toPoly, toPoly_neg, Polynomial.natDegree_neg]
-
-theorem natDegree_pow_le [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
-    {p : CPolynomial R} {n : ℕ} : (p ^ n).natDegree ≤ n * p.natDegree := by
-  rw [natDegree_toPoly, natDegree_toPoly, toPoly_pow]
-  exact Polynomial.natDegree_pow_le
 
 theorem natDegree_C_mul_le [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
     (a : R) (p : CPolynomial R) : (C a * p).natDegree ≤ p.natDegree := by
@@ -444,24 +349,25 @@ theorem natDegree_sum_le {ι : Type*} [DecidableEq ι] [Semiring R] [BEq R] [Law
 executable remainder; the algebra it satisfies is Mathlib's, read across the isomorphism. -/
 
 theorem dvd_iff_toPoly_dvd [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
-    {p q : CPolynomial R} : p ∣ q ↔ p.toPoly ∣ q.toPoly :=
-  (map_dvd_iff (ringEquiv : CPolynomial R ≃+* Polynomial R)).symm
+    {p q : CPolynomial R} : p ∣ q ↔ p.toPoly ∣ q.toPoly := by
+  simpa only [ringEquiv_apply] using
+    (map_dvd_iff (ringEquiv : CPolynomial R ≃+* Polynomial R) (a := p) (b := q)).symm
 
 theorem zero_modByMonic [Field R] [BEq R] [LawfulBEq R] {r : CPolynomial R} (hr : r.monic) :
     modByMonic 0 r = 0 := by
-  apply toPoly_injective
+  apply eq_of_toPoly_eq
   simp [modByMonic_toPoly_eq_modByMonic _ _ hr, Polynomial.zero_modByMonic]
 
 theorem add_modByMonic [Field R] [BEq R] [LawfulBEq R] (p q : CPolynomial R)
     {r : CPolynomial R} (hr : r.monic) :
     modByMonic (p + q) r = modByMonic p r + modByMonic q r := by
-  apply toPoly_injective
+  apply eq_of_toPoly_eq
   simp only [toPoly_add, modByMonic_toPoly_eq_modByMonic _ _ hr, Polynomial.add_modByMonic]
 
 theorem C_mul_modByMonic [Field R] [BEq R] [LawfulBEq R] (a : R) (p : CPolynomial R)
     {r : CPolynomial R} (hr : r.monic) :
     modByMonic (C a * p) r = C a * modByMonic p r := by
-  apply toPoly_injective
+  apply eq_of_toPoly_eq
   simp only [toPoly_mul, C_toPoly, modByMonic_toPoly_eq_modByMonic _ _ hr,
     ← Polynomial.smul_eq_C_mul, Polynomial.smul_modByMonic]
 
@@ -472,52 +378,37 @@ theorem modByMonic_eq_zero_iff_dvd [Field R] [BEq R] [LawfulBEq R] {p r : CPolyn
 
 /-! ## Bundled homomorphisms
 
-Mathlib's `Polynomial.C` and `Polynomial.evalRingHom` are bundled; CompPoly's `C` and `eval` are
-bare functions.  Every `eval₂`-shaped construction, and every ring-hom transport in the verifier
-layer, needs the bundled forms. -/
+Mathlib's `Polynomial.C` and `Polynomial.evalRingHom` are bundled, and so are CompPoly's `CHom`
+and `evalHom`.  Every `eval₂`-shaped construction, and every ring-hom transport in the verifier
+layer, uses the bundled forms. -/
 
-/-- The constant embedding as a ring hom. -/
-def CRingHom [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R] : R →+* CPolynomial R where
-  toFun := C
-  map_one' := by apply toPoly_injective; simp
-  map_mul' := by intro a b; apply toPoly_injective; simp
-  map_zero' := by apply toPoly_injective; simp
-  map_add' := by intro a b; apply toPoly_injective; simp
-
-/-- `C` is multiplicative and respects powers.  The bundled `CRingHom` says so; these are the
+/-- `C` is multiplicative and respects powers.  The bundled `CHom` says so; these are the
 unbundled spellings.  Deliberately not `simp`: pushing `C` inwards turns `C (ω ^ m)` into
 `C ω ^ m`, which no longer matches the rotation lemmas. -/
 theorem C_mul [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R] (a b : R) :
     (C (a * b) : CPolynomial R) = C a * C b := by
-  apply toPoly_injective; simp
+  apply eq_of_toPoly_eq; simp
 
 @[simp]
 theorem C_add [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R] (a b : R) :
     (C (a + b) : CPolynomial R) = C a + C b := by
-  apply toPoly_injective; simp
+  apply eq_of_toPoly_eq; simp
 
 theorem C_pow [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R] (a : R) (n : ℕ) :
     (C (a ^ n) : CPolynomial R) = C a ^ n := by
-  apply toPoly_injective; simp [toPoly_pow]
+  apply eq_of_toPoly_eq; simp [toPoly_pow]
 
-attribute [simp] natDegree_C
+attribute [simp] natDegree_C natDegree_zero natDegree_one natDegree_X natDegree_neg
 
-/-- Evaluation at `x` as a ring hom. -/
-def evalRingHom [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R] (x : R) :
-    CPolynomial R →+* R where
-  toFun := eval x
-  map_one' := eval_one x
-  map_mul' := fun p q => eval_mul p q x
-  map_zero' := eval_zero x
-  map_add' := eval_add x
-
+/-- CompPoly's evaluation homomorphism is `eval`, as functions. -/
 @[simp]
-theorem coe_evalRingHom [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R] (x : R) :
-    ⇑(evalRingHom x) = eval x := rfl
+theorem coe_evalHom [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R] (x : R) :
+    ⇑(evalHom x) = eval x :=
+  funext (evalHom_apply x)
 
 theorem eval_multiset_prod [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
     (m : Multiset (CPolynomial R)) (x : R) : (m.prod).eval x = (m.map (eval x)).prod := by
-  simpa using _root_.map_multiset_prod (evalRingHom x) m
+  simpa using _root_.map_multiset_prod (evalHom x) m
 
 /-! ## Composition
 
@@ -528,21 +419,17 @@ at that hom, and the Mathlib characterisation follows from `eval₂_toPoly` toge
 /-- Polynomial composition: `comp p q` is `p ∘ q`. -/
 def comp [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R] (p q : CPolynomial R) :
     CPolynomial R :=
-  eval₂ CRingHom q p
+  eval₂ CHom q p
 
 theorem toPoly_comp [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
     (p q : CPolynomial R) : (comp p q).toPoly = p.toPoly.comp q.toPoly := by
-  have hring :
-      ((ringEquiv : CPolynomial R ≃+* Polynomial R) : CPolynomial R →+* Polynomial R).comp
-          CRingHom = Polynomial.C := by
-    refine RingHom.ext fun c => ?_
-    show (C c : CPolynomial R).toPoly = Polynomial.C c
-    exact C_toPoly c
+  have hring : (toPolyRingHom : CPolynomial R →+* Polynomial R).comp CHom = Polynomial.C :=
+    RingHom.ext fun c => by simp [C_toPoly]
   rw [comp, eval₂_toPoly]
-  have h := Polynomial.hom_eval₂ p.toPoly CRingHom
-    ((ringEquiv : CPolynomial R ≃+* Polynomial R) : CPolynomial R →+* Polynomial R) q
+  have h := Polynomial.hom_eval₂ p.toPoly CHom
+    (toPolyRingHom : CPolynomial R →+* Polynomial R) q
   rw [hring] at h
-  exact h.trans rfl
+  simpa [Polynomial.comp] using h
 
 theorem eval_comp [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
     (p q : CPolynomial R) (x : R) :
@@ -581,17 +468,6 @@ ring that is itself a polynomial ring, which is exactly what the bivariate argum
 instance instIsDomain [CommRing R] [IsDomain R] [BEq R] [LawfulBEq R] :
     IsDomain (CPolynomial R) :=
   (ringEquiv (R := R)).toMulEquiv.isDomain (Polynomial R)
-
-/-- Over a domain the leading coefficient is multiplicative. -/
-theorem leadingCoeff_mul [CommRing R] [IsDomain R] [BEq R] [LawfulBEq R] (p q : CPolynomial R) :
-    (p * q).leadingCoeff = p.leadingCoeff * q.leadingCoeff := by
-  rw [leadingCoeff_toPoly, leadingCoeff_toPoly, leadingCoeff_toPoly, toPoly_mul,
-    Polynomial.leadingCoeff_mul]
-
-/-- The leading coefficient of a constant is itself. -/
-theorem leadingCoeff_C [CommRing R] [BEq R] [LawfulBEq R] [Nontrivial R] (r : R) :
-    (C r : CPolynomial R).leadingCoeff = r := by
-  rw [leadingCoeff_toPoly, C_toPoly, Polynomial.leadingCoeff_C]
 
 theorem C_injective [CommRing R] [BEq R] [LawfulBEq R] [Nontrivial R] :
     Function.Injective (C : R → CPolynomial R) := fun a b hab => by
@@ -648,7 +524,7 @@ theorem roots_prod_X_add_C (m : Multiset R) :
     rw [Multiset.map_map]
     refine Multiset.map_congr rfl fun u _ => ?_
     rw [Function.comp_apply]
-    refine toPoly_injective ?_
+    refine eq_of_toPoly_eq ?_
     rw [toPoly_sub, toPoly_add, C_toPoly, C_toPoly, Polynomial.C_neg, sub_neg_eq_add]
   rw [hrw, roots_multiset_prod_X_sub_C]
 

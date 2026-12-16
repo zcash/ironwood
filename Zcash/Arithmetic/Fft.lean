@@ -213,22 +213,17 @@ def roundFoldGen {α τ : Type} [Inhabited α] [Inhabited τ] (add sub : α → 
 private theorem roundsGen_eq_foldl {α τ : Type} [Inhabited α] [Inhabited τ] (add sub : α → α → α)
     (smul : τ → α → α) (n : ℕ) (tw : Array τ) (a0 : Array α) (logN : ℕ) :
     roundsGen add sub smul n tw a0 logN =
-      ((List.range logN).foldl (fun (p : MProd (Array α) ℕ) _ =>
+      ((List.range logN).foldl (fun (p : Array α × ℕ) _ =>
         ⟨roundFoldGen add sub smul n p.2 tw p.1, 2 * p.2⟩) ⟨a0, 1⟩).1 := by
-  show (forIn (m := Id) [0:logN] (⟨a0, 1⟩ : MProd (Array α) ℕ) (fun _ p =>
-      (forIn (m := Id) [0:n / (2 * p.2)] p.1 (fun c a =>
-        ForInStep.yield <$> forIn (m := Id) [0:p.2] a (fun j a =>
-          pure (ForInStep.yield (butterflyGen add sub smul n p.2 tw c j a)))) >>= fun a =>
-        pure (ForInStep.yield (⟨a, 2 * p.2⟩ : MProd (Array α) ℕ)))) >>= fun r =>
-      match r with | ⟨a, _⟩ => (pure a : Id (Array α))) = _
+  unfold roundsGen
   simp only [Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size, Nat.sub_zero,
     Nat.add_sub_cancel, Nat.div_one, ← List.range_eq_range', List.forIn_pure_yield_eq_foldl,
-    map_pure, pure_bind]
+    pure_bind]
   rfl
 
 private theorem foldl_rounds_half {α τ : Type} [Inhabited α] [Inhabited τ] (add sub : α → α → α)
     (smul : τ → α → α) (n : ℕ) (tw : Array τ) (l : ℕ) (a : Array α) :
-    (List.range l).foldl (fun (p : MProd (Array α) ℕ) _ =>
+    (List.range l).foldl (fun (p : Array α × ℕ) _ =>
         ⟨roundFoldGen add sub smul n p.2 tw p.1, 2 * p.2⟩) ⟨a, 1⟩ =
       ⟨(List.range l).foldl (fun a r => roundFoldGen add sub smul n (2 ^ r) tw a) a, 2 ^ l⟩ := by
   induction l with
@@ -236,7 +231,7 @@ private theorem foldl_rounds_half {α τ : Type} [Inhabited α] [Inhabited τ] (
   | succ l ih =>
     rw [List.range_succ, List.foldl_append, List.foldl_append, ih]
     simp only [List.foldl_cons, List.foldl_nil]
-    refine congrArg₂ MProd.mk rfl ?_
+    refine congrArg₂ Prod.mk rfl ?_
     rw [pow_succ]
     ring
 
