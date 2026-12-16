@@ -157,7 +157,7 @@ facts.
 The fixed, advice, and instance feed equations are all reconstructed from the
 same opening family; they are not independent terminal premises.
 -/
-def ofOpenings
+theorem ofOpenings
     {shape : Shape}
     [FieldDomainParams Fp]
     {urs : URS G} {hk : shape.k = urs.k}

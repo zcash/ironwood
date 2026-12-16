@@ -331,7 +331,7 @@ omit [Fintype Q] [Nonempty F] in
 theorem relFiber_subset_relSet (table : Q → F) :
     relFiber m gen r_idx adv table ⊆ ↑(relSet gen (relFinder m r_idx adv table)) := by
   intro logs hs
-  simpa only [relSet, relFiber, Finset.coe_filter, Set.mem_ofPred_eq, Set.mem_setOf_eq,
+  simpa only [relSet, relFiber, Finset.coe_filter, Set.mem_ofPred_eq, Set.mem_ofPred_eq,
     Finset.mem_univ, true_and] using hs
 
 omit [Fintype Q] in
@@ -378,7 +378,7 @@ theorem kappaEvent_measure_le_of_coins {qH : ℕ} {ε : ℝ≥0∞}
         (fun basis table => relFinder m r_idx adv table basis) ε) :
     (uniformPMF ((Q → F) × (Fin m → F))).toOuterMeasure (kappaEvent m gen r_idx adv)
       ≤ ((qH + 1 : ℕ) : ℝ≥0∞) / Fintype.card F + (ε + 1 / Fintype.card F) := by
-  haveI : Nonempty (Fin m) := ⟨r_idx⟩
+  have : Nonempty (Fin m) := ⟨r_idx⟩
   have hsub : kappaEvent m gen r_idx adv
       ⊆ {ω | ω.1 ∈ badFiber m gen r_idx adv ω.2}
         ∪ {ω : (Q → F) × (Fin m → F) |

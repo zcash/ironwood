@@ -162,7 +162,7 @@ theorem findIdx_map_inj {α β : Type*} [DecidableEq α] [DecidableEq β] (φ : 
       simp
     · have hφ : ¬ (φ a = φ x) := fun hc => h (hinj a List.mem_cons_self hc)
       rw [decide_eq_false hφ, decide_eq_false h]
-      simp only [Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false]
       rcases List.mem_cons.mp hx with rfl | hx'
       · exact absurd rfl h
       · rw [ih hx' (fun b hb => hinj b (List.mem_cons_of_mem _ hb))]

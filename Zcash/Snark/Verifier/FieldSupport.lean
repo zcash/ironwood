@@ -61,7 +61,7 @@ theorem domainRowsInjective :
   exact Fin.ext (vk.omega_isPrimitiveRoot.pow_inj i.isLt j.isLt h)
 
 theorem n_cast_ne_zero : (vk.n : F) ≠ 0 := by
-  letI : NeZero vk.n := ⟨vk.n_pos.ne'⟩
+  let : NeZero vk.n := ⟨vk.n_pos.ne'⟩
   exact vk.omega_isPrimitiveRoot.neZero'.out
 
 theorem delta_ne_zero : vk.delta ≠ 0 := by

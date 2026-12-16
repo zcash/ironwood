@@ -92,7 +92,7 @@ def sampledLedgerEvent {ι : Type u}
     (Event : ∀ P : Primitives (ZMod r) G IVK NK RHO PSI MHASH MENC MSG SIG,
       Set (ValidAnnotated P kv issuance maxActions)) :
     Set (ι × ((Q → ZMod r) × (Fin m → ZMod r))) :=
-  setOf fun x =>
+  Set.ofPred fun x =>
     ∃ hval : ValidLedger (kappaPrimitivesAt m gen v_idx r_idx queryOf P₀ toSig x.2.1 x.2.2)
         kv issuance maxActions (((LA x.1 (scalarBasis gen x.2.2)).run x.2.1).map Prod.fst),
       (⟨_, hval⟩ : ValidAnnotated (kappaPrimitivesAt m gen v_idx r_idx queryOf P₀ toSig
@@ -137,7 +137,7 @@ def ledgerEventAt {ι : Type u} (basis : Fin m → G)
     (Event : ∀ P : Primitives (ZMod r) G IVK NK RHO PSI MHASH MENC MSG SIG,
       Set (ValidAnnotated P kv issuance maxActions)) :
     Set (ι × (Q → ZMod r)) :=
-  setOf fun x =>
+  Set.ofPred fun x =>
     ∃ hval : ValidLedger (primitivesAtBasis m v_idx r_idx queryOf P₀ toSig basis x.2)
         kv issuance maxActions (((LA x.1 basis).run x.2).map Prod.fst),
       (⟨_, hval⟩ : ValidAnnotated (primitivesAtBasis m v_idx r_idx queryOf P₀ toSig basis x.2)
@@ -230,7 +230,7 @@ theorem conservationRelOrBadChallenge_measure_le (hne_idx : v_idx ≠ r_idx) (k 
     (uniformPMF ((Q → ZMod r) × (Fin m → ZMod r))).toOuterMeasure
         (conservationRelOrBadChallenge m gen v_idx r_idx queryOf P₀ toSig hne_idx k LA)
       ≤ ε_dl + ((qH + 2 : ℕ) : ℝ≥0∞) / Fintype.card (ZMod r) := by
-  haveI : Nonempty (Fin m) := ⟨r_idx⟩
+  have : Nonempty (Fin m) := ⟨r_idx⟩
   have hrel : (uniformPMF ((Q → ZMod r) × (Fin m → ZMod r))).toOuterMeasure
       {ω : (Q → ZMod r) × (Fin m → ZMod r) |
         (ω.2, ω.1) ∈ ↑(relSetWithCoins gen (fun basis table =>

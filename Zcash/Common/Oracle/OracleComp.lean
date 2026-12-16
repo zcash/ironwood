@@ -566,7 +566,6 @@ theorem escapesDuringC_measure_le {T F : Type*} [Fintype T] [DecidableEq T] [Fin
           {O : T → F | O t ∈ esc t (applyUpdates σ O)} ≤ ε := by
         refine uniformOfFintype_point_mem_blind_le t (fun O => esc t (applyUpdates σ O))
           (fun O v => ?_) (fun O => hesc t _)
-        beta_reduce
         rw [applyUpdates_update_not_mem ht, hblind]
       have hsecond : (uniformPMF (T → F)).toOuterMeasure
           (⋃ u : F, {O : T → F | O t = u ∧

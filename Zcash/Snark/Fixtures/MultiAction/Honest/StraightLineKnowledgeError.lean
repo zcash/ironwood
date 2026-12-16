@@ -50,8 +50,8 @@ theorem orchard_deployed_straightline_captured_knowledge_error_bound
           1 / Fintype.card Fp) +
         (family.Q + 1 : Nat) *
           ((20470 : Nat) / (Fintype.card Fp : ENNReal)) := by
-  letI := fun basis => (hvk basis).fieldSupport
-  letI := fun basis => (hvk basis).wellFormed
+  let := fun basis => (hvk basis).fieldSupport
+  let := fun basis => (hvk basis).wellFormed
   exact family.straightLineConstraintFailure_prob_le_of_dlogProfile B
     (deployedConstraintXSqueezeSchedule_captured family.toConstraintFamily hvk) profile
 
@@ -83,8 +83,8 @@ theorem orchard_deployed_straightline_captured_generatorRO_knowledge_error_bound
           1 / Fintype.card Fp) +
         (family.Q + 1 : Nat) *
           ((20470 : Nat) / (Fintype.card Fp : ENNReal)) := by
-  letI := fun basis => (hvk basis).fieldSupport
-  letI := fun basis => (hvk basis).wellFormed
+  let := fun basis => (hvk basis).fieldSupport
+  let := fun basis => (hvk basis).wellFormed
   exact family.straightLineConstraintFailure_prob_le_of_generatorRO_dlogProfile
     B hB query hquery
     (deployedConstraintXSqueezeSchedule_captured family.toConstraintFamily hvk) profile
@@ -133,9 +133,9 @@ theorem orchard_deployed_straightline_captured_direct_generatorRO_knowledge_erro
           ((20470 : Nat) / (Fintype.card Fp : ENNReal)) := by
   dsimp only
   let family := ComputedStraightLineDeployedFSFamily.ofCovered online rootTrace ipaTrace xTrace
-  letI : ∀ basis, VerifyingKey.FieldSupport (family.vk basis) :=
+  let : ∀ basis, VerifyingKey.FieldSupport (family.vk basis) :=
     fun basis => (hvk basis).fieldSupport
-  letI : ∀ basis, VerifyingKey.WellFormed (family.vk basis) :=
+  let : ∀ basis, VerifyingKey.WellFormed (family.vk basis) :=
     fun basis => (hvk basis).wellFormed
   exact orchard_deployed_straightline_captured_generatorRO_knowledge_error_bound
     B hB query hquery

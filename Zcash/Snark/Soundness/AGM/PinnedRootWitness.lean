@@ -632,7 +632,7 @@ theorem deployedX2RootSet_of_pairCount_zero
     (b : DeployedAlgebraicBatches urs hk vk ic ps ch agg aggU aggW)
     (hcount : deployedX4PairCount vk ic ps ch = 0) :
     deployedX2RootSet urs hk vk ic ps ch b = ∅ := by
-  haveI : IsEmpty (Fin (deployedX4PairCount vk ic ps ch)) := by
+  have : IsEmpty (Fin (deployedX4PairCount vk ic ps ch)) := by
     rw [hcount]; infer_instance
   ext x
   simp only [deployedX2RootSet, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
@@ -662,7 +662,7 @@ theorem deployedX3RootSet_of_zero
     (hc : b.x4.coeffs = fun _ _ => 0)
     (hcount : deployedX4PairCount vk ic ps ch = 0) :
     deployedX3RootSet urs hk vk ic ps ch b = ↑(deployedAllPts vk ic ps ch) := by
-  haveI : IsEmpty (Fin (deployedX4PairCount vk ic ps ch)) := by
+  have : IsEmpty (Fin (deployedX4PairCount vk ic ps ch)) := by
     rw [hcount]; infer_instance
   have hq : deployedAlgebraicQPrime urs hk vk ic ps ch b.x4 = 0 := by
     rw [deployedAlgebraicQPrime, hc, coeffsToPoly]

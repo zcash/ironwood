@@ -55,9 +55,10 @@ structure LagrangePrefixSetup (urs : URS G) : Prop where
 
 namespace LagrangePrefixSetup
 
+omit [DecidableEq G] in
 /-- The symbolic FFT correctness theorem supplies the complete Lagrange-prefix
 setup for every supported Halo 2 domain. -/
-def ofDerived (urs : URS G) (hk : urs.k ≤ 32) :
+theorem ofDerived (urs : URS G) (hk : urs.k ≤ 32) :
     LagrangePrefixSetup urs where
   length_eq := derivedUrsGLagrange_length urs
   generator_eq :=

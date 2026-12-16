@@ -1320,7 +1320,8 @@ theorem adaptiveActionCommitmentPolynomial_column_eq
   cases id <;>
     simp_all [CommitmentId.isColumnInput, adaptiveActionCommitmentPolynomial,
       adaptiveActionCommitmentPolynomialOf,
-      adaptiveActionPointPolynomial, assembledCommitment] <;> rfl
+      adaptiveActionPointPolynomial, assembledCommitment]
+  all_goals rfl
 
 /-- Equal pre-lookup data agree on every active lookup input. -/
 theorem adaptiveActionCommitmentPolynomial_lookup_eq
@@ -1360,7 +1361,8 @@ theorem adaptiveActionCommitmentPolynomial_permutation_eq
   cases id <;>
     simp_all [CommitmentId.isPermutationInput, adaptiveActionCommitmentPolynomial,
       adaptiveActionCommitmentPolynomialOf,
-      adaptiveActionPointPolynomial, assembledCommitment] <;> rfl
+      adaptiveActionPointPolynomial, assembledCommitment]
+  all_goals rfl
 
 /-- The pre-`y` proof fields determine the complete Action commitment resolver. -/
 theorem adaptiveActionCommitmentPolynomial_eq_of_preY_fields

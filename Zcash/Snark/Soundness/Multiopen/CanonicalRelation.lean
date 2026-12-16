@@ -236,7 +236,7 @@ Satisfaction of the accepted canonical model constructs the exact relation consu
 by the circuit integration boundary. No fixed, permutation, lookup, or selector
 polynomial family is supplied independently.
 -/
-def ofAcceptedCircuitSat
+theorem ofAcceptedCircuitSat
     (haccepts :
       DeployedAccepts shape urs hk vk instanceCommitment ps ch)
     (hsatisfied :

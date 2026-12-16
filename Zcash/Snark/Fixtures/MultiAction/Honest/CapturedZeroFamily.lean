@@ -96,7 +96,7 @@ instance capturedZeroVkWellFormed : VerifyingKey.WellFormed capturedZeroVk :=
 
 /-- **The constraint-`x` squeeze schedule at budget zero.**  The stage's root set is empty on
 every table, so the event costs nothing and its pinning is the staged trace's. -/
-def capturedZeroConstraintSchedule :
+theorem capturedZeroConstraintSchedule :
     DeployedConstraintXSqueezeSchedule capturedZeroStraightLineFamily.toRootFamily 0 where
   measure_le := fun basis O => by
     rw [show deployedConstraintXBadSet capturedZeroStraightLineFamily.toRootFamily basis O = ∅ from

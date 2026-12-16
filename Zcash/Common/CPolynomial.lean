@@ -174,7 +174,7 @@ theorem coeff_X_pow [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R] (k n :
 points at which it vanishes is zero.  Mathlib's `eq_zero_of_natDegree_lt_card_of_eval_eq_zero` on
 the computable representation. -/
 theorem eq_zero_of_natDegree_lt_card_of_eval_eq_zero [CommRing R] [IsDomain R] [BEq R]
-    [LawfulBEq R] [Nontrivial R] (p : CPolynomial R) {ι : Type*} [Fintype ι] {f : ι → R}
+    [LawfulBEq R] (p : CPolynomial R) {ι : Type*} [Fintype ι] {f : ι → R}
     (hf : Function.Injective f) (heval : ∀ i, p.eval (f i) = 0)
     (hcard : p.natDegree < Fintype.card ι) : p = 0 := by
   refine eq_of_toPoly_eq ?_

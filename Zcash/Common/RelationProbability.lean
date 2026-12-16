@@ -233,7 +233,7 @@ tight Jaeger–Tessaro form, with no multiplicative loss. -/
 theorem relation_prob_le_of_textbookDL {bound : ℝ≥0∞} (h : TextbookDLAdvantageLE B A bound) :
     (uniformPMF (ι → F)).toOuterMeasure (relSet B A)
       ≤ bound + 1 / Fintype.card F := by
-  haveI : Nonempty (ι → F) := ⟨fun _ => 0⟩
+  have : Nonempty (ι → F) := ⟨fun _ => 0⟩
   have hM0 : (Fintype.card ((ι → F) × (ι → F)) : ℝ≥0∞) ≠ 0 := by
     exact_mod_cast Fintype.card_ne_zero
   have hMtop : (Fintype.card ((ι → F) × (ι → F)) : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _

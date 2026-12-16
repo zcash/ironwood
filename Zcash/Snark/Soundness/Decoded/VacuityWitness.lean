@@ -71,7 +71,7 @@ theorem nonempty_nontrivialRelation_vesta {n : ℕ}
       refine hw ?_
       calc w = (c - c')⁻¹ • ((c - c') • w) := by rw [inv_smul_smul₀ hd]
         _ = 0 := by rw [hzero, smul_zero]
-    letI : Fintype VestaG := Fintype.ofFinite VestaG
+    let : Fintype VestaG := Fintype.ofFinite VestaG
     have hcard : Fintype.card Fp = Fintype.card VestaG := by
       rw [card_Fp, ← Nat.card_eq_fintype_card, Vesta.card_eq]
     have hbij : Function.Bijective (fun c : Fp => c • w) :=

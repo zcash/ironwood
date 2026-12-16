@@ -66,7 +66,7 @@ theorem orchard_uniformURSIdentification_of_generatorRO {T : Type*} [DecidableEq
     OrchardUniformURSIdentification
       (orchardGeneratorROSetup query) k B
       (orchardGeneratorROBasis query) := by
-  letI : Fintype VestaG := Fintype.ofFinite VestaG
+  let : Fintype VestaG := Fintype.ofFinite VestaG
   have hinj : Function.Injective (fun c : Fp => c • B) := by
     intro c c' h
     rcases eq_or_ne c c' with hcc | hcc

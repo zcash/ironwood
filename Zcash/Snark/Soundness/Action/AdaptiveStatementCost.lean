@@ -505,8 +505,7 @@ theorem commitment_eq {pp : ProofParams} {family : ComputedAdaptiveActionStateme
       (congrFun (adaptiveActionStatementInstanceCommitment_eq_bounded pp basis output.inputs) p)
       column
     rw [hbounded]
-    simp only [boundedAdaptiveStatementInstanceCommitment, ite_eq_right hcolumn,
-      ursOfAugmentedBasis]
+    simp only [boundedAdaptiveStatementInstanceCommitment, ite_eq_right hcolumn]
 
 end AdaptiveStatementCanonicalInstanceCache
 
@@ -995,7 +994,6 @@ def adaptiveStatementExtractorReductionProgram {pp : ProofParams}
       rw [CostedVestaComp.run_bind,
         adaptiveStatementFinderReductionProgram_run_value]
       split <;> simp_all [adaptiveStatementKnowledgeExtractorWithAcceptanceV]
-      all_goals rfl
 
 /-- At the plan built by `adaptiveStatementProvenancePlan`, the costed extractor is the original
 extractor on the cached finder's relation. -/

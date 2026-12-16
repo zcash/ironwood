@@ -142,7 +142,7 @@ the abstract soundness development, which is stated in terms of `eval`. -/
 theorem evalNat_eq_eval {p : ℕ} [Fact p.Prime] {G : Type*} [AddCommGroup G] [Module (ZMod p) G]
     (urs : URS G) (m : Msm urs.k (ZMod p) G) :
     m.evalNat urs = m.eval urs := by
-  haveI : NeZero p := ⟨(Fact.out : p.Prime).pos.ne'⟩
+  have : NeZero p := ⟨(Fact.out : p.Prime).pos.ne'⟩
   have key : ∀ (c : ZMod p) (x : G), c.val • x = c • x := fun c x => by
     rw [← Nat.cast_smul_eq_nsmul (ZMod p) c.val x, ZMod.natCast_rightInverse c]
   simp only [evalNat, eval, key]

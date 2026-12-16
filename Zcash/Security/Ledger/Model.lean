@@ -57,6 +57,7 @@ structure Tx (KW F G RHO PSI MHASH MENC MSG SIG : Type*) (d : ℕ) where
   sighash : MSG
   bindingSig : SIG
 
+set_option linter.dupNamespace false in
 /-- A ledger: a linearization of transactions (design doc, "Modelling decisions"). -/
 abbrev Ledger (KW F G RHO PSI MHASH MENC MSG SIG : Type*) (d : ℕ) :=
   List (Tx KW F G RHO PSI MHASH MENC MSG SIG d)

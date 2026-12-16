@@ -80,7 +80,7 @@ theorem toInterface_break_measure_le {ι : Type u}
       (KeyBinding.Witness G IVK AK NK RIVK QK SK × KeyBinding.Witness G IVK AK NK RIVK QK SK)}
     {n : ℕ} (hQ : ∀ i Hask Hnk, (A i Hask Hnk).QueryBound n) :
     ((kbExperiment p)).toOuterMeasure
-        (setOf fun (i, Hask, Hnk, O) =>
+        (Set.ofPred fun (i, Hask, Hnk, O) =>
           (KeyBinding.toInterface Extract S hfn Ggen
               ⟨Hask, Hnk, fun sk => O (.legacy sk),
                 fun qk ak nk => O (.ext qk ak nk),

@@ -147,7 +147,7 @@ theorem action_domainExponent_eq :
 
 /-- **The captured `x`-squeeze schedule at the derived key**: the degree caps
 transfer through the scalar equalities, and pinning is the family's own derived projection. -/
-def capturedActionXSqueezeSchedule
+theorem capturedActionXSqueezeSchedule
     (family : ComputedStraightLineDeployedFSFamily
       (actionCircuit.shape.withProofParams actionProofParams))
     (hvk : ∀ basis, family.vk basis = actionCircuit.toVerifierKey
@@ -226,7 +226,7 @@ theorem actionDerivedShapeCounts (numProofs : ℕ) :
         congrArg (fun proofShape : Shape => proofShape.numQuotientPieces) h⟩
 
 /-- The captured `x`-squeeze schedule transported to an arbitrary Action bundle size. -/
-def actionXSqueezeSchedule (numProofs : ℕ)
+theorem actionXSqueezeSchedule (numProofs : ℕ)
     (family : ComputedStraightLineDeployedFSFamily
       (actionCircuit.shape.withProofParams (actionProofParamsFor numProofs)))
     (hvk : ∀ basis, family.vk basis =

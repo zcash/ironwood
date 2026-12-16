@@ -241,7 +241,7 @@ theorem blindSelectorPolynomial_eval_eq_lagrangeBasis
           (-((j : ℤ) + 1)))).foldl (· + ·) 0 := by
   classical
   let e := blindingDomainRowEquiv hblinding
-  letI : Fintype
+  let : Fintype
       {row : Fin n // (lastUsableDomainRow hblinding).val < row.val} :=
     Fintype.ofEquiv (Fin blinding) e
   have hxRow (row : Fin n) : x ≠ omega ^ (row : ℕ) := by

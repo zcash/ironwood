@@ -164,7 +164,7 @@ deployed capstone's `orchardRelationEventUpTo`; the single advantage `ε_sinsemi
 this one event. -/
 def sampledOrchardRelationEventUpTo (k : ℕ) :
     Set (ι × ((Q → Fq) × (Fin m → Fq))) :=
-  setOf fun x =>
+  Set.ofPred fun x =>
     ∃ hval : ValidLedger (kappaPrimitivesAt m gen v_idx r_idx queryOf
         (primitives spendAuthVerify bindingVerify) toSig x.2.1 x.2.2) keyBinding issuance maxActions
         (((LA x.1 (scalarBasis gen x.2.2)).run x.2.1).map Prod.fst),
@@ -198,7 +198,7 @@ ledger is valid at the presented basis's primitives and its data computes a nont
 discrete-log relation among the fixed Sinsemilla bases at some step `i < k`. -/
 def orchardRelationEventUpToAt (basis : Fin m → PallasGroup) (k : ℕ) :
     Set (ι × (Q → Fq)) :=
-  setOf fun x =>
+  Set.ofPred fun x =>
     ∃ hval : ValidLedger (primitivesAtBasis m v_idx r_idx queryOf
         (primitives spendAuthVerify bindingVerify) toSig basis x.2) keyBinding issuance
         maxActions (((LA x.1 basis).run x.2).map Prod.fst),

@@ -244,7 +244,7 @@ theorem deployedConstraintXBadSet_measure_le
 /-- **The deployed `x`-squeeze schedule from the degree caps.** The pricing half is discharged
 outright at `epsilonX = max D Dq / |𝔽|`. This generic constructor consumes the derived
 pinning equation; captured deployed families obtain it from `DeployedConstraintXOnlineTrace`. -/
-def deployedConstraintXSqueezeSchedule_of_pinned
+theorem deployedConstraintXSqueezeSchedule_of_pinned
     (family : ComputedDeployedRootFSFamily shape)
     {B W Dc D Dq : ℕ} (hB : 1 ≤ B) (hkB : 2 ^ shape.k - 1 ≤ B)
     (hnB : ∀ basis, (family.vk basis).n - 1 ≤ B)
@@ -268,7 +268,7 @@ def deployedConstraintXSqueezeSchedule_of_pinned
   pinned := hpinned
 
 /-- A stronger convenience constructor deriving exact pinning from strict prefix determination. -/
-def deployedConstraintXSqueezeSchedule_of_prefixDetermined
+theorem deployedConstraintXSqueezeSchedule_of_prefixDetermined
     (family : ComputedDeployedRootFSFamily shape)
     (hcausal : DeployedConstraintXPrefixDetermined family)
     {B W Dc D Dq : ℕ} (hB : 1 ≤ B) (hkB : 2 ^ shape.k - 1 ≤ B)

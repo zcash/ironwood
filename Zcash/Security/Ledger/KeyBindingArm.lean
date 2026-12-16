@@ -97,7 +97,7 @@ theorem balanceSubset_keyBindingArm_measure_le {ι : Type u}
             MSG SIG P.depth)}
     {n : ℕ} (hQ : ∀ j Hask Hnk, (LA j Hask Hnk).QueryBound n) :
     ((kbExperiment p)).toOuterMeasure
-        (setOf fun (j, Hask, Hnk, table) =>
+        (Set.ofPred fun (j, Hask, Hnk, table) =>
           ∃ hval : ValidLedger P (kvAt Extract S hfn Ggen Hask Hnk table)
               issuance maxActions ((LA j Hask Hnk).run table),
             ∃ w₁ w₂ h, balanceSubsetOrBreak hval i
@@ -108,7 +108,7 @@ theorem balanceSubset_keyBindingArm_measure_le {ι : Type u}
       (A := fun j Hask Hnk => (LA j Hask Hnk).bind fun L => .pure ((kbPairOf L i).getD default))
       (n := n) (fun j Hask Hnk => ?_))
   · rintro ⟨j, Hask, Hnk, table⟩ ⟨hval, w₁, w₂, h, heq⟩
-    simp only [Set.mem_setOf_eq, OracleComp.run_bind, OracleComp.run_pure]
+    simp only [OracleComp.run_bind, OracleComp.run_pure]
     have hkp : kbPairOf ((LA j Hask Hnk).run table) i = some (w₁, w₂) := by
       have := balanceSubsetOrBreak_kbPair hval i heq
       simpa [BalanceBreak.kbPair] using this.symm
@@ -145,7 +145,7 @@ theorem spendAuthority_keyBindingArm_measure_le {ι : Type u}
           × ℕ × ℕ)}
     {n : ℕ} (hQ : ∀ j Hask Hnk, (LA j Hask Hnk).QueryBound n) :
     ((kbExperiment p)).toOuterMeasure
-        (setOf fun (j, Hask, Hnk, table) =>
+        (Set.ofPred fun (j, Hask, Hnk, table) =>
           Nonempty (SpendAuthorityKBArm P (kvAt Extract S hfn Ggen Hask Hnk table)
             issuance maxActions ((LA j Hask Hnk).run table).1
             ((LA j Hask Hnk).run table).2.1 ((LA j Hask Hnk).run table).2.2 wV Signed))
@@ -156,7 +156,7 @@ theorem spendAuthority_keyBindingArm_measure_le {ι : Type u}
         .pure ((kwAt out.1 out.2.1 out.2.2).getD default, wV))
       (n := n) (fun j Hask Hnk => ?_))
   · rintro ⟨j, Hask, Hnk, table⟩ ⟨hf⟩
-    simp only [Set.mem_setOf_eq, OracleComp.run_bind, OracleComp.run_pure]
+    simp only [OracleComp.run_bind, OracleComp.run_pure]
     obtain ⟨hw₁, hw₂⟩ :=
       spendAuthorityOrBreak_pair hf.hval _ _ hf.hKB hf.hrecv hf.hfresh hf.hb
     have hkw : kwAt ((LA j Hask Hnk).run table).1 ((LA j Hask Hnk).run table).2.1

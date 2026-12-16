@@ -213,7 +213,6 @@ theorem uniformOfFintype_fresh_read_bound {ι T F X : Type*} [Fintype ι] [Decid
       (fun i => a (Equiv.ofInjective φ hφ i)) ∈ S (choice b)}
       = (fun (a : {t : T // t ∈ Set.range φ} → F) (i : ι) => a (Equiv.ofInjective φ hφ i)) ⁻¹'
           S (choice b) := rfl
-  beta_reduce
   rw [hpre, ← PMF.toOuterMeasure_map_apply, uniformOfFintype_map_eval_injective φ hφ]
   exact hS (choice b)
 

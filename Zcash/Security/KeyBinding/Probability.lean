@@ -746,7 +746,7 @@ theorem break_measure_le_product {ι : Type*} [Fintype ASK] [Nonempty NK] [Nonem
             (uniformPMF (QK → AK → NK → RIVK)).bind fun Hext =>
               (uniformPMF (RIVK → AK → NK → RIVK)).map fun Hint =>
                 (i, Hask, Hnk, FinalQuery.eval Hleg Hext Hint))).toOuterMeasure
-        (setOf fun (i, Hask, Hnk, table) =>
+        (Set.ofPred fun (i, Hask, Hnk, table) =>
           Break Extract S hfn Ggen
             ⟨Hask, Hnk, fun sk => table (.legacy sk), fun qk ak nk => table (.ext qk ak nk),
               fun rivk_ext ak nk => table (.int rivk_ext ak nk)⟩

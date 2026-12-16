@@ -32,7 +32,7 @@ variable {G : Type*} [AddCommGroup G] [Module Fp G]
 private theorem length_flatMap_le {α β : Type*} (l : List α) (f : α → List β) (c : ℕ)
     (hf : ∀ a, (f a).length ≤ c) : (l.flatMap f).length ≤ c * l.length := by
   rw [List.length_flatMap]
-  refine le_trans (List.sum_le_card_nsmul _ c ?_) ?_
+  refine le_trans (List.sum_le_length_nsmul _ c ?_) ?_
   · intro n hn
     obtain ⟨a, -, rfl⟩ := List.mem_map.mp hn
     exact hf a
@@ -42,7 +42,7 @@ private theorem length_flatMap_le {α β : Type*} (l : List α) (f : α → List
 private theorem length_flatten_ofFn_le {α : Type*} {n : ℕ} (f : Fin n → List α) (c : ℕ)
     (hf : ∀ i, (f i).length ≤ c) : ((List.ofFn f).flatten).length ≤ n * c := by
   rw [List.length_flatten]
-  refine le_trans (List.sum_le_card_nsmul _ c ?_) ?_
+  refine le_trans (List.sum_le_length_nsmul _ c ?_) ?_
   · intro m hm
     obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hm
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hl

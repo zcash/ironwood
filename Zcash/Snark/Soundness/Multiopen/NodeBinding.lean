@@ -253,7 +253,7 @@ theorem lagrangePoly_natDegree_le {points evals : List Fp}
     (hnode : Function.Injective (fun i : Fin points.length => points[i])) :
     (lagrangePoly points evals).natDegree ≤ points.length := by
   rcases Nat.eq_zero_or_pos points.length with h0 | hpos
-  · haveI : IsEmpty (Fin points.length) := by rw [h0]; exact Fin.isEmpty
+  · have : IsEmpty (Fin points.length) := by rw [h0]; exact Fin.isEmpty
     rw [natDegree_toPoly, toPoly_lagrangePoly, Finset.univ_eq_empty,
       Lagrange.interpolate_empty, Polynomial.natDegree_zero]
     exact Nat.zero_le _

@@ -248,7 +248,7 @@ theorem eq_of_toPoint_x_eq_of_y_parity_eq {P Q : PallasGroup}
       have hQ : Q = 0 := pmfib_toPoint_injective (hQ0.trans toPoint_zero.symm)
       rw [hQ, neg_zero]
     · exfalso
-      haveI : NeZero (toPoint Q).y := ⟨hy0⟩
+      have : NeZero (toPoint Q).y := ⟨hy0⟩
       rw [show ((-Q).toPoint.y) = -(Q.toPoint.y) from rfl,
         ZMod.val_neg_of_ne_zero _] at hy
       have hlt := ZMod.val_lt (toPoint Q).y

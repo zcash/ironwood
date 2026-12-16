@@ -422,7 +422,7 @@ private theorem action_length_flatten_ofFn_le {α : Type*} {n : ℕ}
     (f : Fin n → List α) (c : ℕ) (hf : ∀ i, (f i).length ≤ c) :
     ((List.ofFn f).flatten).length ≤ n * c := by
   rw [List.length_flatten]
-  refine le_trans (List.sum_le_card_nsmul _ c ?_) ?_
+  refine le_trans (List.sum_le_length_nsmul _ c ?_) ?_
   · intro m hm
     obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hm
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hl
@@ -756,7 +756,7 @@ private theorem actionCompressedStatisticalModelFor_le_consensus
     hk]
   have hQT : Q + (11 + 11) + 1 ≤ 2 ^ 123 + 23 := by omega
   gcongr
-  all_goals first | exact hroot | assumption_mod_cast | norm_num
+  all_goals first | assumption_mod_cast | norm_num
 
 /-- Consensus-valid bundles retain the `2^123` work target with a conservative `2^-83`
 statistical remainder: one `2^-84` compressed term plus one `2^-84` semantic term. -/
@@ -869,7 +869,6 @@ theorem actionStatisticalModel_at_2pow123 {Q : Nat} (hQ : Q <= 2 ^ 123) :
           2 ^ 160 : Nat) : ENNReal) / Fintype.card Fp := by
     rw [actionStatisticalModel, action_algebraicRootBudget_eq]
     have hk : actionCircuit.domainExponent = 11 := by
-      change actionCircuit.domainExponent = 11
       exact action_domainExponent_eq
     rw [hk]
     calc

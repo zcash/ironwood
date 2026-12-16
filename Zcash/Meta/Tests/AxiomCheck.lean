@@ -174,6 +174,7 @@ the definition-safety check rejects it. The kernel independently refuses to let 
 depend on an unsafe one, so what the check has to catch is a reduction no safe proof consumes:
 precisely a deliverable endpoint, which the census pins directly for that same reason. -/
 
+set_option linter.defProp false in
 unsafe def unsafeReduction : False := unsafeReduction
 
 /-- error: Zcash.Meta.Tests.AxiomCheck.ComputableSafety.unsafeReduction is marked unsafe -/

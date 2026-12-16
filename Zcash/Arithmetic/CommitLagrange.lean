@@ -128,7 +128,7 @@ theorem commitInvDftNatWith_eq (c : ℕ) (hc : 0 < c)
     commitInvDftNatWith c urs.k urs.w
         ((List.ofFn urs.g).map fun g => ofPVes (ofAffine g)) coeffs
       = Msm.commitLagrangeSpec urs.w (derivedUrsGLagrange urs) coeffs := by
-  haveI := vestaFpModuleDef
+  have := vestaFpModuleDef
   rw [commitInvDftNatWith, invDftScalars_eq,
     msmNatPre_eq c hc urs.w (List.ofFn urs.g) _
       (by rw [scalarInvDft_length, hlen, List.length_ofFn]),
@@ -145,7 +145,7 @@ theorem take_derivedUrsGLagrange_natPre (c : ℕ) (hc : 0 < c) (urs : URS G) (hk
       = List.ofFn fun j : Fin m =>
           commitNatPre c 0 ((List.ofFn urs.g).map fun g => ofPVes (ofAffine g))
             (lagrangeRow urs.k (j : ℕ)) := by
-  haveI := vestaFpModuleDef
+  have := vestaFpModuleDef
   rw [derivedUrsGLagrange_take urs hk m hm]
   refine congrArg List.ofFn (funext fun j => ?_)
   rw [commitNatPre_eq c hc 0 (List.ofFn urs.g) _
