@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Ring
 public import Zcash.Common.Oracle.LabeledOracleComp
 public import Zcash.Security.Ledger.ExtractionKnowledgeError
 public import Zcash.Security.BindingSignature.DiscreteLog

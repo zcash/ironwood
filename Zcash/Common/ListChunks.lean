@@ -3,7 +3,7 @@ module
 public import Mathlib.Data.List.Basic
 public import Mathlib.Data.List.GetD
 public import Mathlib.Data.List.TakeDrop
-public import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.NormNum
 -- `List.toChunks` and its loop are defined in a module that does not expose their bodies, and
 -- these lemmas are proved by unfolding them.
 import all Batteries.Data.List.Basic

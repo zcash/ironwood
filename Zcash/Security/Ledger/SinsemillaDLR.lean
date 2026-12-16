@@ -1,7 +1,7 @@
 module
 
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.Module
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Module
 public import Zcash.Security.Ledger.Bridge
 public import Zcash.Security.Ledger.Pool
 public import Zcash.Common.DiscreteLogRelation

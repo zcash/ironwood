@@ -1,10 +1,10 @@
 module
 
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.GCongr
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 public import Zcash.Snark.Soundness.Constraint.Constraints
 public import Zcash.Common.Oracle.Model
 public import Zcash.Snark.Soundness.Oracle.ChallengeUniform

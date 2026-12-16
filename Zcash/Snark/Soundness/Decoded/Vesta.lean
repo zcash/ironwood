@@ -1,9 +1,9 @@
 module
 
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 public import Zcash.Snark.Core.Vesta
 public import Zcash.Snark.Soundness.Main
 public import Zcash.Snark.Soundness.Multiopen.Deployed

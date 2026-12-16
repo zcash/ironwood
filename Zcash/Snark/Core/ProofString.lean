@@ -1,5 +1,6 @@
 module
 
+import Mathlib.Tactic.TypeStar
 public import Zcash.Snark.Core.Shape
 
 @[expose] public section

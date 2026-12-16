@@ -6,7 +6,7 @@ public import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.Algebra.Module.Defs
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Fintype.Basic
-public import Mathlib.Tactic.Abel
+import Mathlib.Tactic.Abel
 
 @[expose] public section
 

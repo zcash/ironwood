@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Data.Nat.Notation
-public import Mathlib.Tactic.TypeStar
+import Mathlib.Tactic.TypeStar
 
 @[expose] public section
 

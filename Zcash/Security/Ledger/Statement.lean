@@ -1,11 +1,12 @@
 module
 
+public import Mathlib.Algebra.Field.Defs
 public import Mathlib.Algebra.Module.Defs
 public import Mathlib.Algebra.NoZeroSMulDivisors.Defs
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 public import Zcash.Security.Ledger.Merkle
 
 @[expose] public section
