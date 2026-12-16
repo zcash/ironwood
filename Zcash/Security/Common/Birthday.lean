@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Field.Defs
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Data.NNRat.Order
+public import Mathlib.Algebra.Order.Ring.NNRat
 public import Mathlib.Data.Nat.Choose.Cast
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.GCongr

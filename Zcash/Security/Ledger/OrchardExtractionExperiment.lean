@@ -262,9 +262,9 @@ theorem runsLaw_map_runsAt (n : Fin maxActions) :
       independentProductPMF (orchardGeneratorROSetup query)
         (uniformPMF
           (AdaptiveActionStatementTranscript (actionProofParamsFor (n.1 + 1)) → Fp)) := by
-  rw [runsAt, runsLaw, independentProductPMF_map_prodMap, PMF.map_id,
-    uniformOfFintype_pi_map_eval]
-  rfl
+  rw [runsAt, runsLaw]
+  exact (independentProductPMF_map_prodMap _ _ _ _).trans
+    (congrArg₂ independentProductPMF (PMF.map_id _) (uniformOfFintype_pi_map_eval n))
 
 /-- The law of one size's run: the generator table with that size's uniform
 transcript. This is the knowledge endpoints' own sample law, so per-run hypotheses

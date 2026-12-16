@@ -3,6 +3,9 @@ module
 public import Zcash.Security.Ledger.Bridge
 public import Zcash.Security.Ledger.SinsemillaDLR
 public import Zcash.Meta.AxiomCheck
+-- The census reads the source range of a compiled check's axiom, which is in its owner's
+-- private scope.
+import all CompElliptic.Curves.PastaOrder
 
 @[expose] public section
 

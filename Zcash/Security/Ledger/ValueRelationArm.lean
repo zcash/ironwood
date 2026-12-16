@@ -220,7 +220,6 @@ theorem valueRelation_finder_isSomeAt [DecidableEq (ZMod r)]
         (queryOf (toSig tx.bindingSig).R (bvkAt m v_idx r_idx P₀ basis tx)
           tx.sighash) <;>
       simp [hfindAnnK]
-    rfl
   -- decide the three guards from validity and the selection
   have heqtx : txNetValue tx ≠ tx.vBalance := by
     have := List.find?_some hfind

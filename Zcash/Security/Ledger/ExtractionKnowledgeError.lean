@@ -79,7 +79,7 @@ is the Pedersen commitment at the slots `𝒱 = basis v_idx`, `ℛ = basis r_idx
 is the Schnorr equation at base ℛ, with the challenge read off the table at the query point
 `queryOf R vk m`. A record update of `P₀`, so the tree depth —and with it the ledger
 type— depends on neither the basis nor the table. -/
-def primitivesAtBasis (basis : Fin m → G) (table : Q → ZMod r) :
+abbrev primitivesAtBasis (basis : Fin m → G) (table : Q → ZMod r) :
     Primitives (ZMod r) G IVK NK RHO PSI MHASH MENC MSG SIG :=
   { P₀ with
     valueCommit := fun v rcv => (v : ZMod r) • basis v_idx + rcv • basis r_idx
@@ -426,7 +426,6 @@ theorem extractFail_mem_kappaEventAt
         (queryOf (toSig tx.bindingSig).R (bvkAt m v_idx r_idx P₀ basis tx)
           tx.sighash) <;>
       simp [hfindAnnK]
-    rfl
   constructor
   · -- the game's verification equation, from the ledger's, through the effective evaluations
     unfold VerifiesAt dischargeChallengeAt

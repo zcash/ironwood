@@ -331,7 +331,8 @@ omit [Fintype Q] [Nonempty F] in
 theorem relFiber_subset_relSet (table : Q → F) :
     relFiber m gen r_idx adv table ⊆ ↑(relSet gen (relFinder m r_idx adv table)) := by
   intro logs hs
-  simpa only [relSet, Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_univ, true_and] using hs
+  simpa only [relSet, relFiber, Finset.coe_filter, Set.mem_ofPred_eq, Set.mem_setOf_eq,
+    Finset.mem_univ, true_and] using hs
 
 omit [Fintype Q] in
 /-- **The relation arm discharged against textbook discrete log.** If the finder's textbook-DL

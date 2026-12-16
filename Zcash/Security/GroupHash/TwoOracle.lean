@@ -42,7 +42,11 @@ group hash. -/
 inductive TwoOracle
   | pair
   | hash
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+/-- There are two oracles. -/
+instance : Fintype TwoOracle :=
+  ⟨{.pair, .hash}, fun x => by cases x <;> simp⟩
 
 /-- Each oracle's answer type: pairs in `F × F` for `pair`, group elements in
 `G` for `hash`. -/

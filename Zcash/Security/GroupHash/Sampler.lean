@@ -137,7 +137,7 @@ omit [DecidableEq F] [Fintype G] in
 `1 / pairCount f Q`. -/
 theorem fibreSampler_apply_mem [Nonempty F] (f : F → G) {Q : G} {p : F × F}
     (hp : p ∈ fibre f Q) : fibreSampler f Q p = (pairCount f Q : ℝ≥0∞)⁻¹ := by
-  rw [fibreSampler, dite_eq_left ⟨p, hp⟩, uniformFinsetPMF_apply_of_mem _ hp, fibre_card]
+  rw [fibreSampler, dite_eq_left ⟨p, hp⟩, uniformFinsetPMF_apply_of_mem ⟨p, hp⟩ hp, fibre_card]
 
 omit [DecidableEq F] [Fintype G] in
 /-- On a pair outside a nonempty fibre of `Q`, the sampler puts no weight. -/

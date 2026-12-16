@@ -134,6 +134,14 @@ main refinement proof from unfolding their large coordinate literals. -/
 private theorem orchard_ivkQ_eq : Pool.ivkQ = orchardBases.ivkQ := rfl
 private theorem orchard_noteQ_eq : Pool.noteQ = orchardBases.noteQ := rfl
 
+/-- A fixed base's scalar action is the group's, on the base's point. -/
+theorem fixedBase_smul (s : Fq) (B : Ecc.MulFixed.FixedBase) :
+    s • B = s.val • B.point := rfl
+
+/-- A short fixed base's scalar action is the group's, on the base's point. -/
+theorem shortFixedBase_smul (s : Fq) (B : Ecc.MulFixed.Short.FixedBase) :
+    s • B = s.val • B.point := rfl
+
 /-- Transport a successful Action note-commitment hash into the concrete ledger
 primitive, after the circuit equation has been normalized to the certified
 `noteCommitR.point`. -/
@@ -144,8 +152,8 @@ private theorem noteCommit_of_action_hash {gd pkd bp cm : Point Fp}
       (NoteCommit.noteScalars gd pkd v rho psi).chunks = some bp)
     (heq : cm = bp + rcm.val • Ecc.MulFixed.Certs.noteCommitR.point) :
     Pool.noteCommit rcm
-      { gd := PallasGroup.ofPoint gd (.inl hgd),
-        pkd := PallasGroup.ofPoint pkd (.inl hpkd),
+      { gd := PallasGroup.ofPoint gd (PallasGroup.valid_of_onCurve hgd),
+        pkd := PallasGroup.ofPoint pkd (PallasGroup.valid_of_onCurve hpkd),
         v := v.val, ρ := rho, ψ := psi } = some (PallasGroup.ofPoint cm hcm) := by
   refine Pool.noteCommit_eq_some_of_hashToPoint (bp := bp) ?_ heq hcm
   simpa only [Pool.noteHash, Pool.noteScalars, Pool.notePoint,
@@ -172,14 +180,14 @@ theorem public_rk_eq_randomizePublic (spendAuthVerify bindingVerify : PallasGrou
       wit.alpha.2 • orchardBases.spendAuthG + wit.akP) :
     PallasGroup.toPoint
       ((Pool.primitives spendAuthVerify bindingVerify).randomizePublic wit.alpha.2
-        (PallasGroup.ofPoint wit.akP (.inl hak))) =
+        (PallasGroup.ofPoint wit.akP (PallasGroup.valid_of_onCurve hak))) =
       ({ x := wit.rkX, y := wit.rkY } : Point Fp) := by
   change PallasGroup.toPoint
       (Pool.randomizePublic wit.alpha.2
-        (PallasGroup.ofPoint wit.akP (.inl hak))) =
+        (PallasGroup.ofPoint wit.akP (PallasGroup.valid_of_onCurve hak))) =
       ({ x := wit.rkX, y := wit.rkY } : Point Fp)
   simpa [Pool.randomizePublic, orchardBases,
-    Ecc.MulFixed.FixedBase.scalarMul] using h.symm
+    fixedBase_smul] using h.symm
 
 /-- The circuit's signed-magnitude value-commitment equation has the same
 affine public coordinates as the ledger's integer-valued commitment.  The
@@ -211,17 +219,18 @@ theorem public_cv_net_eq_valueCommit (spendAuthVerify bindingVerify : PallasGrou
           (Or.inl hsign) hvalue
     rw [Pool.toPoint_valueCommit, hdiff]
     simpa [Pool.intScalar, orchardBases,
-      Ecc.MulFixed.Short.FixedBase.scalarMul,
-      Ecc.MulFixed.FixedBase.scalarMul] using hcv.symm
+      shortFixedBase_smul,
+      fixedBase_smul] using hcv.symm
   · have hdiff : (wit.vOld.val : ℤ) - (wit.vNew.val : ℤ) =
         -(wit.magnitude.val : ℤ) := by
-      simpa [hsign] using
+      have hne : (-1 : Fp) ≠ 1 := by decide
+      simpa [hsign, hne] using
         signedMagnitude_eq_int_sub hvOld hvNew hmag
           (Or.inr hsign) hvalue
     rw [Pool.toPoint_valueCommit, hdiff]
     simpa [Pool.intScalar, orchardBases,
-      Ecc.MulFixed.Short.FixedBase.scalarMul,
-      Ecc.MulFixed.FixedBase.scalarMul] using hcv.symm
+      shortFixedBase_smul,
+      fixedBase_smul] using hcv.symm
 
 /-- The canonical data-preserving Merkle contract, specialized to the exact
 `ActionData` exports.  Its raw inputs intentionally remain natural-number
@@ -599,8 +608,8 @@ def commitIvkWitness (wit : ActionData) (hak : wit.akP.OnCurve)
     KeyBinding.Pool.Witness Fq PallasGroup Fp :=
   { ivk := Pool.extract ((Pool.commitIvkHash wit.akP.x wit.nk).get hdef +
       wit.rivk.2 • PallasGroup.ofPoint Ecc.MulFixed.Certs.commitIvkR.point
-        (Or.inl Ecc.MulFixed.Certs.commitIvkR.onCurve)),
-    akP := PallasGroup.ofPoint wit.akP (.inl hak),
+        (PallasGroup.valid_of_onCurve Ecc.MulFixed.Certs.commitIvkR.onCurve)),
+    akP := PallasGroup.ofPoint wit.akP (PallasGroup.valid_of_onCurve hak),
     nk := wit.nk,
     rivk := wit.rivk.2,
     hashPoint := (Pool.commitIvkHash wit.akP.x wit.nk).get hdef }
@@ -611,7 +620,8 @@ def commitIvkWitness (wit : ActionData) (hak : wit.akP.OnCurve)
 
 @[simp] theorem commitIvkWitness_akP (wit : ActionData) (hak : wit.akP.OnCurve)
     (hdef : (Pool.commitIvkHash wit.akP.x wit.nk).isSome) :
-    (commitIvkWitness wit hak hdef).akP = PallasGroup.ofPoint wit.akP (.inl hak) := rfl
+    (commitIvkWitness wit hak hdef).akP =
+      PallasGroup.ofPoint wit.akP (PallasGroup.valid_of_onCurve hak) := rfl
 
 /-- The computed key-binding witness satisfies the deployed opening relation, and its
 extracted key opens the witnessed address equation. -/
@@ -620,9 +630,9 @@ theorem commitIvkWitness_kb {wit : ActionData}
     (hdef : (Pool.commitIvkHash wit.akP.x wit.nk).isSome)
     (h : CommitIvkSuccess wit) :
     Pool.keyBinding.KB (commitIvkWitness wit hak hdef) ∧
-      PallasGroup.ofPoint wit.pkdOld (.inl hpkd) =
+      PallasGroup.ofPoint wit.pkdOld (PallasGroup.valid_of_onCurve hpkd) =
         PallasGroup.embedFp (commitIvkWitness wit hak hdef).ivk •
-          PallasGroup.ofPoint wit.gdOld (.inl hgd) := by
+          PallasGroup.ofPoint wit.gdOld (PallasGroup.valid_of_onCurve hgd) := by
   have hbp : ivkHash wit = some ((ivkHash wit).get h.defined) :=
     (Option.some_get h.defined).symm
   have hbpValid :=
@@ -642,7 +652,7 @@ theorem commitIvkWitness_kb {wit : ActionData}
     rfl
   refine ⟨⟨?_, rfl, ?_⟩, ?_⟩
   · show Pool.commitIvkHash
-      (Pool.extract (PallasGroup.ofPoint wit.akP (.inl hak))) wit.nk =
+      (Pool.extract (PallasGroup.ofPoint wit.akP (PallasGroup.valid_of_onCurve hak))) wit.nk =
       some ((Pool.commitIvkHash wit.akP.x wit.nk).get hdef)
     rw [hget]
     simpa [Pool.extract, PallasGroup.toPoint_ofPoint] using hsome
@@ -672,8 +682,8 @@ theorem NoteCommitNewSuccess.commit_isSome {wit : ActionData}
     (hgd : wit.gdNew.OnCurve) (hpkd : wit.pkdNew.OnCurve)
     (h : NoteCommitNewSuccess wit) :
     (Pool.noteCommit wit.rcmNew.2
-      { gd := PallasGroup.ofPoint wit.gdNew (.inl hgd),
-        pkd := PallasGroup.ofPoint wit.pkdNew (.inl hpkd),
+      { gd := PallasGroup.ofPoint wit.gdNew (PallasGroup.valid_of_onCurve hgd),
+        pkd := PallasGroup.ofPoint wit.pkdNew (PallasGroup.valid_of_onCurve hpkd),
         v := wit.vNew.val, ρ := wit.nfOld, ψ := wit.psiNew }).isSome := by
   obtain ⟨bp, hbp⟩ := Option.isSome_iff_exists.mp h.defined
   have hbpValid : bp.Valid :=
@@ -693,13 +703,13 @@ theorem NoteCommitNewSuccess.commit_isSome {wit : ActionData}
 theorem NoteCommitNewSuccess.extract_get {wit : ActionData}
     (hgd : wit.gdNew.OnCurve) (hpkd : wit.pkdNew.OnCurve)
     (hdef : (Pool.noteCommit wit.rcmNew.2
-      { gd := PallasGroup.ofPoint wit.gdNew (.inl hgd),
-        pkd := PallasGroup.ofPoint wit.pkdNew (.inl hpkd),
+      { gd := PallasGroup.ofPoint wit.gdNew (PallasGroup.valid_of_onCurve hgd),
+        pkd := PallasGroup.ofPoint wit.pkdNew (PallasGroup.valid_of_onCurve hpkd),
         v := wit.vNew.val, ρ := wit.nfOld, ψ := wit.psiNew }).isSome)
     (h : NoteCommitNewSuccess wit) :
     Pool.extract ((Pool.noteCommit wit.rcmNew.2
-      { gd := PallasGroup.ofPoint wit.gdNew (.inl hgd),
-        pkd := PallasGroup.ofPoint wit.pkdNew (.inl hpkd),
+      { gd := PallasGroup.ofPoint wit.gdNew (PallasGroup.valid_of_onCurve hgd),
+        pkd := PallasGroup.ofPoint wit.pkdNew (PallasGroup.valid_of_onCurve hpkd),
         v := wit.vNew.val, ρ := wit.nfOld, ψ := wit.psiNew }).get hdef) = wit.cmx := by
   obtain ⟨bp, hbp⟩ := Option.isSome_iff_exists.mp h.defined
   have hcmx := h.cmx_eq
@@ -714,21 +724,22 @@ theorem NoteCommitNewSuccess.extract_get {wit : ActionData}
     exact Point.valid_add hbpValid
       (Point.valid_nsmul (Or.inl Ecc.MulFixed.Certs.noteCommitR.onCurve) _)
   have hsome : Pool.noteCommit wit.rcmNew.2
-      { gd := PallasGroup.ofPoint wit.gdNew (.inl hgd),
-        pkd := PallasGroup.ofPoint wit.pkdNew (.inl hpkd),
+      { gd := PallasGroup.ofPoint wit.gdNew (PallasGroup.valid_of_onCurve hgd),
+        pkd := PallasGroup.ofPoint wit.pkdNew (PallasGroup.valid_of_onCurve hpkd),
         v := wit.vNew.val, ρ := wit.nfOld, ψ := wit.psiNew } =
         some (PallasGroup.ofPoint cmNewP hcmNewP) := by
     apply noteCommit_of_action_hash hgd hpkd hcmNewP hbp
     rfl
   have hget : (Pool.noteCommit wit.rcmNew.2
-      { gd := PallasGroup.ofPoint wit.gdNew (.inl hgd),
-        pkd := PallasGroup.ofPoint wit.pkdNew (.inl hpkd),
+      { gd := PallasGroup.ofPoint wit.gdNew (PallasGroup.valid_of_onCurve hgd),
+        pkd := PallasGroup.ofPoint wit.pkdNew (PallasGroup.valid_of_onCurve hpkd),
         v := wit.vNew.val, ρ := wit.nfOld, ψ := wit.psiNew }).get hdef =
       PallasGroup.ofPoint cmNewP hcmNewP := by
     simp only [hsome, Option.get_some]
   rw [hget]
   simp only [Pool.extract, PallasGroup.toPoint_ofPoint]
-  simpa [cmNewP, orchardBases, Ecc.MulFixed.FixedBase.scalarMul] using hcmx.symm
+  simpa [cmNewP, orchardBases, fixedBase_smul, sinsemillaCommitBlindShort,
+    sinsemillaCommitBlind, extractP] using hcmx.symm
 
 /-- The Merkle root computed from the last layer's defined hash: the exact chain pins
 each running node by its own layer's hash, so the root is the final layer's extracted
@@ -830,7 +841,7 @@ theorem guardedPath_of_exact {wit : ActionData} {root : Fp}
   · -- Selected-child clause: the decoded selected child is the recorded node,
     -- and the guard hypothesis pins that node to `b`.
     have hs := (hsteps i.1 i.isLt).2.2.1
-    rw [merkleSide_fin, merkleLeftEncoding_fin, merkleRightEncoding_fin] at hs
+    rw [merkleSide_fin wit i, merkleLeftEncoding_fin wit i, merkleRightEncoding_fin wit i] at hs
     have hnodeval : nodes i.1 = b := by
       rcases i with ⟨iv, hi⟩
       cases iv with
@@ -881,7 +892,7 @@ theorem merkle_path_of_exact {wit : ActionData} {root : Fp}
     obtain ⟨B, hB⟩ := Option.isSome_iff_exists.mp (hhash i)
     exact Option.isSome_iff_exists.mpr
       ⟨B.x, Pool.merkleCompress_eq_of_hashToPoint (by
-        simpa [orchardBases, Zcash.Circuits.Action.merkleQ, Pool.merkleQ] using hB)⟩
+        simpa [merkleHash, orchardBases, Zcash.Circuits.Action.merkleQ, Pool.merkleQ] using hB)⟩
 
 /-- The refined ledger action retained as data: the concrete instance and witness that
 annotate an accepted Action, together with the proofs that they satisfy the
@@ -943,7 +954,7 @@ def ActionLedgerSuccess.ofSpec
         ((Poseidon.Hash.ConstantLength.value #v[wit'.nk, wit'.rhoOld] +
           wit'.psiOld).val : Fq).val •
           Ecc.MulFixed.Certs.nullifierK.point).x := by
-    simpa [orchardBases, Ecc.MulFixed.FixedBase.scalarMul] using hnf
+    exact hnf
   let path : Fin 32 → Pool.Encoding × Pool.Encoding := fun i =>
     (⟨wit'.leftEncoding i, by
         rcases hmerkle.path with ⟨_, _, _, hsteps⟩
@@ -953,15 +964,15 @@ def ActionLedgerSuccess.ofSpec
         simpa only [merkleRightEncoding_fin] using (hsteps i i.isLt).2.1⟩)
   have hkwDef : (Pool.commitIvkHash wit'.akP.x wit'.nk).isSome := hivk.hash_isSome
   have hcmNewDef : (Pool.noteCommit wit'.rcmNew.2
-      { gd := PallasGroup.ofPoint wit'.gdNew (.inl hgdNew),
-        pkd := PallasGroup.ofPoint wit'.pkdNew (.inl hpkdNew),
+      { gd := PallasGroup.ofPoint wit'.gdNew (PallasGroup.valid_of_onCurve hgdNew),
+        pkd := PallasGroup.ofPoint wit'.pkdNew (PallasGroup.valid_of_onCurve hpkdNew),
         v := wit'.vNew.val, ρ := wit'.nfOld, ψ := wit'.psiNew }).isSome :=
     hnew.commit_isSome hgdNew hpkdNew
   let inst : ActionInstance PallasGroup Fp Fp :=
     { rt := wit'.anchor,
       nf_old := wit'.nfOld,
       rk := (Pool.primitives spendAuthVerify bindingVerify).randomizePublic wit'.alpha.2
-        (PallasGroup.ofPoint wit'.akP (.inl hakP)),
+        (PallasGroup.ofPoint wit'.akP (PallasGroup.valid_of_onCurve hakP)),
       cv_net := (Pool.primitives spendAuthVerify bindingVerify).valueCommit
         ((wit'.vOld.val : ℤ) - (wit'.vNew.val : ℤ)) wit'.rcv.2,
       cmx_new := wit'.cmx }
@@ -969,17 +980,17 @@ def ActionLedgerSuccess.ofSpec
     { path := path,
       side := wit'.merkleSide,
       note_old :=
-        { gd := PallasGroup.ofPoint wit'.gdOld (.inl hgdOld),
-          pkd := PallasGroup.ofPoint wit'.pkdOld (.inl hpkdOld),
+        { gd := PallasGroup.ofPoint wit'.gdOld (PallasGroup.valid_of_onCurve hgdOld),
+          pkd := PallasGroup.ofPoint wit'.pkdOld (PallasGroup.valid_of_onCurve hpkdOld),
           v := wit'.vOld.val, ρ := wit'.rhoOld, ψ := wit'.psiOld },
       note_new :=
-        { gd := PallasGroup.ofPoint wit'.gdNew (.inl hgdNew),
-          pkd := PallasGroup.ofPoint wit'.pkdNew (.inl hpkdNew),
+        { gd := PallasGroup.ofPoint wit'.gdNew (PallasGroup.valid_of_onCurve hgdNew),
+          pkd := PallasGroup.ofPoint wit'.pkdNew (PallasGroup.valid_of_onCurve hpkdNew),
           v := wit'.vNew.val, ρ := wit'.nfOld, ψ := wit'.psiNew },
       cm_old := PallasGroup.ofPoint wit'.cmOld hcmOld,
       cm_new := (Pool.noteCommit wit'.rcmNew.2
-        { gd := PallasGroup.ofPoint wit'.gdNew (.inl hgdNew),
-          pkd := PallasGroup.ofPoint wit'.pkdNew (.inl hpkdNew),
+        { gd := PallasGroup.ofPoint wit'.gdNew (PallasGroup.valid_of_onCurve hgdNew),
+          pkd := PallasGroup.ofPoint wit'.pkdNew (PallasGroup.valid_of_onCurve hpkdNew),
           v := wit'.vNew.val, ρ := wit'.nfOld, ψ := wit'.psiNew }).get hcmNewDef,
       kw := commitIvkWitness wit' hakP hkwDef,
       α := wit'.alpha.2,
@@ -1002,7 +1013,7 @@ def ActionLedgerSuccess.ofSpec
             have hcmOldEq := hold.cmOld_eq
             rw [show (noteOldHash wit').get hold.defined = bold
               by simp [hbold]] at hcmOldEq
-            simpa [w] using
+            simpa [w, Pool.primitives] using
               noteCommit_of_action_hash hgdOld hpkdOld hcmOld hbold hcmOldEq
           merkle_path := by
             intro hv
@@ -1016,12 +1027,9 @@ def ActionLedgerSuccess.ofSpec
                 (mul_eq_zero.mp hmerkle.anchor).resolve_left hv'
               exact sub_eq_zero.mp hz
             have hp := merkle_path_of_exact hmerkle.path hmerkle.defined
-            simpa [w, inst, path, Pool.extract, hroot] using hp
+            simpa [w, inst, path, Pool.primitives, Pool.extract, hroot] using hp
           nf_old_eq := by
-            simpa [inst, w, Pool.primitives, Pool.keyBinding,
-              KeyBinding.Pool.toInterface, commitIvkWitness, Pool.deriveNullifier,
-              Pool.nullifierScalar]
-              using hnf'
+            exact hnf'
           key_binding := by
             simpa [w] using (commitIvkWitness_kb hgdOld hakP hpkdOld hkwDef hivk).1
           pkd_eq := by
@@ -1047,10 +1055,10 @@ def ActionLedgerSuccess.ofSpec
         intro henabled
         rcases hPost.2 henabled with ⟨hgd, hpkd⟩
         change
-          PallasGroup.ofPoint wit'.gdOld (.inl hgdOld) =
-              PallasGroup.ofPoint wit'.gdNew (.inl hgdNew) ∧
-            PallasGroup.ofPoint wit'.pkdOld (.inl hpkdOld) =
-              PallasGroup.ofPoint wit'.pkdNew (.inl hpkdNew)
+          PallasGroup.ofPoint wit'.gdOld (PallasGroup.valid_of_onCurve hgdOld) =
+              PallasGroup.ofPoint wit'.gdNew (PallasGroup.valid_of_onCurve hgdNew) ∧
+            PallasGroup.ofPoint wit'.pkdOld (PallasGroup.valid_of_onCurve hpkdOld) =
+              PallasGroup.ofPoint wit'.pkdNew (PallasGroup.valid_of_onCurve hpkdNew)
         exact ⟨lift_eq_of_point_eq (.inl hgdOld) (.inl hgdNew) hgd,
           lift_eq_of_point_eq (.inl hpkdOld) (.inl hpkdNew) hpkd⟩
       enableFlags := by

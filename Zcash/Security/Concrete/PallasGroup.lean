@@ -57,6 +57,10 @@ instance : Module Zcash.Circuits.Fq PallasGroup :=
 instance : NoZeroSMulDivisors Zcash.Circuits.Fq PallasGroup :=
   GroupWithZero.toNoZeroSMulDivisors
 
+/-- A point on the curve is valid. Stated at the type `P.Valid`, so that a group element built
+from it is in the form that the lemmas about `ofPoint` match. -/
+theorem valid_of_onCurve {P : Point Zcash.Circuits.Fp} (h : P.OnCurve) : P.Valid := Or.inl h
+
 /-- Turn a valid circuit-coordinate point into its group representation. -/
 def ofPoint (P : Point Zcash.Circuits.Fp) (hP : P.Valid) : PallasGroup :=
   equivSW.symm (P.toSW hP)

@@ -137,7 +137,7 @@ theorem extract_ne_two (g : PallasGroup) : (PallasGroup.toPoint g).x ≠ 2 := by
 
 def randomizePublic (α : Fq) (ak : PallasGroup) : PallasGroup :=
   α • PallasGroup.ofPoint Ecc.MulFixed.Certs.spendAuthG.point
-    (Or.inl Ecc.MulFixed.Certs.spendAuthG.onCurve) + ak
+    (PallasGroup.valid_of_onCurve Ecc.MulFixed.Certs.spendAuthG.onCurve) + ak
 
 theorem toPoint_randomizePublic (α : Fq) (ak : PallasGroup) :
     PallasGroup.toPoint (randomizePublic α ak) =
@@ -157,21 +157,21 @@ def intScalar (z : ℤ) : Fq := (z : Fq)
 
 def valueCommit (z : ℤ) (r : Fq) : PallasGroup :=
   intScalar z • PallasGroup.ofPoint Ecc.MulFixed.Certs.valueCommitV.point
-      (Or.inl Ecc.MulFixed.Certs.valueCommitV.onCurve)
+      (PallasGroup.valid_of_onCurve Ecc.MulFixed.Certs.valueCommitV.onCurve)
     + r • PallasGroup.ofPoint Ecc.MulFixed.Certs.valueCommitR.point
-      (Or.inl Ecc.MulFixed.Certs.valueCommitR.onCurve)
+      (PallasGroup.valid_of_onCurve Ecc.MulFixed.Certs.valueCommitR.onCurve)
 
 /-- The deployed value-commitment value base 𝒱^Orchard (§5.4.8.3,
 <https://zips.z.cash/protocol/protocol.pdf#concretehomomorphiccommit>). -/
 def valueCommitV : PallasGroup :=
   PallasGroup.ofPoint Ecc.MulFixed.Certs.valueCommitV.point
-    (Or.inl Ecc.MulFixed.Certs.valueCommitV.onCurve)
+    (PallasGroup.valid_of_onCurve Ecc.MulFixed.Certs.valueCommitV.onCurve)
 
 /-- The deployed value-commitment randomness base ℛ^Orchard (§5.4.8.3,
 <https://zips.z.cash/protocol/protocol.pdf#concretehomomorphiccommit>). -/
 def valueCommitR : PallasGroup :=
   PallasGroup.ofPoint Ecc.MulFixed.Certs.valueCommitR.point
-    (Or.inl Ecc.MulFixed.Certs.valueCommitR.onCurve)
+    (PallasGroup.valid_of_onCurve Ecc.MulFixed.Certs.valueCommitR.onCurve)
 
 /-- Deployed RedPallas binding verification with challenge hash `H`: RedDSA's Schnorr
 equation at ℛ^Orchard (`valueCommitR`), byte encodings elided. Balance uses its
@@ -272,7 +272,7 @@ def keyBinding : KeyBindingInterface (KeyBinding.Pool.Witness Fq PallasGroup Fp)
     PallasGroup Fp Fp :=
   KeyBinding.Pool.toInterface extract commitIvkHash
     (PallasGroup.ofPoint Ecc.MulFixed.Certs.commitIvkR.point
-      (Or.inl Ecc.MulFixed.Certs.commitIvkR.onCurve))
+      (PallasGroup.valid_of_onCurve Ecc.MulFixed.Certs.commitIvkR.onCurve))
     (fun P Q h => (PallasGroup.toPoint_x_eq_iff P Q).mp h)
 
 end Zcash.Security.Ledger.Pool

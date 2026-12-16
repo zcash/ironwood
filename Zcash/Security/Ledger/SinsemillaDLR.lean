@@ -66,31 +66,34 @@ theorem pallasSAt_of_lt {m : ℕ} (h : m < 2^K) :
 /-! ## The combined deployed basis -/
 
 /-- The `CommitIvk` domain point `Q("z.cash:Orchard-CommitIvk-M")`, as a group element. -/
-def ivkQpt : PallasGroup := PallasGroup.ofPoint Pool.ivkQ (Or.inl Pool.ivkQ_onCurve)
+def ivkQpt : PallasGroup :=
+  PallasGroup.ofPoint Pool.ivkQ (PallasGroup.valid_of_onCurve Pool.ivkQ_onCurve)
 
 /-- The `CommitIvk` randomness base, as a group element — the `commitIvkR` argument of
 the Orchard-protocol `keyBinding` interface. -/
 def commitIvkRpt : PallasGroup :=
   PallasGroup.ofPoint Ecc.MulFixed.Certs.commitIvkR.point
-    (Or.inl Ecc.MulFixed.Certs.commitIvkR.onCurve)
+    (PallasGroup.valid_of_onCurve Ecc.MulFixed.Certs.commitIvkR.onCurve)
 
 /-- The `NoteCommit` domain point `Q("z.cash:Orchard-NoteCommit-M")`, as a group
 element. -/
-def noteQpt : PallasGroup := PallasGroup.ofPoint Pool.noteQ (Or.inl Pool.noteQ_onCurve)
+def noteQpt : PallasGroup :=
+  PallasGroup.ofPoint Pool.noteQ (PallasGroup.valid_of_onCurve Pool.noteQ_onCurve)
 
 /-- The `NoteCommit` randomness base, as a group element. -/
 def noteCommitRpt : PallasGroup :=
   PallasGroup.ofPoint Ecc.MulFixed.Certs.noteCommitR.point
-    (Or.inl Ecc.MulFixed.Certs.noteCommitR.onCurve)
+    (PallasGroup.valid_of_onCurve Ecc.MulFixed.Certs.noteCommitR.onCurve)
 
 /-- The Merkle domain point `Q("z.cash:Orchard-MerkleCRH")`, as a group element. -/
-def merkleQpt : PallasGroup := PallasGroup.ofPoint Pool.merkleQ (Or.inl Pool.merkleQ_onCurve)
+def merkleQpt : PallasGroup :=
+  PallasGroup.ofPoint Pool.merkleQ (PallasGroup.valid_of_onCurve Pool.merkleQ_onCurve)
 
 /-- The deployed nullifier base 𝒦^Orchard (§4.16,
 <https://zips.z.cash/protocol/protocol.pdf#commitmentsandnullifiers>), as a group element. -/
 def nullifierKpt : PallasGroup :=
   PallasGroup.ofPoint Ecc.MulFixed.Certs.nullifierK.point
-    (Or.inl Ecc.MulFixed.Certs.nullifierK.onCurve)
+    (PallasGroup.valid_of_onCurve Ecc.MulFixed.Certs.nullifierK.onCurve)
 
 /-- The named slots of the combined deployed basis's distinguished points. The `idx`
 prefix keeps the slot names apart from the points they refer to. -/
