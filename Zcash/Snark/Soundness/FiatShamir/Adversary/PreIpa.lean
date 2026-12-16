@@ -1032,9 +1032,9 @@ theorem roChallenges_extendO_eq_chRecord {shape : Shape} {L : ℕ}
   rw [roChallenges_eq_chRecord,
     show (fun i => extendO O (preIpaSqueezePoints init ps i))
         = (fun i => O ⟨preIpaSqueezePoints init ps i, hpre i⟩) from
-      funext fun i => by simp only [extendO]; exact dif_pos (hpre i),
+      funext fun i => by simp only [extendO]; exact dite_eq_left (hpre i),
     show (fun j => extendO O (roundTranscriptFin (preIpaTranscript init ps) ps.ipaRounds j))
         = (fun j => O ⟨roundTranscriptFin (preIpaTranscript init ps) ps.ipaRounds j, hround j⟩)
-      from funext fun j => by simp only [extendO]; exact dif_pos (hround j)]
+      from funext fun j => by simp only [extendO]; exact dite_eq_left (hround j)]
 
 end Zcash.Snark

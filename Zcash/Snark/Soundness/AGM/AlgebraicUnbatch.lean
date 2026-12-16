@@ -173,7 +173,7 @@ theorem algebraicBatchErrorPolynomial_natDegree_le {urs : URS G} {numColumns : N
   intro m hm
   rw [Polynomial.finsetSum_coeff]
   refine Finset.sum_eq_zero fun i _ => ?_
-  rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg (by omega),
+  rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, ite_eq_right (by omega),
     MulZeroClass.mul_zero]
 
 omit [AddCommGroup G] [Module Fp G] in
@@ -192,11 +192,11 @@ theorem algebraicBatch_values_of_errorPolynomial_eq_zero {urs : URS G} {numColum
   rw [algebraicBatchErrorPolynomial, toPoly_sum] at hcoeff
   simp only [toPoly_mul, C_toPoly, toPoly_pow, X_toPoly] at hcoeff
   rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single i] at hcoeff
-  · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, _root_.mul_one] at hcoeff
+  · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, ite_eq_left rfl, _root_.mul_one] at hcoeff
     exact sub_eq_zero.mp hcoeff
   · intro j _ hji
     rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
-      if_neg (fun h => hji (Fin.ext h.symm)), MulZeroClass.mul_zero]
+      ite_eq_right (fun h => hji (Fin.ext h.symm)), MulZeroClass.mul_zero]
   · intro hni
     exact absurd (Finset.mem_univ i) hni
 

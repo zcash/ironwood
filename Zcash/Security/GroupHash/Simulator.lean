@@ -111,7 +111,7 @@ theorem card_slots_eq {α : Type*} [DecidableEq α] {l : List α} (hnd : l.Nodup
       = if b ∈ l then 1 else 0 := by
   by_cases hb : b ∈ l
   · have hidx : l.idxOf b < l.length := List.idxOf_lt_length_iff.mpr hb
-    rw [if_pos hb]
+    rw [ite_eq_left hb]
     have hset : (Finset.univ.filter fun j : Fin d => l[(j : ℕ)]? = some b)
         = {⟨l.idxOf b, lt_of_lt_of_le hidx hlen⟩} := by
       ext j
@@ -126,7 +126,7 @@ theorem card_slots_eq {α : Type*} [DecidableEq α] {l : List α} (hnd : l.Nodup
         rw [List.getElem?_eq_getElem hidx]
         exact congrArg some (List.getElem_idxOf hidx)
     rw [hset, Finset.card_singleton]
-  · rw [if_neg hb, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  · rw [ite_eq_right hb, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     intro j _ hj
     rcases List.getElem?_eq_some_iff.mp hj with ⟨hlt, hget⟩
     exact hb (hget ▸ List.getElem_mem hlt)
@@ -199,11 +199,11 @@ theorem rejectionRound_apply_some [Nonempty F] (f : F → G) {d : ℕ} [NeZero d
   have hFne : (Fintype.card F : ℝ≥0∞) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   have hFnt : (Fintype.card F : ℝ≥0∞) ≠ ∞ := ENNReal.natCast_ne_top _
   rw [Fintype.sum_eq_single p.1
-    (fun x hx => if_neg fun hc => hx hc.1.symm)]
+    (fun x hx => ite_eq_right fun hc => hx hc.1.symm)]
   by_cases hp : p ∈ fibre f Q
-  · rw [if_pos ⟨rfl, mem_fibre_iff_snd.mp hp⟩, if_pos hp,
+  · rw [ite_eq_left ⟨rfl, mem_fibre_iff_snd.mp hp⟩, ite_eq_left hp,
       ENNReal.mul_inv (Or.inl hFne) (Or.inl hFnt)]
-  · rw [if_neg fun hc => hp (mem_fibre_iff_snd.mpr hc.2), if_neg hp]
+  · rw [ite_eq_right fun hc => hp (mem_fibre_iff_snd.mpr hc.2), ite_eq_right hp]
 
 /-- The per-round acceptance probability: `pairCount f Q / (#F·d)`. -/
 noncomputable def acceptProb (f : F → G) (d : ℕ) (Q : G) : ℝ≥0∞ :=
@@ -378,7 +378,7 @@ theorem simCapped_round_law [Nonempty F] (f : F → G) {d : ℕ} [NeZero d]
   have hdisj : Disjoint {x : (F × F) × ℕ | x.2 = i+1} {x | i+1 < x.2} := by
     rw [Set.disjoint_left]
     intro x hx hx'
-    simp only [Set.mem_setOf_eq] at hx hx'
+    simp only [Set.mem_ofPred_eq] at hx hx'
     omega
   have hadd : (simCapped f d Q K).toOuterMeasure {x | i < x.2}
       = (simCapped f d Q K).toOuterMeasure {x | x.2 = i+1}
@@ -386,7 +386,7 @@ theorem simCapped_round_law [Nonempty F] (f : F → G) {d : ℕ} [NeZero d]
     have hsplit : {x : (F × F) × ℕ | i < x.2}
         = {x | x.2 = i+1} ∪ {x | i+1 < x.2} := by
       ext x
-      simp only [Set.mem_setOf_eq, Set.mem_union]
+      simp only [Set.mem_ofPred_eq, Set.mem_union]
       omega
     rw [hsplit, PMF.toOuterMeasure_apply, PMF.toOuterMeasure_apply,
       PMF.toOuterMeasure_apply, ← ENNReal.tsum_add]
@@ -416,8 +416,8 @@ theorem accepted_mass [Nonempty F] (f : F → G) {d : ℕ} [NeZero d]
     intro p
     rw [rejectionRound_apply_some f hd Q p]
     by_cases hf : p ∈ fibre f Q
-    · rw [if_pos hf, if_pos hf, mul_comm]
-    · rw [if_neg hf, if_neg hf, zero_mul, zero_mul]
+    · rw [ite_eq_left hf, ite_eq_left hf, mul_comm]
+    · rw [ite_eq_right hf, ite_eq_right hf, zero_mul, zero_mul]
   rw [Finset.sum_congr rfl fun p _ => hstep p, ← Finset.sum_mul,
     ← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.univ_inter]
   by_cases hne : (fibre f Q).Nonempty
@@ -477,7 +477,7 @@ theorem simOut_empty [Nonempty F] (f : F → G) (d : ℕ) [NeZero d] {Q : G}
     (hempty : ¬ (fibre f Q).Nonempty) :
     ∀ K : ℕ, simOut f d Q K = fibreSampler f Q
   | 0 => by
-      rw [simOut, simCapped, PMF.map_comp, fibreSampler, dif_neg hempty]
+      rw [simOut, simCapped, PMF.map_comp, fibreSampler, dite_eq_right hempty]
       exact PMF.map_id _
   | K + 1 => by
       simp only [simOut, simCapped, rejectionRound_empty f d hempty,

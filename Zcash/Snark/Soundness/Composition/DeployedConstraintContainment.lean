@@ -203,7 +203,7 @@ theorem deployedConstraintXPinning_of_prefixDetermined
   intro basis O v
   apply hcausal basis _ O
   intro t ht
-  rw [Function.update_apply, if_neg]
+  rw [Function.update_apply, ite_eq_right]
   intro hEq
   have hlen : (algebraicFullPrefixesPre family.init
       ((family.adversary basis).run O) 4).val.length =
@@ -349,7 +349,7 @@ theorem deployedConstraintBadX_prob_le
           (orchardGeneratorROBasis query setup, coins) ∈
             deployedConstraintBadXEvent family}) x.1} := by
     ext p
-    simp only [Set.mem_preimage, Set.mem_setOf_eq]
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq]
   rw [hset]
   refine independentProductPMF_fiber_bound (orchardGeneratorROSetup query)
     (PMF.uniformOfFintype family.toFamily.Coins)

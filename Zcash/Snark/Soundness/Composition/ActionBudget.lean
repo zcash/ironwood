@@ -161,9 +161,9 @@ private theorem mem_dedup_points_foldl {k : Nat} {F G' : Type*} [DecidableEq F] 
       rw [List.foldl_cons] at hx
       rcases ih _ x hx with hin | ⟨q', hq', hpt⟩
       · by_cases hq : q.point ∈ init
-        · rw [if_pos hq] at hin
+        · rw [ite_eq_left hq] at hin
           exact Or.inl hin
-        · rw [if_neg hq] at hin
+        · rw [ite_eq_right hq] at hin
           rcases List.mem_append.mp hin with h | h
           · exact Or.inl h
           · exact Or.inr ⟨q, List.mem_cons_self .., (List.mem_singleton.mp h).symm⟩

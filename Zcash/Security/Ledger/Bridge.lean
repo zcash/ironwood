@@ -95,7 +95,7 @@ theorem signedMagnitude_eq_int_sub
       have hle := Nat.le_of_dvd (by norm_num) hdvd
       revert hle
       norm_num [PALLAS_BASE_CARD]
-    rw [if_neg hnot]
+    rw [ite_eq_right hnot]
     have hrev : vNew - vOld = magnitude := by
       rw [hneg, mul_neg, mul_one] at hValue
       linear_combination -hValue

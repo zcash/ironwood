@@ -150,7 +150,7 @@ theorem assembled_ne_zero_of_ne_badChallenge {t : QueryRep F m} {r_idx j : Fin m
     simpa using this
   intro h0
   have hcoord := congrFun h0 j
-  simp only [assembled, if_neg hjprop.1, sub_zero, Pi.zero_apply] at hcoord
+  simp only [assembled, ite_eq_right hjprop.1, sub_zero, Pi.zero_apply] at hcoord
   apply hc
   rw [badChallenge, hj]
   show c = -(t.commitment j / t.key j)

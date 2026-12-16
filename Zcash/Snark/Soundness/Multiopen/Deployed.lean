@@ -77,9 +77,9 @@ theorem powerSum_ite_last (ξ : F) (n : ℕ) (c : ℕ → M) (a₀ : M) :
           • (if ((j.castSucc : Fin (n + 1)) : ℕ) < n then c ((j.castSucc : Fin (n + 1)) : ℕ) else a₀)
         = ξ ^ (j : ℕ) • c (j : ℕ) := by
     intro j
-    rw [Fin.val_castSucc, if_pos j.is_lt]
+    rw [Fin.val_castSucc, ite_eq_left j.is_lt]
   rw [Finset.sum_congr rfl fun j _ => hcast j,
-    Fin.sum_univ_eq_sum_range (fun j => ξ ^ j • c j) n, Fin.val_last, if_neg (lt_irrefl n)]
+    Fin.sum_univ_eq_sum_range (fun j => ξ ^ j • c j) n, Fin.val_last, ite_eq_right (lt_irrefl n)]
   exact add_comm _ _
 
 end PowerFold
@@ -376,7 +376,7 @@ theorem x4BatchCommitments_getD [DecidableEq G] [Inhabited G] {shape : Shape} (u
     x4BatchCommitments urs hk vk instanceCommitment ps ch j
       = ((deployedX4Qs vk instanceCommitment ps ch).getD (deployedX4PairCount vk instanceCommitment ps ch - 1 - (j : ℕ))
             (Msm.zero shape.k Fp G)).eval ⟨shape.k, hk ▸ urs.g, urs.w, urs.u⟩ := by
-  rw [x4BatchCommitments, if_pos hj]
+  rw [x4BatchCommitments, ite_eq_left hj]
   have hj₁ : (j : ℕ) < (deployedX4Pairs vk instanceCommitment ps ch).reverse.length := by
     rw [List.length_reverse]
     exact hj
@@ -410,7 +410,7 @@ theorem x4BatchEvals_top [DecidableEq G] [Inhabited G] {shape : Shape}
       = deployedBaseEval vk instanceCommitment ps ch := by
   show (if deployedX4PairCount vk instanceCommitment ps ch < deployedX4PairCount vk instanceCommitment ps ch then _
     else deployedBaseEval vk instanceCommitment ps ch) = deployedBaseEval vk instanceCommitment ps ch
-  rw [if_neg (lt_irrefl _)]
+  rw [ite_eq_right (lt_irrefl _)]
 
 
 

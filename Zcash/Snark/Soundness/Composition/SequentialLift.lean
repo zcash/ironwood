@@ -543,7 +543,7 @@ theorem SequentialCut.state_stable {family : ComputedAlgebraicFSFamily shape}
     (c.pre basis).run (Function.update O (algebraicFullPrefixesPre family.init
         ((family.adversary basis).run O) n) v) = (c.pre basis).run O := by
   refine ((OracleComp.run_congr_of_agree _ O _ (fun t ht => ?_)).1).symm
-  rw [Function.update_apply, if_neg]
+  rw [Function.update_apply, ite_eq_right]
   intro hEq
   have hshort := c.pre_short basis O t ht
   have hlen : (algebraicFullPrefixesPre family.init
@@ -616,7 +616,7 @@ theorem SequentialCut.surfaceEvent_prob_le {T' : Type*} [DecidableEq T']
           bad (orchardGeneratorROBasis query setup)
             ((c.pre (orchardGeneratorROBasis query setup)).run O)}) x.1} := by
     ext p
-    simp only [Set.mem_preimage, Set.mem_setOf_eq, SequentialCut.surfaceEvent]
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq, SequentialCut.surfaceEvent]
   rw [hset]
   refine independentProductPMF_fiber_bound (orchardGeneratorROSetup query)
     (PMF.uniformOfFintype (BTranscript Fp VestaG

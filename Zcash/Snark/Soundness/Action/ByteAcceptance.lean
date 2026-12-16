@@ -167,7 +167,7 @@ theorem ComputedAdaptiveActionStatementFSFamily.runRecord_halo2Coins
       preIpaLen (AdaptiveActionStatementShape pp)
           (adaptiveStatementInitLength (AdaptiveActionStatementShape pp)) 10 +
         3 * (AdaptiveActionStatementShape pp).k at hpre
-    rw [dif_pos hpre]
+    rw [dite_eq_left hpre]
     rfl
   · funext j
     simp only [extendO]
@@ -182,7 +182,7 @@ theorem ComputedAdaptiveActionStatementFSFamily.runRecord_halo2Coins
       preIpaLen (AdaptiveActionStatementShape pp)
           (adaptiveStatementInitLength (AdaptiveActionStatementShape pp)) 10 +
         3 * (AdaptiveActionStatementShape pp).k at hround
-    rw [dif_pos hround]
+    rw [dite_eq_left hround]
     rfl
 
 /-- Lean byte acceptance specialized to the exact raw statement and typed algebraic proof selected

@@ -75,7 +75,7 @@ theorem mem_dedupFold_foldl {α : Type*} [DecidableEq α] (l : List α) :
     intro init x
     rw [List.foldl_cons]
     by_cases h : a ∈ init
-    · rw [if_pos h, ih]
+    · rw [ite_eq_left h, ih]
       constructor
       · rintro (hx | hx)
         · exact Or.inl hx
@@ -85,7 +85,7 @@ theorem mem_dedupFold_foldl {α : Type*} [DecidableEq α] (l : List α) :
         · rcases List.mem_cons.mp hx with rfl | hx
           · exact Or.inl h
           · exact Or.inr hx
-    · rw [if_neg h, ih]
+    · rw [ite_eq_right h, ih]
       constructor
       · rintro (hx | hx)
         · rcases List.mem_append.mp hx with hx | hx
@@ -132,9 +132,9 @@ theorem dedupFold_map_foldl {α β : Type*} [DecidableEq α] [DecidableEq β] (�
       · intro h
         exact List.mem_map.mpr ⟨a, h, rfl⟩
     by_cases h : a ∈ init
-    · rw [if_pos (hmem.mpr h), if_pos h]
+    · rw [ite_eq_left (hmem.mpr h), ite_eq_left h]
       exact ih (fun b hb => hl b (List.mem_cons_of_mem _ hb)) init hinit
-    · rw [if_neg (fun hc => h (hmem.mp hc)), if_neg h,
+    · rw [ite_eq_right (fun hc => h (hmem.mp hc)), ite_eq_right h,
         show List.map φ init ++ [φ a] = List.map φ (init ++ [a]) by simp]
       refine ih (fun b hb => hl b (List.mem_cons_of_mem _ hb)) (init ++ [a]) ?_
       intro b hb
@@ -363,9 +363,9 @@ theorem cisComms_ref_foldl (qs : List (VerifierQuery k F G)) :
     rw [List.foldl_cons, List.foldl_cons,
       forall₂_any_fst hacc ((qs.getD a default).commId)]
     by_cases h : acc₂.any (fun c => decide (c.1 = (qs.getD a default).commId)) = true
-    · rw [if_pos h, if_pos h]
+    · rw [ite_eq_left h, ite_eq_left h]
       exact ih acc₁ acc₂ hacc (fun n hn => hl n (List.mem_cons_of_mem _ hn))
-    · rw [if_neg h, if_neg h]
+    · rw [ite_eq_right h, ite_eq_right h]
       refine ih _ _ ?_ (fun n hn => hl n (List.mem_cons_of_mem _ hn))
       exact List.rel_append hacc
         (List.Forall₂.cons ⟨a, hl a List.mem_cons_self, rfl, rfl⟩ List.Forall₂.nil)
@@ -545,8 +545,8 @@ theorem cisSetList_eq_dedupFold (qs : List (VerifierQuery k F G)) :
   congr 1
   funext acc cd
   by_cases h : cd.2.2.1 ∈ acc
-  · rw [if_pos h, if_pos h]
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_left h, ite_eq_left h]
+  · rw [ite_eq_right h, ite_eq_right h]
 
 /-- The reference has the same distinct point-index sets. -/
 theorem cisSetList_ref (qs : List (VerifierQuery k F G)) :
@@ -566,9 +566,9 @@ theorem forall₂_filter {α β : Type*} {R : α → β → Prop} {p : α → Bo
   | @cons a b t₁ t₂ hab htail ih =>
     rw [List.filter_cons, List.filter_cons, ← hpq _ _ hab]
     by_cases hp : p a = true
-    · rw [if_pos hp, if_pos hp]
+    · rw [ite_eq_left hp, ite_eq_left hp]
       exact .cons hab ih
-    · rw [if_neg hp, if_neg hp]
+    · rw [ite_eq_right hp, ite_eq_right hp]
       exact ih
 
 /-- The routed member lists of a list and its reference correspond entry-for-entry. -/

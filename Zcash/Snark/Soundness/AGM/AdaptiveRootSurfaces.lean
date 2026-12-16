@@ -51,7 +51,7 @@ theorem decodePreIpaPrefix?_isSome
     (decodePreIpaPrefix? (shape := shape) init n (fullPrefixesPre init p n)).isSome := by
   have h : Nonempty (DecodedPreIpaPrefix (shape := shape) init n
       (fullPrefixesPre init p n)) := ⟨⟨p, rfl⟩⟩
-  rw [decodePreIpaPrefix?, dif_pos h]
+  rw [decodePreIpaPrefix?, dite_eq_left h]
   rfl
 
 /-- Query-time representations of precisely the prover commitment points available at `n`,
@@ -433,7 +433,7 @@ theorem adaptiveX4ColumnCommitment
   by_cases hj : (j : Nat) < deployedX4PairCount vk instanceCommitment ps
       (chRecord nu (fun _ => 0))
   · simp only [adaptiveX4ColumnCoeffs, adaptiveX4ColumnUComp,
-      adaptiveX4ColumnWComp, dif_pos hj]
+      adaptiveX4ColumnWComp, dite_eq_left hj]
     let i := x4ColumnSetIndex vk instanceCommitment ps
       (chRecord nu (fun _ => 0)) (j : Nat)
     let members := adaptiveMemberRepresentations vk instanceCommitment ps memberSource hcovered nu i
@@ -442,8 +442,8 @@ theorem adaptiveX4ColumnCommitment
       (x4BatchCommitments_eq_memberPowerSum _ rfl vk instanceCommitment ps
         (chRecord nu (fun _ => 0)) hj).symm
   · simp only [adaptiveX4ColumnCoeffs, adaptiveX4ColumnUComp,
-      adaptiveX4ColumnWComp, dif_neg hj]
-    simpa only [x4BatchCommitments, if_neg hj] using
+      adaptiveX4ColumnWComp, dite_eq_right hj]
+    simpa only [x4BatchCommitments, ite_eq_right hj] using
       onlinePointCoordinates_commitment qSource ps.multiopenQPrime hqPrime
 
 /-- Query-time coordinates for the `x₄` columns.  Set columns are the direct `x₁` power

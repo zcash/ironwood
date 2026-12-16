@@ -410,7 +410,7 @@ theorem rotatedFeed_eval {n : ℕ} (omega : Fp) (layout : List (ℕ × ℤ))
     (col : Fin n → CPoly) {j : ℕ} (hj : j < n) (x : Fp) :
     (rotatedFeed omega layout col j).eval x
       = (col ⟨j, hj⟩).eval (rotateOmega omega x (layout.getD j (0, 0)).2) := by
-  simp only [rotatedFeed, dif_pos hj, eval_comp, eval_mul, eval_C, eval_X, rotateOmega]
+  simp only [rotatedFeed, dite_eq_left hj, eval_comp, eval_mul, eval_C, eval_X, rotateOmega]
   exact congrArg (fun t => (col ⟨j, hj⟩).eval t)
     (_root_.mul_comm (omega ^ (layout.getD j (0, 0)).2) x)
 
@@ -418,7 +418,7 @@ theorem rotatedFeed_eval {n : ℕ} (omega : Fp) (layout : List (ℕ × ℤ))
 theorem rotatedFeed_eval_of_ge {n : ℕ} (omega : Fp) (layout : List (ℕ × ℤ))
     (col : Fin n → CPoly) {j : ℕ} (hj : n ≤ j) (x : Fp) :
     (rotatedFeed omega layout col j).eval x = 0 := by
-  simp only [rotatedFeed, dif_neg (Nat.not_lt.mpr hj), eval_zero]
+  simp only [rotatedFeed, dite_eq_right (Nat.not_lt.mpr hj), eval_zero]
 
 
 

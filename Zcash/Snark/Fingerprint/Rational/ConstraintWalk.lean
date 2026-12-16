@@ -194,7 +194,7 @@ theorem lagDen_mem :
   refine Submonoid.list_prod_mem _ fun φ hφ => ?_
   obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hφ
   refine Submonoid.subset_closure ?_
-  simp only [Set.mem_setOf_eq, denFactors, List.mem_append]
+  simp only [Set.mem_ofPred_eq, denFactors, List.mem_append]
   exact Or.inl (Or.inl (Or.inr (List.mem_map.mpr ⟨i, hi, rfl⟩)))
 
 /-- `vanDen` is a product of enumerated factors. -/

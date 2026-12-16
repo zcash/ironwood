@@ -632,8 +632,8 @@ theorem mem_dedup_foldl_mono {α β : Type*} [DecidableEq β] (l : List α) (f :
       rw [List.foldl_cons]
       apply ih
       by_cases h : f a ∈ init
-      · rwa [if_pos h]
-      · rw [if_neg h]; exact List.mem_append.mpr (Or.inl hx)
+      · rwa [ite_eq_left h]
+      · rw [ite_eq_right h]; exact List.mem_append.mpr (Or.inl hx)
 
 /-- Every element's image under `f` lands in the first-appearance dedup fold over `l`. -/
 theorem mem_dedup_foldl {α β : Type*} [DecidableEq β] (l : List α) (f : α → β) :
@@ -647,8 +647,8 @@ theorem mem_dedup_foldl {α β : Type*} [DecidableEq β] (l : List α) (f : α �
       rcases List.mem_cons.mp ha with rfl | ha'
       · apply mem_dedup_foldl_mono
         by_cases h : f a ∈ init
-        · rwa [if_pos h]
-        · rw [if_neg h]; exact List.mem_append.mpr (Or.inr (List.mem_singleton.mpr rfl))
+        · rwa [ite_eq_left h]
+        · rw [ite_eq_right h]; exact List.mem_append.mpr (Or.inr (List.mem_singleton.mpr rfl))
       · exact ih _ ha'
 
 /-- `findIdx` of a present element retrieves it: the option-get at that index is the element. -/
@@ -723,8 +723,8 @@ theorem nodup_dedup_foldl {α β : Type*} [DecidableEq β] (l : List α) (f : α
       rw [List.foldl_cons]
       apply ih
       by_cases hmem : f a ∈ init
-      · rwa [if_pos hmem]
-      · rw [if_neg hmem]
+      · rwa [ite_eq_left hmem]
+      · rw [ite_eq_right hmem]
         exact List.Nodup.append h (List.nodup_singleton _) (List.disjoint_singleton.mpr hmem)
 
 /-- Each grouped point set contains no duplicate points. -/
@@ -902,8 +902,8 @@ theorem cisComms_fold_mono {k : ℕ} {F G : Type*} (l : List (VerifierQuery k F 
       intro init e he
       rw [List.foldl_cons]
       by_cases h : init.any (fun c => decide (c.1 = a.commId)) = true
-      · rw [if_pos h]; exact ih init he
-      · rw [if_neg h]; exact ih _ (List.mem_append.mpr (Or.inl he))
+      · rw [ite_eq_left h]; exact ih init he
+      · rw [ite_eq_right h]; exact ih _ (List.mem_append.mpr (Or.inl he))
 
 /-- Every query's slot identity is keyed by the keyed dedup fold. -/
 theorem cisComms_fold_covers {k : ℕ} {F G : Type*} (l : List (VerifierQuery k F G)) :
@@ -917,15 +917,15 @@ theorem cisComms_fold_covers {k : ℕ} {F G : Type*} (l : List (VerifierQuery k 
       rw [List.foldl_cons]
       rcases List.mem_cons.mp hq with rfl | hq'
       · by_cases h : init.any (fun c => decide (c.1 = q.commId)) = true
-        · rw [if_pos h]
+        · rw [ite_eq_left h]
           obtain ⟨e, he, hek⟩ := List.any_eq_true.mp h
           exact ⟨e, cisComms_fold_mono l init he, by simpa using hek⟩
-        · rw [if_neg h]
+        · rw [ite_eq_right h]
           refine ⟨(q.commId, q.commitment), cisComms_fold_mono l _ ?_, rfl⟩
           exact List.mem_append.mpr (Or.inr (List.mem_singleton.mpr rfl))
       · by_cases h : init.any (fun c => decide (c.1 = a.commId)) = true
-        · rw [if_pos h]; exact ih init hq'
-        · rw [if_neg h]; exact ih _ hq'
+        · rw [ite_eq_left h]; exact ih init hq'
+        · rw [ite_eq_right h]; exact ih _ hq'
 
 /-- The keyed dedup fold grows by at most one entry per query. -/
 theorem cisComms_fold_length_le {k : ℕ} {F G : Type*}
@@ -939,9 +939,9 @@ theorem cisComms_fold_length_le {k : ℕ} {F G : Type*}
       intro init
       rw [List.foldl_cons]
       by_cases h : init.any (fun c => decide (c.1 = a.commId)) = true
-      · rw [if_pos h]
+      · rw [ite_eq_left h]
         exact le_trans (ih init) (by rw [List.length_cons]; omega)
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         refine le_trans (ih _) ?_
         rw [List.length_append, List.length_singleton, List.length_cons]
         omega
@@ -985,11 +985,11 @@ theorem cisComms_fold_prov {k : ℕ} {F G : Type*} (l : List (VerifierQuery k F 
       intro init e he
       rw [List.foldl_cons] at he
       by_cases h : init.any (fun c => decide (c.1 = a.commId)) = true
-      · rw [if_pos h] at he
+      · rw [ite_eq_left h] at he
         rcases ih init he with h1 | ⟨b, hb, rfl⟩
         · exact Or.inl h1
         · exact Or.inr ⟨b, List.mem_cons_of_mem _ hb, rfl⟩
-      · rw [if_neg h] at he
+      · rw [ite_eq_right h] at he
         rcases ih _ he with h1 | ⟨b, hb, rfl⟩
         · rcases List.mem_append.mp h1 with h2 | h2
           · exact Or.inl h2
@@ -2424,7 +2424,7 @@ theorem fixed_query_mem_assembleQueries {shape : Shape} {F G : Type*} [Field F] 
     exact List.mem_append.mpr (Or.inl (List.mem_append.mpr (Or.inl (List.mem_append.mpr
       (Or.inr hqmem)))))
   · rw [hqev, List.getD_eq_getElem _ _ (by rw [List.length_ofFn]; exact hje), List.getElem_ofFn,
-      finFn, dif_pos hje]
+      finFn, dite_eq_left hje]
 
 /-- Advice-query membership in `assembleQueries`, with the claimed evaluation. -/
 theorem advice_query_mem_assembleQueries_eval {shape : Shape} {F G : Type*} [Field F]
@@ -2446,7 +2446,7 @@ theorem advice_query_mem_assembleQueries_eval {shape : Shape} {F G : Type*} [Fie
     exact List.mem_append.mpr (Or.inl (List.mem_append.mpr (Or.inl (List.mem_append.mpr
       (Or.inr hqmem)))))
   · rw [hqev, List.getD_eq_getElem _ _ (by rw [List.length_ofFn]; exact hje), List.getElem_ofFn,
-      finFn, dif_pos hje]
+      finFn, dite_eq_left hje]
 
 /-- Instance-query membership in `assembleQueries`, with the claimed evaluation. -/
 theorem instance_query_mem_assembleQueries_eval {shape : Shape} {F G : Type*} [Field F]
@@ -2468,7 +2468,7 @@ theorem instance_query_mem_assembleQueries_eval {shape : Shape} {F G : Type*} [F
     exact List.mem_append.mpr (Or.inl (List.mem_append.mpr (Or.inl (List.mem_append.mpr
       (Or.inl hqmem)))))
   · rw [hqev, List.getD_eq_getElem _ _ (by rw [List.length_ofFn]; exact hje), List.getElem_ofFn,
-      finFn, dif_pos hje]
+      finFn, dite_eq_left hje]
 
 /-- A per-proof builder's query is an `assembleQueries` query: the permutation section of
 sub-proof `pi`. -/

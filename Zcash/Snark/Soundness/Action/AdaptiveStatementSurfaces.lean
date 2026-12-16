@@ -269,7 +269,7 @@ theorem decodeStatementPrePrefix?_isSome {pp : ProofParams}
         (family.runOutput basis O).inputs
       proof := (family.runOutput basis O).toAlgebraicWfProof.proof
       point_eq := by rfl }⟩
-  rw [decodeStatementPrePrefix?, dif_pos h]
+  rw [decodeStatementPrePrefix?, dite_eq_left h]
   rfl
 
 /-- Every actual output-selected IPA squeeze has a canonical decode. -/
@@ -286,7 +286,7 @@ theorem decodeStatementIpaPrefix?_isSome {pp : ProofParams}
         (family.runOutput basis O).inputs
       proof := (family.runOutput basis O).toAlgebraicWfProof.proof
       point_eq := by rfl }⟩
-  rw [decodeStatementIpaPrefix?, dif_pos h]
+  rw [decodeStatementIpaPrefix?, dite_eq_left h]
   rfl
 
 /-- Equal adaptive pre-IPA query points pin the complete canonical verifier prefix. -/
@@ -343,9 +343,9 @@ theorem DecodedStatementPrePrefix.boundedInstanceCommitment_eq_output {pp : Proo
   funext p column
   unfold boundedAdaptiveStatementInstanceCommitment
   by_cases hcolumn : column < (AdaptiveActionStatementShape pp).numInstanceColumns
-  · rw [if_pos hcolumn, if_pos hcolumn]
+  · rw [ite_eq_left hcolumn, ite_eq_left hcolumn]
     exact decoded.instanceCommitment_eq_output family basis O n ht p ⟨column, hcolumn⟩
-  · rw [if_neg hcolumn, if_neg hcolumn]
+  · rw [ite_eq_right hcolumn, ite_eq_right hcolumn]
 
 /-- Equal adaptive IPA query points likewise pin the canonical verifier prefix. -/
 theorem DecodedStatementIpaPrefix.initialTranscript_eq_output {pp : ProofParams}
@@ -415,9 +415,9 @@ theorem DecodedStatementIpaPrefix.boundedInstanceCommitment_eq_output {pp : Proo
   funext p column
   unfold boundedAdaptiveStatementInstanceCommitment
   by_cases hcolumn : column < (AdaptiveActionStatementShape pp).numInstanceColumns
-  · rw [if_pos hcolumn, if_pos hcolumn]
+  · rw [ite_eq_left hcolumn, ite_eq_left hcolumn]
     exact decoded.instanceCommitment_eq_output family basis O j ht p ⟨column, hcolumn⟩
-  · rw [if_neg hcolumn, if_neg hcolumn]
+  · rw [ite_eq_right hcolumn, ite_eq_right hcolumn]
 
 /-! ## Query-local coordinate sources -/
 
@@ -1018,7 +1018,7 @@ theorem statementIpaRoundRecord_ipaPoint_before {pp : ProofParams}
         (family.ipaPoint basis j (family.runOutput basis O)) O i =
       family.runIpaReads basis O i := by
   unfold statementIpaRoundRecord runIpaReads
-  rw [dif_pos hij]
+  rw [dite_eq_left hij]
   simp only [ipaReadsOfOutput, ipaReadVectorOfOutput, challengeReadVector_get]
   apply congrArg O
   apply Subtype.ext
@@ -1242,8 +1242,8 @@ theorem queriedIpaBad_eq_output_of_pinned {pp : ProofParams}
       (algebraicFullPrefixes_length_eq_adaptiveIpaRoundLen
         ((family.runOutput basis O).init (family.vkTranscriptRepr basis))
         (family.runOutput basis O).toAlgebraicWfProof j)
-  rw [if_pos hlen]
-  rw [if_pos hlen]
+  rw [ite_eq_left hlen]
+  rw [ite_eq_left hlen]
   rw [decodedIpaSurface_eq_output_of_pinned
     family basis O j decoded pinned
       (statementIpaPreRecord
@@ -2066,7 +2066,7 @@ private theorem mem_queriedSemanticBad_of_pinned {pp : ProofParams}
             ((family.runOutput basis O).init (family.vkTranscriptRepr basis))
             (family.runOutput basis O).toAlgebraicWfProof.proof.1
             (family.runOutput basis O).toAlgebraicWfProof.proof.2 (Fin.castLE (by omega) n))
-      rw [if_pos hlen]
+      rw [ite_eq_left hlen]
       rw [decodedSemanticSurface_eq_output_of_pinned family basis O n decoded pinned]
       unfold outputSemanticBad at hbad
       dsimp only at hbad
@@ -2570,7 +2570,7 @@ private theorem mem_queriedRootBad_of_pinned {pp : ProofParams}
             ((family.runOutput basis O).init (family.vkTranscriptRepr basis))
             (family.runOutput basis O).toAlgebraicWfProof.proof.1
             (family.runOutput basis O).toAlgebraicWfProof.proof.2 n)
-      rw [if_pos hlen]
+      rw [ite_eq_left hlen]
       rw [decodedRootSurface_eq_output_of_pinned family basis O n h5n decoded pinned]
       unfold outputRootBad statementPrefixBad at hbad
       split at hbad
@@ -2720,7 +2720,7 @@ theorem outputIpaSurface_eq_straightLine {pp : ProofParams}
   have hcover := output.proofData.adaptiveIpaCanonicalCovered j
   unfold outputIpaSurface
   dsimp only
-  rw [dif_pos hcover]
+  rw [dite_eq_left hcover]
   exact congrArg (fun polynomial : CPoly => (szBadSet polynomial : Set Fp))
     ((outputIpaPolynomial_prefix_step family basis j output nu chi' hcover).trans
       ((outputIpaPolynomial_chi_step family basis j output nu chi' chi hchi).trans
@@ -2746,7 +2746,7 @@ theorem outputIpaFallbackBad_actual {pp : ProofParams}
         ((family.runOutput basis O).init (family.vkTranscriptRepr basis))
         (family.runOutput basis O).toAlgebraicWfProof j)
   unfold outputIpaFallbackBad outputIpaBad
-  rw [if_pos hlen]
+  rw [ite_eq_left hlen]
   rw [statementIpaPreRecord_ipaPoint family basis O j]
   exact outputIpaSurface_eq_straightLine family basis j (family.runOutput basis O)
     (family.runPreIpaReads basis O)
@@ -2775,7 +2775,7 @@ theorem outputRootBad_actual {pp : ProofParams}
         ((family.runOutput basis O).init (family.vkTranscriptRepr basis))
         (family.runOutput basis O).toAlgebraicWfProof.proof.1
         (family.runOutput basis O).toAlgebraicWfProof.proof.2 n)
-  rw [if_pos hlen]
+  rw [ite_eq_left hlen]
   apply congrArg (outputRootSurface family basis n (family.runOutput basis O))
   funext i
   unfold runPreIpaReads
@@ -2809,7 +2809,7 @@ theorem outputSemanticBad_actual {pp : ProofParams}
         ((family.runOutput basis O).init (family.vkTranscriptRepr basis))
         (family.runOutput basis O).toAlgebraicWfProof.proof.1
         (family.runOutput basis O).toAlgebraicWfProof.proof.2 n11)
-  rw [if_pos hlen]
+  rw [ite_eq_left hlen]
   apply congrArg (outputSemanticSurface family basis n (family.runOutput basis O))
   funext i
   unfold runPreIpaReads

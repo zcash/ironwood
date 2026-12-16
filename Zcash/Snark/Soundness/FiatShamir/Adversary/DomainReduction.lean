@@ -38,7 +38,7 @@ theorem pts_run_mem_gamePoints {n : ℕ} (A : OracleComp T F α) (pts : α → F
     pts (A.run O) j ∈ gamePoints A pts f₀ := by
   have hagree : ∀ t ∈ A.reachSet, O t = extendOn A.reachSet (fun t' => O t'.1) f₀ t := by
     intro t ht
-    rw [extendOn, dif_pos ht]
+    rw [extendOn, dite_eq_left ht]
   rw [show A.run O = A.run (extendOn A.reachSet (fun t' => O t'.1) f₀) from
     OracleComp.run_congr_reachSet A hagree]
   exact Finset.mem_biUnion.mpr ⟨fun t' => O t'.1, Finset.mem_univ _,
@@ -88,14 +88,14 @@ theorem finite_domain_restriction {m k : ℕ} (hm : 0 < m)
       = fun i => O (prefixesPre (A.run O) i) := by
     funext i
     beta_reduce
-    rw [dif_pos (hpreS O i)]
+    rw [dite_eq_left (hpreS O i)]
   have h2 : (fun j => (fun t : {t // t ∈ S} => O t.1)
         ((fun p j => if h : prefixes p j ∈ S then
           (⟨prefixes p j, h⟩ : {t // t ∈ S}) else d) (A.run O) j))
       = fun j => O (prefixes (A.run O) j) := by
     funext j
     beta_reduce
-    rw [dif_pos (hptsS O j)]
+    rw [dite_eq_left (hptsS O j)]
   rw [h1, h2]
 
 /-- Adding independent junk coordinates to a finite game preserves its win probability. -/
@@ -113,7 +113,7 @@ theorem fsWinsFull_mapDomain_measure_eq {T₀ J : Type*} [Fintype T₀] [Decidab
       = (fun O' : (T₀ ⊕ J) → F => O' ∘ Sum.inl) ⁻¹'
           {O : T₀ → F | fsWinsFull A accept prefixesPre prefixes O} := by
     ext O'
-    simp only [Set.mem_preimage, Set.mem_setOf_eq, fsWinsFull, OracleComp.run_mapDomain]
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq, fsWinsFull, OracleComp.run_mapDomain]
     exact Iff.rfl
   rw [hset, ← PMF.toOuterMeasure_map_apply,
     uniformOfFintype_map_precomp_injective Sum.inl Sum.inl_injective]

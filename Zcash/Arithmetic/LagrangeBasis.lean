@@ -36,7 +36,7 @@ theorem lagrangeBasisClosed_coeff (k : ℕ) (i : Fin (2 ^ k)) (t : Fin (2 ^ k)) 
   classical
   rw [lagrangeBasisClosed, coeff_C_mul, coeff_finsetSum]
   rw [Finset.sum_eq_single t]
-  · rw [coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one]
+  · rw [coeff_C_mul, coeff_X_pow, ite_eq_left rfl, mul_one]
   · intro b _ hbt
     rw [coeff_C_mul, coeff_X_pow]
     simp only [mul_ite, mul_one, mul_zero, ite_eq_right_iff]
@@ -88,7 +88,7 @@ theorem lagrangeBasisClosed_eval (k : ℕ) (hk : k ≤ 32) (i j : Fin (2 ^ k)) :
     rw [show ((2 ^ k : ℕ) : Fp) = (2 ^ k : Fp) by push_cast; ring,
       inv_mul_cancel₀ hn]
     simp
-  · rw [if_neg hij]
+  · rw [ite_eq_right hij]
     have hz1 : zeta ≠ 1 := by
       rw [hzeta, inv_pow]
       intro h1

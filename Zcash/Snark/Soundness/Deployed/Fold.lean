@@ -66,8 +66,8 @@ theorem sFun_getD (u : List F) (init : F) (i : Fin (2 ^ u.length)) :
     have hlen : (computeS rest init).length = 2 ^ rest.length := computeS_length rest init
     rw [computeS_cons, sFun]
     by_cases h : i.val < 2 ^ rest.length
-    · rw [append, dif_pos h, ih, List.getD_append _ _ _ _ (by rw [hlen]; exact h)]
-    · rw [append, dif_neg h, Pi.smul_apply, ih, smul_eq_mul,
+    · rw [append, dite_eq_left h, ih, List.getD_append _ _ _ _ (by rw [hlen]; exact h)]
+    · rw [append, dite_eq_right h, Pi.smul_apply, ih, smul_eq_mul,
         List.getD_append_right _ _ _ _ (by rw [hlen]; omega), getD_map_mul, hlen]
       ring
 

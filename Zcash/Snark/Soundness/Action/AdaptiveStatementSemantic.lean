@@ -178,7 +178,7 @@ theorem adaptiveStatementActive_point_mem_stage {pp : ProofParams}
         ⟨column, hcolumn⟩
       let ap := output.instanceRepresentations ⟨p, hp⟩ columnFin
       refine ⟨ic ⟨p, hp⟩ column, ?_, ap, ?_, ?_⟩
-      · rw [assembledCommitment, dif_pos hp]
+      · rw [assembledCommitment, dite_eq_left hp]
       · apply List.mem_append.mpr
         apply Or.inl
         unfold semanticRepresentationTarget
@@ -194,8 +194,8 @@ theorem adaptiveStatementActive_point_mem_stage {pp : ProofParams}
       rcases hactive with ⟨hp, hcolumn, rotation, hlayout⟩
       let ap := data.algebraicProof.adviceCommitments ⟨p, hp⟩ ⟨column, hcolumn⟩
       refine ⟨ap.point, ?_, ap, ?_, rfl⟩
-      · rw [assembledCommitment, dif_pos hp]
-        rw [finFnG, dif_pos hcolumn]
+      · rw [assembledCommitment, dite_eq_left hp]
+        rw [finFnG, dite_eq_left hcolumn]
         simp only [ap, data, output, runProof]
         rfl
       · apply List.mem_append.mpr
@@ -214,8 +214,8 @@ theorem adaptiveStatementActive_point_mem_stage {pp : ProofParams}
       rcases hactive with ⟨hp, hs⟩
       let ap := data.algebraicProof.permutationProduct ⟨p, hp⟩ ⟨s, hs⟩
       refine ⟨ap.point, ?_, ap, ?_, rfl⟩
-      · rw [assembledCommitment, dif_pos hp]
-        rw [finFnG, dif_pos hs]
+      · rw [assembledCommitment, dite_eq_left hp]
+        rw [finFnG, dite_eq_left hs]
         simp only [ap, data, output, runProof]
         rfl
       · apply List.mem_append.mpr
@@ -230,8 +230,8 @@ theorem adaptiveStatementActive_point_mem_stage {pp : ProofParams}
       rcases hactive with ⟨hp, hl⟩
       let ap := data.algebraicProof.lookupProduct ⟨p, hp⟩ ⟨l, hl⟩
       refine ⟨ap.point, ?_, ap, ?_, rfl⟩
-      · rw [assembledCommitment, dif_pos hp]
-        rw [finFnG, dif_pos hl]
+      · rw [assembledCommitment, dite_eq_left hp]
+        rw [finFnG, dite_eq_left hl]
         simp only [ap, data, output, runProof]
         rfl
       · apply List.mem_append.mpr
@@ -246,8 +246,8 @@ theorem adaptiveStatementActive_point_mem_stage {pp : ProofParams}
       rcases hactive with ⟨hp, hl⟩
       let ap := data.algebraicProof.lookupPermutedInput ⟨p, hp⟩ ⟨l, hl⟩
       refine ⟨ap.point, ?_, ap, ?_, rfl⟩
-      · rw [assembledCommitment, dif_pos hp]
-        rw [finFnG, dif_pos hl]
+      · rw [assembledCommitment, dite_eq_left hp]
+        rw [finFnG, dite_eq_left hl]
         simp only [ap, data, output, runProof]
         rfl
       · apply List.mem_append.mpr
@@ -262,8 +262,8 @@ theorem adaptiveStatementActive_point_mem_stage {pp : ProofParams}
       rcases hactive with ⟨hp, hl⟩
       let ap := data.algebraicProof.lookupPermutedTable ⟨p, hp⟩ ⟨l, hl⟩
       refine ⟨ap.point, ?_, ap, ?_, rfl⟩
-      · rw [assembledCommitment, dif_pos hp]
-        rw [finFnG, dif_pos hl]
+      · rw [assembledCommitment, dite_eq_left hp]
+        rw [finFnG, dite_eq_left hl]
         simp only [ap, data, output, runProof]
         rfl
       · apply List.mem_append.mpr
@@ -280,7 +280,7 @@ theorem adaptiveStatementActive_point_mem_stage {pp : ProofParams}
       obtain ⟨ap, hap, hpoint⟩ := family.permutationCommonRepresented basis ⟨c, hc⟩
       refine ⟨(adaptiveActionStatementVk pp basis).permutationCommonCommitment ⟨c, hc⟩,
         ?_, ap, List.mem_append.mpr (Or.inr hap), hpoint⟩
-      simp only [assembledCommitment, finFnG, dif_pos hc]
+      simp only [assembledCommitment, finFnG, dite_eq_left hc]
   | vanishingH => exact False.elim hactive
   | randomPoly => exact False.elim hactive
 
@@ -381,7 +381,7 @@ theorem adaptiveStatementAcceptedPolynomialV_eq_stage {pp : ProofParams}
     decode hbatches hchar haccepts id q hq hqid P hpoint
   have hstageP := hfacts.stage_eq n P hmem
   unfold adaptiveActionCommitmentPolynomial adaptiveActionCommitmentPolynomialOf
-  rw [if_pos (show adaptiveActionCommitmentActive
+  rw [ite_eq_left (show adaptiveActionCommitmentActive
       (actionCircuit.shape.withProofParams pp) (ActionTerminal.vkAt basis) id from hactive),
     show assembledCommitment (ActionTerminal.vkAt basis)
       (actionCircuit.instanceCommitment
@@ -466,7 +466,7 @@ theorem adaptiveStatementAcceptedPolynomialV_eq_stage_nonterminal {pp : ProofPar
       unfold CanonicalMemberConstraintRelation.acceptedPolynomial decodedPolynomialResolver
       rw [hroute]
     unfold adaptiveActionCommitmentPolynomial adaptiveActionCommitmentPolynomialOf
-    rw [if_neg (show ¬adaptiveActionCommitmentActive
+    rw [ite_eq_right (show ¬adaptiveActionCommitmentActive
       (actionCircuit.shape.withProofParams pp) (ActionTerminal.vkAt basis) id from hactive)]
     exact hzero
 
@@ -943,19 +943,19 @@ theorem statementExclusionsV_of_no_surface {pp : ProofParams}
         ch.theta = nu 0 := hthetaRead
         _ = (stageCh n).theta := by
           change nu 0 = if _h : (0 : Nat) < (n : Nat) then nu 0 else 0
-          rw [dif_pos h0n]
+          rw [dite_eq_left h0n]
     have hbetaStageCh : ch.beta = (stageCh n).beta := by
       calc
         ch.beta = nu 1 := hbetaRead
         _ = (stageCh n).beta := by
           change nu 1 = if _h : (1 : Nat) < (n : Nat) then nu 1 else 0
-          rw [dif_pos h1n]
+          rw [dite_eq_left h1n]
     have hgammaStageCh : ch.gamma = (stageCh n).gamma := by
       calc
         ch.gamma = nu 2 := hgammaRead
         _ = (stageCh n).gamma := by
           change nu 2 = if _h : (2 : Nat) < (n : Nat) then nu 2 else 0
-          rw [dif_pos h2n]
+          rw [dite_eq_left h2n]
     exact hfull.trans (adaptiveActionCommittedModel_challenge_congr pp basis inputs
       data.algebraicProof.erase (stageSource n) ch (stageCh n)
       hthetaStageCh hbetaStageCh hgammaStageCh)

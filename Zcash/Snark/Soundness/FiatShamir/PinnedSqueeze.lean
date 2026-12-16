@@ -53,7 +53,7 @@ theorem xEscTable_measure_le [Fintype T] [DecidableEq T] (A : OracleComp T F P) 
       xEscTable A xpt bad t (Function.update O t v) = xEscTable A xpt bad t O := by
     intro t O v
     ext u
-    simp only [xEscTable, Set.mem_setOf_eq, Function.update_idem]
+    simp only [xEscTable, Set.mem_ofPred_eq, Function.update_idem]
   have hesc : forall (t : T) (O : T -> F),
       (PMF.uniformOfFintype F).toOuterMeasure (xEscTable A xpt bad t O) <= epsilon := by
     intro t O
@@ -102,7 +102,7 @@ theorem xEscAtPoint_measure_le [Fintype T] [DecidableEq T]
       esc t (Function.update O t v) = esc t O := by
     intro t O v
     ext u
-    simp only [esc, Set.mem_setOf_eq, Function.update_idem]
+    simp only [esc, Set.mem_ofPred_eq, Function.update_idem]
   have hesc : forall (t : T) (O : T -> F),
       (PMF.uniformOfFintype F).toOuterMeasure (esc t O) <= epsilon := by
     intro t O

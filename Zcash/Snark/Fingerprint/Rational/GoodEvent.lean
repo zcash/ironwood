@@ -241,7 +241,7 @@ theorem restrictSlots_X {shape : Shape}
     (slotVals : {v : ScalarSlot shape // ¬ IsChallengeSlot v} → Fp)
     {v : ScalarSlot shape} (h : IsChallengeSlot v) :
     restrictSlots slotVals (X v) = X ⟨v, h⟩ := by
-  simp only [restrictSlots, aeval_X, dif_pos h]
+  simp only [restrictSlots, aeval_X, dite_eq_left h]
 
 /-- Evaluating a restricted polynomial at a challenge assignment evaluates the original at
 the merged point. -/
@@ -257,8 +257,8 @@ theorem eval_restrictSlots {shape : Shape}
     simp only [map_mul, restrictSlots, aeval_X, eval_X]
     congr 1
     by_cases h : IsChallengeSlot v
-    · rw [dif_pos h, eval_X, Point.merge_apply_pos h]
-    · rw [dif_neg h, eval_C, Point.merge_apply_neg h]
+    · rw [dite_eq_left h, eval_X, Point.merge_apply_pos h]
+    · rw [dite_eq_right h, eval_C, Point.merge_apply_neg h]
 
 /-- Restriction does not raise total degree: it substitutes subtype variables and constants,
 both of degree ≤ 1. -/
@@ -268,9 +268,9 @@ theorem restrictSlots_totalDegree_le {shape : Shape}
     (restrictSlots slotVals p).totalDegree ≤ p.totalDegree := by
   refine totalDegree_aeval_le_of_le_one _ (fun v => ?_) p
   by_cases h : IsChallengeSlot v
-  · rw [dif_pos h]
+  · rw [dite_eq_left h]
     exact le_of_eq (totalDegree_X _)
-  · rw [dif_neg h]
+  · rw [dite_eq_right h]
     simp
 
 /-- Every restricted denominator factor is still nonzero: the factors are challenge-only, so

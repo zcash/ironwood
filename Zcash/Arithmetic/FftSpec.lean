@@ -331,10 +331,10 @@ private theorem getElem!_set' (r : Array G) (p i : ℕ) (v : G) :
     simp only [Array.set!_eq_setIfInBounds]
     by_cases hpi : p = i
     · subst hpi; simp [hi]
-    · rw [if_neg (fun hc => hpi hc.1)]
+    · rw [ite_eq_right (fun hc => hpi hc.1)]
       exact Array.getElem_setIfInBounds_ne hi hpi
   · rw [getElem!_neg (r.set! p v) i (by simpa using hi), getElem!_neg r i hi,
-      if_neg (by omega)]
+      ite_eq_right (by omega)]
 
 omit [AddCommGroup G] in
 /-- The fold invariant of the bit-reversal loop: a cell holds its swapped value as soon as
@@ -357,7 +357,7 @@ private theorem brFold_inv (a0 : Array G) (logN : ℕ) (hsize : a0.size = 2 ^ lo
     intro _
     refine ⟨by simp, fun i hi => ?_⟩
     simp only [List.range_zero, List.foldl_nil]
-    rw [if_neg (by omega)]
+    rw [ite_eq_right (by omega)]
   | succ t ih =>
     intro ht
     obtain ⟨ihs, ihv⟩ := ih (by omega)
@@ -383,34 +383,34 @@ private theorem brFold_inv (a0 : Array G) (logN : ℕ) (hsize : a0.size = 2 ^ lo
       have hri : bitrev logN i < 2 ^ logN := bitrev_lt logN i
       have hrri : bitrev logN (bitrev logN i) = i := bitrev_bitrev logN i hin
       by_cases hswap : t < bitrev logN t
-      · rw [if_pos hswap, getElem!_set', getElem!_set']
+      · rw [ite_eq_left hswap, getElem!_set', getElem!_set']
         have hsX : (r.set! t r[bitrev logN t]!).size = a0.size := by
           simp only [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds, ihs]
         by_cases hirt : i = bitrev logN t
-        · rw [if_pos ⟨hirt.symm, by rw [hsX, hsize]; exact hrt⟩]
+        · rw [ite_eq_left ⟨hirt.symm, by rw [hsX, hsize]; exact hrt⟩]
           have hbrieq : bitrev logN i = t := by rw [hirt, hrrt]
-          rw [ihv t (by omega), if_neg (by omega), if_pos (Or.inr (by omega)), hbrieq]
-        · rw [if_neg (fun hc => hirt hc.1.symm)]
+          rw [ihv t (by omega), ite_eq_right (by omega), ite_eq_left (Or.inr (by omega)), hbrieq]
+        · rw [ite_eq_right (fun hc => hirt hc.1.symm)]
           by_cases hit : i = t
-          · rw [if_pos ⟨hit.symm, by rw [ihs, hsize]; exact htn⟩]
-            rw [ihv (bitrev logN t) (by omega), if_neg (by omega),
-              if_pos (Or.inl (by omega)), hit]
-          · rw [if_neg (fun hc => hit hc.1.symm), ihv i hi]
+          · rw [ite_eq_left ⟨hit.symm, by rw [ihs, hsize]; exact htn⟩]
+            rw [ihv (bitrev logN t) (by omega), ite_eq_right (by omega),
+              ite_eq_left (Or.inl (by omega)), hit]
+          · rw [ite_eq_right (fun hc => hit hc.1.symm), ihv i hi]
             have hne : bitrev logN i ≠ t := fun he => hirt (by rw [← he, hrri])
             have hcnd : (i < t + 1 ∨ bitrev logN i < t + 1) ↔
                 (i < t ∨ bitrev logN i < t) := by omega
             rw [if_congr hcnd rfl rfl]
-      · rw [if_neg hswap, ihv i hi]
+      · rw [ite_eq_right hswap, ihv i hi]
         by_cases hit : i = t
         · subst hit
           by_cases hrtt : bitrev logN i < i
-          · rw [if_pos (Or.inr hrtt), if_pos (Or.inl (by omega))]
+          · rw [ite_eq_left (Or.inr hrtt), ite_eq_left (Or.inl (by omega))]
           · have heq : bitrev logN i = i := by omega
             rw [heq, ite_self, ite_self]
         · by_cases hbt : bitrev logN i = t
           · have hi_eq : i = bitrev logN t := by rw [← hbt, hrri]
             have hilt : i < t := by omega
-            rw [if_pos (Or.inl hilt), if_pos (Or.inl (by omega))]
+            rw [ite_eq_left (Or.inl hilt), ite_eq_left (Or.inl (by omega))]
           · have hcnd : (i < t + 1 ∨ bitrev logN i < t + 1) ↔
                 (i < t ∨ bitrev logN i < t) := by omega
             rw [if_congr hcnd rfl rfl]
@@ -509,14 +509,14 @@ private theorem gOutG_a {n half : ℕ} {tw : Array Fp} {a : Array G} {c jc : ℕ
     (hjc : jc < half) :
     gOutG n half tw a (c * (2 * half) + jc) =
       a[c * (2 * half) + jc]! + twiddledPointG n half tw a c jc := by
-  rw [gOutG, tile_mod (by omega), tile_div (by omega), if_pos hjc]
+  rw [gOutG, tile_mod (by omega), tile_div (by omega), ite_eq_left hjc]
 
 private theorem gOutG_b {n half : ℕ} {tw : Array Fp} {a : Array G} {c jc : ℕ}
     (hjc : jc < half) :
     gOutG n half tw a (c * (2 * half) + half + jc) =
       a[c * (2 * half) + jc]! - twiddledPointG n half tw a c jc := by
   rw [gOutG, show c * (2 * half) + half + jc = c * (2 * half) + (half + jc) from by omega,
-    tile_mod (by omega), tile_div (by omega), if_neg (by omega),
+    tile_mod (by omega), tile_div (by omega), ite_eq_right (by omega),
     show c * (2 * half) + (half + jc) - half = c * (2 * half) + jc from by omega,
     show half + jc - half = jc from by omega]
 
@@ -555,18 +555,18 @@ private theorem invG_step {n half : ℕ} {tw : Array Fp} {a : Array G} {c jc : �
         not_written_a hjc (by rw [he]; exact hw')
       have hib : c * (2 * half) + half + jc ≠ i := fun he =>
         not_written_b hjc (by rw [he]; exact hw')
-      rw [getElem!_butterflyG, if_neg (fun hc => hib hc.1), if_neg (fun hc => hia hc.1)]
+      rw [getElem!_butterflyG, ite_eq_right (fun hc => hib hc.1), ite_eq_right (fun hc => hia hc.1)]
       exact h.written i hi hw'
-    · rw [getElem!_butterflyG, if_neg (fun hc => absurd hc.1 (by omega)),
-        if_pos ⟨rfl, by rw [h.size_eq]; exact hi⟩, hra, htP, gOutG_a hjc]
-    · rw [getElem!_butterflyG, if_pos ⟨rfl, by rw [h.size_eq]; exact hi⟩, hra, htP,
+    · rw [getElem!_butterflyG, ite_eq_right (fun hc => absurd hc.1 (by omega)),
+        ite_eq_left ⟨rfl, by rw [h.size_eq]; exact hi⟩, hra, htP, gOutG_a hjc]
+    · rw [getElem!_butterflyG, ite_eq_left ⟨rfl, by rw [h.size_eq]; exact hi⟩, hra, htP,
         gOutG_b hjc]
   · intro i hnw
     have hia : c * (2 * half) + jc ≠ i := fun he =>
       hnw ((written_succ hjc).mpr (Or.inr (Or.inl he.symm)))
     have hib : c * (2 * half) + half + jc ≠ i := fun he =>
       hnw ((written_succ hjc).mpr (Or.inr (Or.inr he.symm)))
-    rw [getElem!_butterflyG, if_neg (fun hc => hib hc.1), if_neg (fun hc => hia hc.1)]
+    rw [getElem!_butterflyG, ite_eq_right (fun hc => hib hc.1), ite_eq_right (fun hc => hia hc.1)]
     exact h.fresh i fun hw => hnw ((written_succ hjc).mpr (Or.inl hw))
 
 private theorem invG_inner {n half : ℕ} {tw : Array Fp} {a : Array G} {c : ℕ} :
@@ -787,7 +787,7 @@ private theorem rounds_dft {G : Type} [AddCommGroup G] [Inhabited G] [Module Fp 
       rw [hiq, him, ct_step hr1 homega (fun x => b[c * 2 ^ (r + 1) + x]!) J, gOutG]
       have hE : c * (2 * 2 ^ r) = 2 * c * 2 ^ r := by ring
       by_cases hJr : J < 2 ^ r
-      · rw [if_pos hJr, twiddledPointG, htwv J hJr, val_smul]
+      · rw [ite_eq_left hJr, twiddledPointG, htwv J hJr, val_smul]
         have hi2 : i = 2 * c * 2 ^ r + J := by rw [hidec]; ring
         have him2 : i % 2 ^ r = J := by conv_lhs => rw [hi2, tile_mod hJr]
         have hid2 : i / 2 ^ r = 2 * c := by conv_lhs => rw [hi2, tile_div hJr]
@@ -807,7 +807,7 @@ private theorem rounds_dft {G : Type} [AddCommGroup G] [Inhabited G] [Module Fp 
           refine Finset.sum_congr rfl fun t _ => ?_
           rw [show (2 * c + 1) * 2 ^ r + bitrev r t =
             c * 2 ^ (r + 1) + (2 ^ r + bitrev r t) from by rw [← hchunk]; ring]
-      · rw [if_neg hJr]
+      · rw [ite_eq_right hJr]
         obtain ⟨j, hj, hJeq⟩ : ∃ j, j < 2 ^ r ∧ J = 2 ^ r + j :=
           ⟨J - 2 ^ r, by omega, by omega⟩
         rw [show J - 2 ^ r = j from by omega, twiddledPointG, htwv j hj, val_smul]
@@ -852,7 +852,7 @@ theorem bestFftG_dft {G : Type} [AddCommGroup G] [Inhabited G] [Module Fp G]
   have hbsize : b.size = 2 ^ logN := by rw [hbs, hsize]
   have hbval : ∀ x, x < 2 ^ logN → b[x]! = a0[bitrev logN x]! := by
     intro x hx
-    rw [hbv x (by omega), if_pos (Or.inl (by omega))]
+    rw [hbv x (by omega), ite_eq_left (Or.inl (by omega))]
   -- the twiddle table
   have htwv : ∀ x, x < 2 ^ logN / 2 →
       (twImp omega (a0.size / 2))[x]! = omega ^ x := by

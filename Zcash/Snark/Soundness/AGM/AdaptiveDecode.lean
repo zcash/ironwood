@@ -159,13 +159,13 @@ theorem OnlineMemberProofData.adaptiveX4Columns_eq_deployed
       OnlineMemberProofData.toAlgebraicWfProof_algebraicProof]
     by_cases hj : (j : Nat) < deployedX4PairCount vk instanceCommitment
         data.algebraicProof.erase (chRecord nu (fun _ => 0))
-    · simp only [dif_pos hj]
+    · simp only [dite_eq_left hj]
       rw [(data.adaptiveMemberRepresentations_eq_deployed nu
         (x4ColumnSetIndex vk instanceCommitment data.algebraicProof.erase
           (chRecord nu (fun _ => 0)) (j : Nat)) _).1]
       simp only [chRecord]
       congr 1
-    · simp only [dif_neg hj]
+    · simp only [dite_eq_right hj]
       exact congrArg Prod.fst
         (onlinePointCoordinates_singleton data.algebraicProof.multiopenQPrime)
   · constructor
@@ -176,13 +176,13 @@ theorem OnlineMemberProofData.adaptiveX4Columns_eq_deployed
         OnlineMemberProofData.toAlgebraicWfProof_algebraicProof]
       by_cases hj : (j : Nat) < deployedX4PairCount vk instanceCommitment
           data.algebraicProof.erase (chRecord nu (fun _ => 0))
-      · simp only [dif_pos hj]
+      · simp only [dite_eq_left hj]
         rw [(data.adaptiveMemberRepresentations_eq_deployed nu
           (x4ColumnSetIndex vk instanceCommitment data.algebraicProof.erase
             (chRecord nu (fun _ => 0)) (j : Nat)) _).2.1]
         simp only [chRecord]
         congr 1
-      · simp only [dif_neg hj]
+      · simp only [dite_eq_right hj]
         exact congrArg (fun r => r.2.1)
           (onlinePointCoordinates_singleton data.algebraicProof.multiopenQPrime)
     · funext j
@@ -192,13 +192,13 @@ theorem OnlineMemberProofData.adaptiveX4Columns_eq_deployed
         OnlineMemberProofData.toAlgebraicWfProof_algebraicProof]
       by_cases hj : (j : Nat) < deployedX4PairCount vk instanceCommitment
           data.algebraicProof.erase (chRecord nu (fun _ => 0))
-      · simp only [dif_pos hj]
+      · simp only [dite_eq_left hj]
         rw [(data.adaptiveMemberRepresentations_eq_deployed nu
           (x4ColumnSetIndex vk instanceCommitment data.algebraicProof.erase
             (chRecord nu (fun _ => 0)) (j : Nat)) _).2.2]
         simp only [chRecord]
         congr 1
-      · simp only [dif_neg hj]
+      · simp only [dite_eq_right hj]
         exact congrArg (fun r => r.2.2)
           (onlinePointCoordinates_singleton data.algebraicProof.multiopenQPrime)
 
@@ -300,7 +300,7 @@ theorem OnlineMemberProofData.adaptiveSetColumn_eq_deployed
       data.algebraicProof.erase (chRecord nu (fun _ => 0)) := j.isLt
   have hc := congrFun hcoeffs ⟨(j : Nat), Nat.lt_succ_of_lt hj⟩
   unfold adaptiveX4ColumnRepresentations adaptiveX4ColumnCoeffs at hc
-  simp only [dif_pos hj] at hc
+  simp only [dite_eq_left hj] at hc
   unfold adaptiveSetColumn deployedAlgebraicSetColumns
   dsimp only
   apply congrArg coeffsToPoly
@@ -404,17 +404,17 @@ theorem OnlineMemberProofData.adaptiveX1AllRootSet_eq_deployed
         instanceCommitment data.algebraicProof.erase (chRecord nu (fun _ => 0)) batches := by
   apply Set.ext
   intro x
-  simp only [adaptiveX1AllRootSet, deployedX1AllRootSet, Set.mem_setOf_eq]
+  simp only [adaptiveX1AllRootSet, deployedX1AllRootSet, Set.mem_ofPred_eq]
   apply exists_congr
   intro i
   unfold adaptiveX1RootSet deployedX1RootSet
   by_cases hi : (i : Nat) < deployedX4PairCount vk instanceCommitment
       data.algebraicProof.erase (chRecord nu (fun _ => 0))
-  · simp only [dif_pos hi, Set.mem_setOf_eq]
+  · simp only [dite_eq_left hi, Set.mem_ofPred_eq]
     apply exists_congr
     intro idx
     rw [data.adaptiveX1RootPolynomial_eq_deployed nu batches hmembers (i : Nat) hi idx]
-  · simp only [dif_neg hi, Set.mem_empty_iff_false]
+  · simp only [dite_eq_right hi, Set.mem_empty_iff_false]
 
 /-- The adaptive column fold is the executable unbatcher's aggregate. -/
 theorem OnlineMemberProofData.adaptiveAggregates_eq
@@ -841,7 +841,7 @@ private theorem adaptiveX1AllRootSet_prefix5
         source hprefix nu =
       adaptiveX1AllRootSet vk instanceCommitment ps source hfull nu := by
   ext x
-  simp only [adaptiveX1AllRootSet, Set.mem_setOf_eq]
+  simp only [adaptiveX1AllRootSet, Set.mem_ofPred_eq]
   apply exists_congr
   intro i
   unfold adaptiveX1RootSet
@@ -850,7 +850,7 @@ private theorem adaptiveX1AllRootSet_prefix5
   · have hi : (i : Nat) < deployedX4PairCount vk instanceCommitment ps
         (chRecord nu (fun _ => 0)) := by
       rwa [← deployedX4PairCount_prefix5]
-    simp only [dif_pos hiPrefix, dif_pos hi, Set.mem_setOf_eq]
+    simp only [dite_eq_left hiPrefix, dite_eq_left hi, Set.mem_ofPred_eq]
     have hpoints := deployedSetsForEval_getD_points_prefix5
       vk instanceCommitment ps nu i hi
     constructor
@@ -874,7 +874,7 @@ private theorem adaptiveX1AllRootSet_prefix5
   · have hi : ¬ (i : Nat) < deployedX4PairCount vk instanceCommitment ps
         (chRecord nu (fun _ => 0)) := by
       rwa [← deployedX4PairCount_prefix5]
-    simp only [dif_neg hiPrefix, dif_neg hi, Set.mem_empty_iff_false]
+    simp only [dite_eq_right hiPrefix, dite_eq_right hi, Set.mem_empty_iff_false]
 
 attribute [local irreducible] adaptiveSetColumn
 
@@ -1224,7 +1224,7 @@ private theorem adaptiveX2RootSet_prefix6
   unfold adaptiveX2RootSet
   dsimp only
   ext x
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   apply exists_congr
   intro node
   have hpoly := nodeBindingErrorPolynomial_congr_fin hcount _ _ hall
@@ -1314,7 +1314,7 @@ private theorem adaptiveX4ColumnCoeffs_prefix7_at
       (adaptiveRootPrefixProof 7 ps) (chRecord nu (fun _ => 0))
   · have hjFull : (j : Nat) < deployedX4PairCount vk instanceCommitment ps
         (chRecord nu (fun _ => 0)) := by omega
-    simp only [dif_pos hjPrefix, dif_pos hjFull]
+    simp only [dite_eq_left hjPrefix, dite_eq_left hjFull]
     have hindex :
         x4ColumnSetIndex vk instanceCommitment (adaptiveRootPrefixProof 7 ps)
             (chRecord nu (fun _ => 0)) (j : Nat) =
@@ -1340,7 +1340,7 @@ private theorem adaptiveX4ColumnCoeffs_prefix7_at
       memberSource hmFull nu (nu 5) _ _ hiPrefix hiFull hindex
   · have hjFull : ¬ (j : Nat) < deployedX4PairCount vk instanceCommitment ps
         (chRecord nu (fun _ => 0)) := by omega
-    simp only [dif_neg hjPrefix, dif_neg hjFull]
+    simp only [dite_eq_right hjPrefix, dite_eq_right hjFull]
     norm_num [adaptiveRootPrefixProof]
 
 private theorem adaptiveX4ColumnCoeffs_prefix7
@@ -1438,7 +1438,7 @@ private theorem adaptiveX4ColumnRepresentations_top
       ⟨deployedX4PairCount vk instanceCommitment ps (chRecord nu (fun _ => 0)),
         Nat.lt_succ_self _⟩ = _
   unfold adaptiveX4ColumnCoeffs
-  simp only [dif_neg (Nat.not_lt.mpr (Nat.le_refl _))]
+  simp only [dite_eq_right (Nat.not_lt.mpr (Nat.le_refl _))]
 
 private theorem deployedAlgebraicQPrime_adaptiveX4Batch
     {basis : AugmentedIndex (2 ^ shape.k) → VestaG}
@@ -1898,7 +1898,7 @@ theorem OnlineMemberProofData.adaptiveRootSurface_five
   let hprefix := adaptiveMembersCovered_prefix5 vk instanceCommitment
     data.algebraicProof.erase (data.algebraicProof.preX1AssemblySource fixed)
     data.adaptivePreX1MembersCovered
-  rw [dif_pos hprefix]
+  rw [dite_eq_left hprefix]
   norm_num
   exact adaptiveX1AllRootSet_prefix5 vk instanceCommitment data.algebraicProof.erase
     (data.algebraicProof.preX1AssemblySource fixed) hprefix
@@ -1926,7 +1926,7 @@ theorem OnlineMemberProofData.adaptiveFallbackRootSurface_five
     (family.instanceCommitment basis) data.algebraicProof.erase
     (data.algebraicProof.preX1AssemblySource (family.fixedRepresentations basis))
     data.adaptivePreX1MembersCovered
-  rw [dif_pos hprefix]
+  rw [dite_eq_left hprefix]
   norm_num
   exact adaptiveX1AllRootSet_prefix5 (family.vk basis)
     (family.instanceCommitment basis) data.algebraicProof.erase
@@ -1954,7 +1954,7 @@ theorem OnlineMemberProofData.adaptiveRootSurface_six
   let hprefix := adaptiveMembersCovered_prefix6 vk instanceCommitment
     data.algebraicProof.erase (data.algebraicProof.preX1AssemblySource fixed)
     data.adaptivePreX1MembersCovered
-  rw [dif_pos hprefix]
+  rw [dite_eq_left hprefix]
   norm_num
   exact adaptiveX2RootSet_prefix6 vk instanceCommitment data.algebraicProof.erase
     (data.algebraicProof.preX1AssemblySource fixed) hprefix
@@ -1982,7 +1982,7 @@ theorem OnlineMemberProofData.adaptiveFallbackRootSurface_six
     (family.instanceCommitment basis) data.algebraicProof.erase
     (data.algebraicProof.preX1AssemblySource (family.fixedRepresentations basis))
     data.adaptivePreX1MembersCovered
-  rw [dif_pos hprefix]
+  rw [dite_eq_left hprefix]
   norm_num
   exact adaptiveX2RootSet_prefix6 (family.vk basis)
     (family.instanceCommitment basis) data.algebraicProof.erase
@@ -2019,9 +2019,9 @@ theorem OnlineMemberProofData.adaptiveRootSurface_seven
   let qPrefix : CommitmentRefCovered [data.algebraicProof.multiopenQPrime]
       (.point (adaptiveRootPrefixProof 7 data.algebraicProof.erase).multiopenQPrime) := by
     simpa only [adaptiveRootPrefixProof] using qFull
-  rw [dif_pos hprefix]
+  rw [dite_eq_left hprefix]
   norm_num
-  rw [dif_pos qPrefix]
+  rw [dite_eq_left qPrefix]
   exact adaptiveX3RootSet_prefix7 vk instanceCommitment data.algebraicProof.erase
     (data.algebraicProof.preX1AssemblySource fixed)
     [data.algebraicProof.multiopenQPrime] hprefix data.adaptivePreX1MembersCovered
@@ -2058,9 +2058,9 @@ theorem OnlineMemberProofData.adaptiveFallbackRootSurface_seven
   let qPrefix : CommitmentRefCovered [data.algebraicProof.multiopenQPrime]
       (.point (adaptiveRootPrefixProof 7 data.algebraicProof.erase).multiopenQPrime) := by
     simpa only [adaptiveRootPrefixProof] using qFull
-  rw [dif_pos hprefix]
+  rw [dite_eq_left hprefix]
   norm_num
-  rw [dif_pos qPrefix]
+  rw [dite_eq_left qPrefix]
   exact adaptiveX3RootSet_prefix7 (family.vk basis)
     (family.instanceCommitment basis) data.algebraicProof.erase
     (data.algebraicProof.preX1AssemblySource (family.fixedRepresentations basis))
@@ -2097,9 +2097,9 @@ theorem OnlineMemberProofData.adaptiveRootSurface_eight
   let qPrefix : CommitmentRefCovered [data.algebraicProof.multiopenQPrime]
       (.point (adaptiveRootPrefixProof 8 data.algebraicProof.erase).multiopenQPrime) := by
     simpa only [adaptiveRootPrefixProof] using qFull
-  rw [dif_pos hprefix]
+  rw [dite_eq_left hprefix]
   norm_num
-  rw [dif_pos qPrefix]
+  rw [dite_eq_left qPrefix]
   exact adaptiveX4RootSet_prefix8 vk instanceCommitment data.algebraicProof.erase
     (data.algebraicProof.preX1AssemblySource fixed)
     [data.algebraicProof.multiopenQPrime] hprefix data.adaptivePreX1MembersCovered
@@ -2136,9 +2136,9 @@ theorem OnlineMemberProofData.adaptiveFallbackRootSurface_eight
   let qPrefix : CommitmentRefCovered [data.algebraicProof.multiopenQPrime]
       (.point (adaptiveRootPrefixProof 8 data.algebraicProof.erase).multiopenQPrime) := by
     simpa only [adaptiveRootPrefixProof] using qFull
-  rw [dif_pos hprefix]
+  rw [dite_eq_left hprefix]
   norm_num
-  rw [dif_pos qPrefix]
+  rw [dite_eq_left qPrefix]
   exact adaptiveX4RootSet_prefix8 (family.vk basis)
     (family.instanceCommitment basis) data.algebraicProof.erase
     (data.algebraicProof.preX1AssemblySource (family.fixedRepresentations basis))
@@ -2184,9 +2184,9 @@ theorem OnlineMemberProofData.adaptiveRootSurface_nine
   let sPrefix : CommitmentRefCovered [data.algebraicProof.ipaS]
       (.point (adaptiveRootPrefixProof 9 data.algebraicProof.erase).ipaS) := by
     simpa only [adaptiveRootPrefixProof] using sFull
-  rw [dif_pos hprefix]
+  rw [dite_eq_left hprefix]
   norm_num
-  rw [dif_pos qPrefix, dif_pos sPrefix]
+  rw [dite_eq_left qPrefix, dite_eq_left sPrefix]
   exact adaptiveXiRootSet_prefix9 vk instanceCommitment data.algebraicProof.erase
     (data.algebraicProof.preX1AssemblySource fixed)
     [data.algebraicProof.multiopenQPrime] [data.algebraicProof.ipaS]
@@ -2233,9 +2233,9 @@ theorem OnlineMemberProofData.adaptiveFallbackRootSurface_nine
   let sPrefix : CommitmentRefCovered [data.algebraicProof.ipaS]
       (.point (adaptiveRootPrefixProof 9 data.algebraicProof.erase).ipaS) := by
     simpa only [adaptiveRootPrefixProof] using sFull
-  rw [dif_pos hprefix]
+  rw [dite_eq_left hprefix]
   norm_num
-  rw [dif_pos qPrefix, dif_pos sPrefix]
+  rw [dite_eq_left qPrefix, dite_eq_left sPrefix]
   exact adaptiveXiRootSet_prefix9 (family.vk basis)
     (family.instanceCommitment basis) data.algebraicProof.erase
     (data.algebraicProof.preX1AssemblySource (family.fixedRepresentations basis))
@@ -2282,9 +2282,9 @@ theorem OnlineMemberProofData.adaptiveRootSurface_ten
   let sPrefix : CommitmentRefCovered [data.algebraicProof.ipaS]
       (.point (adaptiveRootPrefixProof 10 data.algebraicProof.erase).ipaS) := by
     simpa only [adaptiveRootPrefixProof] using sFull
-  rw [dif_pos hprefix]
+  rw [dite_eq_left hprefix]
   norm_num
-  rw [dif_pos qPrefix, dif_pos sPrefix]
+  rw [dite_eq_left qPrefix, dite_eq_left sPrefix]
   exact adaptiveZRootSet_prefix10 vk instanceCommitment data.algebraicProof.erase
     (data.algebraicProof.preX1AssemblySource fixed)
     [data.algebraicProof.multiopenQPrime] [data.algebraicProof.ipaS]
@@ -2331,9 +2331,9 @@ theorem OnlineMemberProofData.adaptiveFallbackRootSurface_ten
   let sPrefix : CommitmentRefCovered [data.algebraicProof.ipaS]
       (.point (adaptiveRootPrefixProof 10 data.algebraicProof.erase).ipaS) := by
     simpa only [adaptiveRootPrefixProof] using sFull
-  rw [dif_pos hprefix]
+  rw [dite_eq_left hprefix]
   norm_num
-  rw [dif_pos qPrefix, dif_pos sPrefix]
+  rw [dite_eq_left qPrefix, dite_eq_left sPrefix]
   exact adaptiveZRootSet_prefix10 (family.vk basis)
     (family.instanceCommitment basis) data.algebraicProof.erase
     (data.algebraicProof.preX1AssemblySource (family.fixedRepresentations basis))
@@ -2363,7 +2363,7 @@ theorem OnlineMemberProofData.adaptiveFinalRootBad_eq_fallback
       preIpaLen shape family.init.length n := by
     exact preIpaSqueezePoints_length_eq family.init data.algebraicProof.erase
       data.wellFormed n
-  rw [if_pos hlen]
+  rw [ite_eq_left hlen]
   congr 1
   funext i
   exact congrArg O (adaptiveEarlierPrefix_algebraicFullPrefixesPre
@@ -2673,7 +2673,7 @@ theorem adaptiveX1AllRootSet_strictPrefix
         (adaptiveStrictPrefixRecord 5 nu) =
       adaptiveX1AllRootSet vk instanceCommitment ps source hcovered nu := by
   ext x
-  simp only [adaptiveX1AllRootSet, Set.mem_setOf_eq]
+  simp only [adaptiveX1AllRootSet, Set.mem_ofPred_eq]
   apply exists_congr
   intro i
   unfold adaptiveX1RootSet
@@ -2682,7 +2682,7 @@ theorem adaptiveX1AllRootSet_strictPrefix
   · have hi : (i : Nat) < deployedX4PairCount vk instanceCommitment ps
         (chRecord nu (fun _ => 0)) := by
       rwa [← deployedX4PairCount_strictPrefix5]
-    simp only [dif_pos hiPrefix, dif_pos hi, Set.mem_setOf_eq]
+    simp only [dite_eq_left hiPrefix, dite_eq_left hi, Set.mem_ofPred_eq]
     have hpoints := deployedSetsForEval_getD_points_strictPrefix5
       vk instanceCommitment ps nu i hi
     constructor
@@ -2706,7 +2706,7 @@ theorem adaptiveX1AllRootSet_strictPrefix
   · have hi : ¬ (i : Nat) < deployedX4PairCount vk instanceCommitment ps
         (chRecord nu (fun _ => 0)) := by
       rwa [← deployedX4PairCount_strictPrefix5]
-    simp only [dif_neg hiPrefix, dif_neg hi, Set.mem_empty_iff_false]
+    simp only [dite_eq_right hiPrefix, dite_eq_right hi, Set.mem_empty_iff_false]
 
 private theorem assembleQueries_strictPrefix6
     (vk : VerifyingKey shape Fp VestaG)
@@ -2898,7 +2898,7 @@ theorem adaptiveX2RootSet_strictPrefix
   unfold adaptiveX2RootSet
   dsimp only
   ext x
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   apply exists_congr
   intro node
   have hpoly := nodeBindingErrorPolynomial_congr_fin hcount _ _ hall

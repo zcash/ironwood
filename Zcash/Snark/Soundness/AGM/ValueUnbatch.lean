@@ -35,9 +35,9 @@ def powerErrorPolynomial {n : Nat} (c : Fin n -> Fp) : CPoly :=
 theorem powerErrorPolynomial_coeff {n : Nat} (c : Fin n -> Fp) (i : Fin n) :
     (powerErrorPolynomial c).coeff (i : Nat) = c i := by
   rw [powerErrorPolynomial, coeff_finsetSum, Finset.sum_eq_single i]
-  · rw [coeff_C_mul, coeff_X_pow, if_pos rfl, _root_.mul_one]
+  · rw [coeff_C_mul, coeff_X_pow, ite_eq_left rfl, _root_.mul_one]
   · intro j _ hji
-    rw [coeff_C_mul, coeff_X_pow, if_neg (fun h => hji (Fin.ext h.symm)),
+    rw [coeff_C_mul, coeff_X_pow, ite_eq_right (fun h => hji (Fin.ext h.symm)),
       MulZeroClass.mul_zero]
   · intro hni
     exact absurd (Finset.mem_univ i) hni
@@ -49,7 +49,7 @@ theorem powerErrorPolynomial_natDegree_le {n : Nat} (c : Fin n -> Fp) :
   intro m hm
   rw [coeff_finsetSum]
   refine Finset.sum_eq_zero fun i _ => ?_
-  rw [coeff_C_mul, coeff_X_pow, if_neg (by omega), MulZeroClass.mul_zero]
+  rw [coeff_C_mul, coeff_X_pow, ite_eq_right (by omega), MulZeroClass.mul_zero]
 
 /-- If `x` is a root but is outside the nonzero-polynomial root set, every coefficient vanishes. -/
 theorem powerErrorCoefficients_eq_zero_of_good_root {n : Nat} (c : Fin n -> Fp) (x : Fp)

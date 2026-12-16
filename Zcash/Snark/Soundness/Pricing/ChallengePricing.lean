@@ -104,7 +104,7 @@ theorem goodY_failure_measure_le (cs : List (CPoly)) {n : ℕ} (hn : n ≠ 0) :
   have hset : {y : Fp | ∃ j, y ∈ szBadSet (foldSplitWitness cs n j)}
       = {y : Fp | ∃ j ∈ range n, y ∈ szBadSet (foldSplitWitness cs n j)} := by
     ext y
-    simp only [Set.mem_setOf_eq, mem_range]
+    simp only [Set.mem_ofPred_eq, mem_range]
     constructor
     · rintro ⟨j, hj⟩
       rcases lt_or_ge j n with hlt | hge
@@ -205,7 +205,7 @@ theorem perm_beta_failure_measure_le (sp tp : Multiset (Fp × Fp)) :
   have hset : {b : Fp | ∃ j, b ∈ szBadSet (pairProdDiffCoeff sp tp j)}
       = {b : Fp | ∃ j ∈ range (d + 1), b ∈ szBadSet (pairProdDiffCoeff sp tp j)} := by
     ext b
-    simp only [Set.mem_setOf_eq, mem_range]
+    simp only [Set.mem_ofPred_eq, mem_range]
     constructor
     · rintro ⟨j, hj⟩
       rcases lt_or_ge j (d + 1) with hlt | hge
@@ -322,7 +322,7 @@ theorem lookup_beta_failure_measure_le (a s inp tbl : Multiset Fp) :
       = {b : Fp | ∃ j ∈ range (ds + 1),
           b ∈ szBadSet (lookupProdDiffCoeff a s inp tbl j)} := by
     ext b
-    simp only [Set.mem_setOf_eq, mem_range]
+    simp only [Set.mem_ofPred_eq, mem_range]
     constructor
     · rintro ⟨j, hj⟩
       rcases lt_or_ge j (ds + 1) with hlt | hge
@@ -667,7 +667,7 @@ theorem resolverLookupGoodChallenges?_isSome_of
   dsimp only [input] at hinput
   dsimp only [table] at htable
   simp only [resolverLookupGoodChallenges?, hgammaEq, hbetaEq]
-  rw [dif_pos hinput, dif_pos htable]
+  rw [dite_eq_left hinput, dite_eq_left htable]
   rfl
 
 theorem resolverLookupBundleExclusions?_isSome_of
@@ -1087,7 +1087,7 @@ theorem resolverPermutationGoodChallenges?_isSome_of
     (finForallOption_isSome_of _ hbetaFinite)
   dsimp only [source, target, d] at hbetaEq
   simp only [resolverPermutationGoodChallenges?, hrootEq, hbetaEq]
-  rw [dif_pos hfactor]
+  rw [dite_eq_left hfactor]
   rfl
 
 theorem resolverPermutationChallengeExclusions?_isSome_of

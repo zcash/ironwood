@@ -64,7 +64,7 @@ theorem decodeIpaPrefix?_isSome
     (decodeIpaPrefix? (shape := shape) init j (fullPrefixes init p j)).isSome := by
   have h : Nonempty (DecodedIpaPrefix (shape := shape) init j
       (fullPrefixes init p j)) := ⟨⟨p, rfl⟩⟩
-  rw [decodeIpaPrefix?, dif_pos h]
+  rw [decodeIpaPrefix?, dite_eq_left h]
   rfl
 
 /-- Equality of a round-`j` query fixes every prover round pair already absorbed through `j`. -/
@@ -1126,10 +1126,10 @@ theorem adaptiveIpaSurfaceCore_eq
   adaptiveQueriedIpaSurfaceCore family basis j t label nu chi =
       adaptiveFallbackIpaSurfaceCore family basis j data t nu chi := by
   unfold adaptiveQueriedIpaSurfaceCore adaptiveFallbackIpaSurfaceCore
-  rw [if_pos hlen, hdecode]
+  rw [ite_eq_left hlen, hdecode]
   dsimp only
-  rw [dif_pos hqueryCover, if_pos hlen]
-  rw [dif_pos hfinalCover]
+  rw [dite_eq_left hqueryCover, ite_eq_left hlen]
+  rw [dite_eq_left hfinalCover]
   exact congrArg (fun s : Finset Fp => (s : Set Fp))
     (adaptiveIpaRootSet_congr_coordinates _ _ _ _ _ _ _ _ _ _ _
       hcanonical hcoordinates)

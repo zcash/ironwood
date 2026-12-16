@@ -86,7 +86,7 @@ def allConservedOrBreak_valueRelation
       rw [allConservedOrBreak] at h
       by_cases heq : txNetValue tx = tx.vBalance
       · rw [ValueShape.premissOrBreakFallible] at h
-        rw [dif_pos heq] at h
+        rw [dite_eq_left heq] at h
         simp only at h
         split at h
         next brk hb =>
@@ -97,11 +97,11 @@ def allConservedOrBreak_valueRelation
           rw [List.find?_cons_of_neg (by simp [heq]), hfind]
         next hall => exact absurd h (by simp)
       · rw [ValueShape.premissOrBreakFallible] at h
-        rw [dif_neg heq] at h
+        rw [dite_eq_right heq] at h
         by_cases hex : tx.bvk P
             = extractor (tx.bvk P) tx.sighash (binding.toSig tx.bindingSig) • shape.Rbase
         · exact ⟨tx, List.find?_cons_of_pos (by simp [heq]), hex⟩
-        · rw [dif_neg hex] at h
+        · rw [dite_eq_right hex] at h
           exact absurd h (by simp)
 
 /-- The conservation reduction's relation arm at prefix `i` breaks at the prefix's first
@@ -247,7 +247,7 @@ theorem valueRelation_finder_isSomeAt [DecidableEq (ZMod r)]
   unfold valueRelFinder
   rw [hfindAnnK]
   dsimp only
-  rw [dif_pos ⟨hc1, hc2, hc3⟩]
+  rw [dite_eq_left ⟨hc1, hc2, hc3⟩]
   rfl
 
 end ArmBound

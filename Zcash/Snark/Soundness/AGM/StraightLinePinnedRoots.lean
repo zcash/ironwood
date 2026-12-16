@@ -264,7 +264,7 @@ theorem pinnedIpaRoots_landing_or_relation
             (fun j => O (algebraicFullPrefixes family.init
               ((family.adversary basis).run O) j)) hattack' = PSum.inr relation := hsplit
       simp only [straightLineIpaRelationFinder]
-      rw [dif_pos hattack', hsplit']
+      rw [dite_eq_left hattack', hsplit']
       simp
   | inl root =>
       apply Or.inl

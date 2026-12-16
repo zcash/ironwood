@@ -65,7 +65,7 @@ open CompElliptic.Fields.Pasta (PallasBaseField VestaBaseField)
 theorem pallas_eq_zeroRepaired_off_zero :
     ∀ u : PallasBaseField, u ≠ 0 → Pallas.mapToCurve u
       = zeroRepaired Pallas.mapToCurve u :=
-  fun _ hu => (if_neg hu).symm
+  fun _ hu => (ite_eq_right hu).symm
 
 /-- **The deployed-map regularity premiss for Pallas**: from a Weil-type bound
 with constant `C` on the zero-repaired mapping, the deployed mapping's
@@ -115,7 +115,7 @@ theorem pallas_weightedBias_ideal_le {C β : ℝ}
 theorem vesta_eq_zeroRepaired_off_zero :
     ∀ u : VestaBaseField, u ≠ 0 → Vesta.mapToCurve u
       = zeroRepaired Vesta.mapToCurve u :=
-  fun _ hu => (if_neg hu).symm
+  fun _ hu => (ite_eq_right hu).symm
 
 /-- **The deployed-map regularity premiss for Vesta**: from a Weil-type bound
 with constant `C` on the zero-repaired mapping, the deployed mapping's

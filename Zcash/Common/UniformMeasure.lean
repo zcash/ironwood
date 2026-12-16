@@ -42,8 +42,8 @@ theorem map_uniformOfFintype_equiv {A B : Type*} [Fintype A] [Nonempty A] [Finty
     (e : A ≃ B) : (PMF.uniformOfFintype A).map e = PMF.uniformOfFintype B := by
   refine PMF.ext (fun b => ?_)
   rw [PMF.map_apply, tsum_eq_single (e.symm b) (fun a ha => ?_)]
-  · simp only [PMF.uniformOfFintype_apply, Equiv.apply_symm_apply, if_pos, Fintype.card_congr e]
-  · rw [if_neg]
+  · simp only [PMF.uniformOfFintype_apply, Equiv.apply_symm_apply, ite_eq_left, Fintype.card_congr e]
+  · rw [ite_eq_right]
     intro hb
     exact ha (e.injective ((e.apply_symm_apply b).symm ▸ hb.symm))
 
@@ -101,7 +101,7 @@ theorem uniformOfFintype_prod_fiber_bound {A B : Type*} [Fintype A] [Fintype B] 
     (PMF.uniformOfFintype (A × B)).toOuterMeasure {x : A × B | x.1 ∈ S x.2} ≤ β := by
   rw [uniformOfFintype_toOuterMeasure_set]
   have hcard : (Nat.card {x : A × B | x.1 ∈ S x.2}) = ∑ b : B, Nat.card (S b) := by
-    rw [Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card', Set.toFinset_setOf,
+    rw [Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card', Set.toFinset_ofPred,
       Finset.card_filter, Fintype.sum_prod_type_right]
     refine Finset.sum_congr rfl fun b _ => ?_
     rw [Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card', ← Finset.card_filter]
@@ -132,7 +132,7 @@ theorem uniformOfFintype_prod_fiber_bound_right {A B : Type*} [Fintype A] [Finty
     (PMF.uniformOfFintype (A × B)).toOuterMeasure {x : A × B | x.2 ∈ S x.1} ≤ β := by
   rw [uniformOfFintype_toOuterMeasure_set]
   have hcard : (Nat.card {x : A × B | x.2 ∈ S x.1}) = ∑ a : A, Nat.card (S a) := by
-    rw [Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card', Set.toFinset_setOf,
+    rw [Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card', Set.toFinset_ofPred,
       Finset.card_filter, Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card', ← Finset.card_filter]
@@ -244,11 +244,11 @@ theorem uniformOfFintype_cond_point {T F : Type*} [Fintype T] [DecidableEq T] [F
   have h1 : {O : T → F | O t = u ∧ O ∈ E}
       = e ⁻¹' (({u} : Set F) ×ˢ {g | e.symm (u, g) ∈ E}) := by
     ext O
-    simp only [Set.mem_preimage, Set.mem_prod, Set.mem_singleton_iff, Set.mem_setOf_eq]
+    simp only [Set.mem_preimage, Set.mem_prod, Set.mem_singleton_iff, Set.mem_ofPred_eq]
     exact ⟨fun ⟨hu, hO⟩ => ⟨hu, (hEinv O u).mpr hO⟩, fun ⟨hu, hO⟩ => ⟨hu, (hEinv O u).mp hO⟩⟩
   have h2 : E = e ⁻¹' ((Set.univ : Set F) ×ˢ {g | e.symm (u, g) ∈ E}) := by
     ext O
-    simp only [Set.mem_preimage, Set.mem_prod, Set.mem_univ, true_and, Set.mem_setOf_eq]
+    simp only [Set.mem_preimage, Set.mem_prod, Set.mem_univ, true_and, Set.mem_ofPred_eq]
     exact (hEinv O u).symm
   rw [h1, ← PMF.toOuterMeasure_map_apply, map_uniformOfFintype_equiv e,
     uniformOfFintype_toOuterMeasure_prod, uniformOfFintype_toOuterMeasure_singleton]
@@ -269,7 +269,7 @@ theorem sum_point_mem_measure_le {T F : Type*} [Fintype T] [DecidableEq T] [Fint
     calc (∑ u : F, Nat.card {O : T → F | u ∈ S O})
         = ∑ u : F, (Finset.univ.filter (fun O : T → F => u ∈ S O)).card := by
           refine Finset.sum_congr rfl fun u _ => ?_
-          rw [Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card', Set.toFinset_setOf]
+          rw [Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]
       _ = ∑ u : F, ∑ O : T → F, if u ∈ S O then 1 else 0 := by
           refine Finset.sum_congr rfl fun u _ => ?_
           rw [Finset.card_filter]
@@ -322,7 +322,7 @@ theorem uniformOfFintype_point_mem_blind_le {T F : Type*} [Fintype T] [Decidable
           / Fintype.card F := by
     intro u
     refine uniformOfFintype_cond_point t u _ fun O v => ?_
-    simp only [Set.mem_setOf_eq, hblind O v]
+    simp only [Set.mem_ofPred_eq, hblind O v]
   calc (∑ u : F, (PMF.uniformOfFintype (T → F)).toOuterMeasure
         {O : T → F | O t = u ∧ O ∈ {O' : T → F | u ∈ S O'}})
       = (∑ u : F, (PMF.uniformOfFintype (T → F)).toOuterMeasure {O' : T → F | u ∈ S O'})

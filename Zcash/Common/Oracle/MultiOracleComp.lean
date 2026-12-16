@@ -144,10 +144,10 @@ theorem queryBound_mapQuery [Fintype ι] [DecidableEq ι] {ι' : Type*}
           have hsum := Finset.add_sum_erase _ q hmem
           rw [Finset.erase_eq] at hsum
           omega
-        · rw [Function.update_apply, if_neg hj]
+        · rw [Function.update_apply, ite_eq_right hj]
           refine Finset.sum_congr rfl fun i' hi' => ?_
           have hne : i' ≠ i := fun h => hj (h ▸ (Finset.mem_filter.mp hi').2).symm
-          rw [Function.update_apply, if_neg hne]
+          rw [Function.update_apply, ite_eq_right hne]
       rw [hupd]
       exact .query fun r => ih (τ i r)
 
@@ -206,7 +206,7 @@ theorem runFreshPMF_eventBiasLE [Fintype ι] [DecidableEq ι]
           · rw [Function.update_self, Function.update_self]
             push_cast
             ring
-          · rw [Function.update_apply, if_neg hj, Function.update_apply, if_neg hj]]
+          · rw [Function.update_apply, ite_eq_right hj, Function.update_apply, ite_eq_right hj]]
         rw [Finset.sum_update_of_mem hmem, add_mul, one_mul,
           ← Finset.add_sum_erase _ (fun j => (q j : ℝ≥0∞) * ρ j) hmem, Finset.erase_eq]
         ring

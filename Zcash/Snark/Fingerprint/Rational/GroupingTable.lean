@@ -659,10 +659,10 @@ theorem assembleAt_some {pt : Point shape} (hf : VkSymbolicFacts shape vk)
   have hsome : (assemble? vk ic (Point.toProofString pt base)
       (Point.toChallenges pt)).isSome := by
     rw [assemble?]
-    simp only [proofStringWellFormed_toProofString, if_true, hxn, if_false,
+    simp only [proofStringWellFormed_toProofString, if_true, hxn, ite_false,
       constructIntermediateSets?, hdup, Bool.false_eq_true, havoid,
       assembleFinalMsm?, assembleOpening?, List.length_ofFn]
-    rw [if_pos ⟨hsets.symm, hpl.symm⟩]
+    rw [ite_eq_left ⟨hsets.symm, hpl.symm⟩]
     rfl
   obtain ⟨m, hm⟩ := Option.isSome_iff_exists.mp hsome
   rw [assembleAt, assemble, hm]

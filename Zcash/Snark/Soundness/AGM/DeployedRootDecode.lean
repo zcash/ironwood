@@ -99,7 +99,7 @@ def deployedAlgebraicDecode_of_good_roots [DecidableEq G] [Inhabited G]
   have hx1 : ch.x1 ∉ szBadSet (deployedX1RootPolynomial urs hk vk instanceCommitment ps ch batches i hi idx) := by
     intro hx
     apply hgood1 i hi
-    rw [deployedX1RootSet, dif_pos hi]
+    rw [deployedX1RootSet, dite_eq_left hi]
     exact ⟨idx, Finset.mem_univ _, hx⟩
   exact deployedMemberNodeBinding_of_good_challenges urs hk vk instanceCommitment ps ch batches.x4 hvalues
     i hi (batches.x1 i hi) (by

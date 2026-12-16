@@ -68,8 +68,8 @@ theorem foldl_range_guardProd_eq_prod (g : ℕ → Fp) (i n : ℕ) :
 /-- A guarded product over the full range is the product over the erased set. -/
 theorem guardProd_eq_prod_erase {n : ℕ} (h : Fin n → Fp) (i : Fin n) :
     (∏ j : Fin n, if j = i then 1 else h j) = ∏ j ∈ Finset.univ.erase i, h j := by
-  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i), if_pos rfl, one_mul]
-  exact Finset.prod_congr rfl fun j hj => if_neg (Finset.ne_of_mem_erase hj)
+  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i), ite_eq_left rfl, one_mul]
+  exact Finset.prod_congr rfl fun j hj => ite_eq_right (Finset.ne_of_mem_erase hj)
 
 /-- The interpolant of a point/value list: the `r`-polynomial of one point set. Indexed by the
 point list's positions; values read by `getD` to match the deployed fold. -/
@@ -141,7 +141,7 @@ theorem lagrangePoly_eval {points evals : List Fp}
   refine Finset.prod_congr rfl fun j _ => ?_
   by_cases hj : j = i
   · simp [hj]
-  · rw [if_neg hj, if_neg (fun h => hj (Fin.val_inj.mp h)),
+  · rw [ite_eq_right hj, ite_eq_right (fun h => hj (Fin.val_inj.mp h)),
       List.getD_eq_getElem points 0 j.isLt, List.getD_eq_getElem points 0 i.isLt,
       Lagrange.basisDivisor, eval_mul, eval_C, eval_sub, eval_X, eval_C, div_eq_mul_inv,
       mul_comm]
@@ -208,7 +208,7 @@ theorem coeffs_zero_of_power_sum_vanishes {n : ℕ} (c : ℕ → Fp)
     rw [Polynomial.finsetSum_coeff]
     refine Finset.sum_eq_zero (fun j hj => ?_)
     simp only [Finset.mem_range] at hj
-    rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg (by omega), mul_zero]
+    rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, ite_eq_right (by omega), mul_zero]
   have hP0 : P = 0 := by
     refine Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero P
       (f := fun r : Fin (n - 1 + 1) => ξ (Fin.cast hcast r))
@@ -220,9 +220,9 @@ theorem coeffs_zero_of_power_sum_vanishes {n : ℕ} (c : ℕ → Fp)
     exact Finset.sum_congr rfl (fun j _ => by ring)
   have hcoeff : P.coeff i = c i := by
     rw [hPdef, Polynomial.finsetSum_coeff, Finset.sum_eq_single (i : ℕ)]
-    · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
+    · rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, ite_eq_left rfl, mul_one]
     · intro j _ hji
-      rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg (fun h => hji h.symm), mul_zero]
+      rw [Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, ite_eq_right (fun h => hji h.symm), mul_zero]
     · intro hni; exact absurd (Finset.mem_range.mpr i.isLt) hni
   rw [hP0, Polynomial.coeff_zero] at hcoeff
   exact hcoeff.symm

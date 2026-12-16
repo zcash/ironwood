@@ -77,7 +77,7 @@ theorem adaptivePrefixBad_update_self (init : List (TranscriptElt Fp VestaG)) (n
       adaptivePrefixBad (shape := shape) init n badF t O := by
   unfold adaptivePrefixBad
   by_cases hlen : t.val.length = preIpaLen shape init.length n
-  · simp only [if_pos hlen]
+  · simp only [ite_eq_left hlen]
     congr 1
     funext i
     rw [Function.update_of_ne]
@@ -138,7 +138,7 @@ theorem adaptiveLabeledPrefixBad_update_self
       adaptiveLabeledPrefixBad (shape := shape) init basis n badF t label O := by
   unfold adaptiveLabeledPrefixBad
   by_cases hlen : t.val.length = preIpaLen shape init.length n
-  · simp only [if_pos hlen]
+  · simp only [ite_eq_left hlen]
     congr 1
     funext i
     rw [Function.update_of_ne]
@@ -218,7 +218,7 @@ theorem adaptivePrefixSurface_table_le
           (algebraicFullPrefixesPre family.init
             ((family.adversary basis).run O).toAlgebraicWfProof n) O} := by
     ext O
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     unfold LabeledOracleComp.firstLabelOrFallbackBad bad fallback
     cases (family.adversary basis).findLabel O
       (algebraicFullPrefixesPre family.init

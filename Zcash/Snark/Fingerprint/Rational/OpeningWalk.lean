@@ -798,7 +798,7 @@ theorem lagrange_li_rep (rs : List ℤ)
         simp
       rw [hfl]
       refine ht.congr_event fun pt _ => ?_
-      rw [List.foldl_cons, if_pos rfl]
+      rw [List.foldl_cons, ite_eq_left rfl]
     · have hjlt := hjs j List.mem_cons_self
       have hrjm : rs[j] ∈ rs := List.getElem_mem hjlt
       have hrim : rs[i] ∈ rs := List.getElem_mem hi
@@ -846,7 +846,7 @@ theorem lagrange_li_rep (rs : List ℤ)
         rw [show e + 1 + (t.filter (fun j' => !decide (j' = i))).length
           = e + ((t.filter (fun j' => !decide (j' = i))).length + 1) from by omega]
       refine ((ht.denCongr hden).congr_event fun pt _ => ?_).mono (by omega)
-      rw [List.foldl_cons, if_neg hji]
+      rw [List.foldl_cons, ite_eq_right hji]
 
 /-- **Stage 7.** The Lagrange interpolant of a represented evaluation vector at one set's opened
 points, represented over `den · x^(a−1)`. -/

@@ -114,8 +114,8 @@ theorem adaptiveActionStatementInstanceCommitment_eq_bounded (pp : ProofParams)
   funext p column
   unfold boundedAdaptiveStatementInstanceCommitment
   by_cases hcolumn : column < (AdaptiveActionStatementShape pp).numInstanceColumns
-  · rw [if_pos hcolumn]
-  · rw [if_neg hcolumn]
+  · rw [ite_eq_left hcolumn]
+  · rw [ite_eq_right hcolumn]
     have hne : column ≠ 0 := by
       intro hzero
       subst column

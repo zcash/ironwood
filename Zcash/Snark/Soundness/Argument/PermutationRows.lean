@@ -558,14 +558,14 @@ theorem perm_copy_constraints_of_chunk_products {nc m : ℕ} {k : Fin nc → ℕ
     have hzcc : zc c = Z c 0 := by simp [hzc, hc]
     have hzcc1 : zc (c + 1) = Z c m := by
       rcases lt_or_ge (c + 1) nc with h1 | h1
-      · simp only [hzc, if_pos h1]
+      · simp only [hzc, ite_eq_left h1]
         exact hchain c h1
       · have hce : c = nc - 1 := by omega
         subst hce
         have hif : ¬ (nc - 1 + 1 < nc) := by omega
-        simp only [hzc, if_neg hif]
+        simp only [hzc, ite_eq_right hif]
     rw [hzcc, hzcc1, hA, hB]
-    simp only [dif_pos hc]
+    simp only [dite_eq_left hc]
     exact htel
   rcases prod_eq_or_factor_eq_zero zc A B hrec' (by simp [hzc, hnc, hz0])
       (by simpa [hzc, lt_irrefl] using hzend) with hprod | ⟨c, hc, hzero⟩
@@ -625,7 +625,7 @@ theorem perm_copy_constraints_of_chunk_products {nc m : ℕ} {k : Fin nc → ℕ
   · -- a factor on the identity-name side vanished: surface the cell
     rw [hA] at hzero
     have hc' : c < nc := mem_range.mp hc
-    simp only [dif_pos hc'] at hzero
+    simp only [dite_eq_left hc'] at hzero
     obtain ⟨i, hi, h2⟩ := prod_eq_zero_iff.mp hzero
     obtain ⟨j, hj, h3⟩ := prod_eq_zero_iff.mp h2
     exact Or.inr ⟨⟨⟨c, hc'⟩, ⟨i, mem_range.mp hi⟩, ⟨j, mem_range.mp hj⟩⟩, h3⟩

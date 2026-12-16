@@ -135,7 +135,7 @@ theorem pair_shifted_collision_measure_le (shift : Q → F) {a b : Q} (hne : a �
       map_uniformOfFintype_equiv]
   rw [hmap, uniformOfFintype_toOuterMeasure_set]
   have hcard : Nat.card {p : F × F | shift a + p.1 =± shift b + p.2} ≤ 2 * Fintype.card F := by
-    rw [Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card', Set.toFinset_setOf]
+    rw [Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]
     exact card_shifted_pm_collision_le (shift a) (shift b)
   calc (Nat.card {p : F × F | shift a + p.1 =± shift b + p.2} : ℝ≥0∞) / Fintype.card (F × F)
       ≤ (2 * Fintype.card F : ℕ) / Fintype.card (F × F) := by
@@ -255,7 +255,7 @@ theorem badList_measure_le (shift : Q → F) (σ : List (Q × F)) (t : Q) :
       ≤ (2 * σ.length : ℕ) / Fintype.card F := by
   rw [uniformOfFintype_toOuterMeasure_set]
   have hcard : Nat.card {y : F | y ∈ badList shift σ t} ≤ 2 * σ.length := by
-    rw [Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card', Set.toFinset_setOf]
+    rw [Nat.card_coe_set_eq, Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]
     calc (univ.filter fun y : F => y ∈ badList shift σ t).card
         ≤ (badList shift σ t).toFinset.card := by
           apply card_le_card
@@ -307,13 +307,13 @@ theorem escapesWithHistory_measure_le {α : Type*} (esc : List (Q × F) → Q �
                 table ∈ {table' : Q → F | escapesWithHistory esc ((t, u) :: σ) (k u)
                   (applyUpdates ((t, u) :: σ) table')}} := by
         intro table hO
-        simp only [escapesWithHistory, Set.mem_setOf_eq, happ table] at hO
+        simp only [escapesWithHistory, Set.mem_ofPred_eq, happ table] at hO
         rcases hO with h1 | h2
         · exact Or.inl h1
         · refine Or.inr (Set.mem_iUnion.mpr ⟨table t, rfl, ?_⟩)
           have hcons : applyUpdates ((t, table t) :: σ) table = applyUpdates σ table := by
             rw [applyUpdates_cons, Function.update_eq_self]
-          simp only [Set.mem_setOf_eq, hcons]
+          simp only [Set.mem_ofPred_eq, hcons]
           exact h2
       refine le_trans (MeasureTheory.measure_mono hsub) ?_
       refine le_trans (MeasureTheory.measure_union_le _ _) ?_
@@ -343,7 +343,7 @@ theorem escapesWithHistory_measure_le {α : Type*} (esc : List (Q × F) → Q �
             have hcons : applyUpdates ((t, u) :: σ) (Function.update table t v)
                 = applyUpdates ((t, u) :: σ) table := by
               rw [applyUpdates_cons, applyUpdates_cons, Function.update_idem]
-            simp only [Set.mem_setOf_eq, hcons]
+            simp only [Set.mem_ofPred_eq, hcons]
           rw [uniformOfFintype_cond_point t u _ hblindE]
           refine ENNReal.div_le_div_right ?_ _
           have hlen := ih u (hk u)
@@ -529,12 +529,12 @@ theorem uniformOfFintype_prod {α β : Type*} [Fintype α] [Nonempty α] [Fintyp
   refine PMF.ext fun x => ?_
   rw [PMF.bind_apply, tsum_eq_single x.1 fun a ha => ?_]
   · rw [PMF.map_apply, tsum_eq_single x.2 fun b hb => ?_]
-    · simp only [Prod.mk.eta, if_pos, PMF.uniformOfFintype_apply, Fintype.card_prod,
+    · simp only [Prod.mk.eta, ite_eq_left, PMF.uniformOfFintype_apply, Fintype.card_prod,
         Nat.cast_mul]
       rw [ENNReal.mul_inv (Or.inr (ENNReal.natCast_ne_top _))
         (Or.inl (ENNReal.natCast_ne_top _))]
-    · exact if_neg fun h => hb (congrArg Prod.snd h).symm
-  · rw [PMF.map_apply, ENNReal.tsum_eq_zero.mpr fun b => if_neg fun h =>
+    · exact ite_eq_right fun h => hb (congrArg Prod.snd h).symm
+  · rw [PMF.map_apply, ENNReal.tsum_eq_zero.mpr fun b => ite_eq_right fun h =>
       ha (congrArg Prod.fst h).symm, mul_zero]
 
 /-- The three final `rivk`-derivation oracles assemble bijectively into whole tables

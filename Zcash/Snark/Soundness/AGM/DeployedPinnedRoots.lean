@@ -333,7 +333,7 @@ theorem deployedRootSqueezeInvariance_of_prefixDetermined
   intro basis i O v
   apply hcausal basis i _ O
   intro t ht
-  rw [Function.update_apply, if_neg]
+  rw [Function.update_apply, ite_eq_right]
   intro hEq
   have hlen : (deployedRootPoint family
       ((wrappedAdversary family basis).run O) i).val.length =

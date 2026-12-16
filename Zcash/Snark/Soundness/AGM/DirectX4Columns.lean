@@ -133,14 +133,14 @@ def deployedX4ColumnRepresentationsOfCovered
     intro j
     by_cases hj : (j : ℕ) < deployedX4PairCount vk instanceCommitment p.proof.1
         (chRecord nu (fun _ => 0))
-    · simp only [dif_pos hj]
+    · simp only [dite_eq_left hj]
       rw [(deployedMemberRepresentationsOfCovered p fixed hcovered nu
         (x4ColumnSetIndex vk instanceCommitment p.proof.1 (chRecord nu (fun _ => 0)) (j : ℕ))
         (by unfold x4ColumnSetIndex; omega)).power_commitment
         (chRecord nu (fun _ => 0)).x1]
       exact (x4BatchCommitments_eq_memberPowerSum _ rfl vk instanceCommitment _ _ hj).symm
-    · simp only [dif_neg hj]
-      rw [x4BatchCommitments, if_neg hj]
+    · simp only [dite_eq_right hj]
+      rw [x4BatchCommitments, ite_eq_right hj]
       exact (AlgebraicPoint.point_eq_components _).symm
 
 /-- The direct column representation is transport-stable in its proof and challenge inputs.

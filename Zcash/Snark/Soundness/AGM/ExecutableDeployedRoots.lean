@@ -292,7 +292,7 @@ theorem deployedX1RootAvoidance?_isSome_of [DecidableEq G] [Inhabited G]
     apply hgood
     apply mem_deployedX1AllRootSet_of_mem urs hk vk instanceCommitment ps ch batches
       i i.isLt
-    rw [deployedX1RootSet, dif_pos i.isLt]
+    rw [deployedX1RootSet, dite_eq_left i.isLt]
     exact ⟨idx, Finset.mem_univ _, hbad⟩
   obtain ⟨certificates, hcertificates⟩ := Option.isSome_iff_exists.mp hchecks
   simp [deployedX1RootAvoidance?, hcertificates]

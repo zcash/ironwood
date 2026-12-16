@@ -51,7 +51,7 @@ theorem resolverQueryFeed_eval
     (resolverQueryFeed (n := n) omega layout column query).eval x =
       (column (layout.getD query (0, 0)).1).eval
         (rotateOmega omega x (layout.getD query (0, 0)).2) := by
-  simp only [resolverQueryFeed, dif_pos hquery,
+  simp only [resolverQueryFeed, dite_eq_left hquery,
     eval_comp, eval_mul, eval_C, eval_X, rotateOmega]
   rw [_root_.mul_comm]
 

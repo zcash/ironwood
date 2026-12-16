@@ -230,7 +230,7 @@ def allConservedOrBreak_extractFail
       rw [allConservedOrBreak] at h
       by_cases heq : txNetValue tx = tx.vBalance
       · rw [ValueShape.premissOrBreakFallible] at h
-        rw [dif_pos heq] at h
+        rw [dite_eq_left heq] at h
         simp only at h
         split at h
         next brk hb =>
@@ -241,12 +241,12 @@ def allConservedOrBreak_extractFail
           rw [List.find?_cons_of_neg (by simp [heq]), hfind]
         next hall => exact absurd h (by simp)
       · rw [ValueShape.premissOrBreakFallible] at h
-        rw [dif_neg heq] at h
+        rw [dite_eq_right heq] at h
         by_cases hex : tx.bvk P
             = extractor (tx.bvk P) tx.sighash (binding.toSig tx.bindingSig) • shape.Rbase
-        · rw [dif_pos hex] at h
+        · rw [dite_eq_left hex] at h
           exact absurd h (by simp)
-        · rw [dif_neg hex] at h
+        · rw [dite_eq_right hex] at h
           simp only [PSum.inr.injEq] at h
           subst h
           exact ⟨tx, List.find?_cons_of_pos (by simp [heq]), rfl, rfl, rfl⟩

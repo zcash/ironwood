@@ -507,7 +507,7 @@ theorem commitment_eq {pp : ProofParams} {family : ComputedAdaptiveActionStateme
       (congrFun (adaptiveActionStatementInstanceCommitment_eq_bounded pp basis output.inputs) p)
       column
     rw [hbounded]
-    simp only [boundedAdaptiveStatementInstanceCommitment, if_neg hcolumn,
+    simp only [boundedAdaptiveStatementInstanceCommitment, ite_eq_right hcolumn,
       ursOfAugmentedBasis]
 
 end AdaptiveStatementCanonicalInstanceCache

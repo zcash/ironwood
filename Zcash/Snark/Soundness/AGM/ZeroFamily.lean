@@ -341,7 +341,7 @@ theorem x4BatchCommitments_zeroData
     rw [Finset.sum_eq_zero]
     intro m _
     rw [deployedSetMemberCommitments_zeroData basis vkS hfixed hperm ch _ m, smul_zero]
-  · simp only [x4BatchCommitments, if_neg hj]
+  · simp only [x4BatchCommitments, ite_eq_right hj]
     rfl
 
 /-- **All-zero deployed batches at any pair count**, against aggregates, column commitments, and

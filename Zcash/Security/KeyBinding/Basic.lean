@@ -375,11 +375,11 @@ theorem rivk_eq_finalOracle
   obtain ⟨hbc, hrivk⟩ := hd
   unfold finalQueryOf extQueryOf
   by_cases hext : w.rivk = w.rivk_ext
-  · rw [if_pos hext]
+  · rw [ite_eq_left hext]
     rcases hb : w.qk_or_sk with qk | sk <;> simp only [hb] at hbc ⊢ <;> simp only [FinalQuery.eval]
     · rw [hext, hbc]
     · rw [hext, hbc.rivk_ext_eq]
-  · rw [if_neg hext]
+  · rw [ite_eq_right hext]
     simp only [FinalQuery.eval]
     exact hrivk.resolve_left hext
 
@@ -414,12 +414,12 @@ theorem shiftedFinalOracle_finalQueryOf
   obtain ⟨hbc, hrivk⟩ := hd
   unfold finalQueryOf extQueryOf
   by_cases hext : w.rivk = w.rivk_ext
-  · rw [if_pos hext]
+  · rw [ite_eq_left hext]
     rcases hb : w.qk_or_sk with qk | sk <;> simp only [hb] at hbc ⊢
     · simp only [shiftedFinalOracle, shiftOf, FinalQuery.eval]
     · obtain ⟨hakP, hnk, _⟩ := hbc
       simp only [shiftedFinalOracle, shiftOf, FinalQuery.eval, ← hakP, ← hnk]
-  · rw [if_neg hext]
+  · rw [ite_eq_right hext]
     simp only [shiftedFinalOracle, shiftOf, FinalQuery.eval]
 
 end Onward
@@ -567,25 +567,25 @@ theorem residual_of_finalQuery_eq
   obtain ⟨⟨hop₁, hd₁⟩, ⟨hop₂, hd₂⟩, hivk, hne5⟩ := hbrk
   unfold finalQueryOf at hq
   by_cases hext₁ : w₁.rivk = w₁.rivk_ext
-  · rw [if_pos hext₁] at hq
+  · rw [ite_eq_left hext₁] at hq
     by_cases hext₂ : w₂.rivk = w₂.rivk_ext
     · -- external × external: the projections coincide, contradicting the break's distinctness
-      rw [if_pos hext₂] at hq
+      rw [ite_eq_left hext₂] at hq
       exact absurd (Option.some_inj.mp
         (((proj_eq_projOfQuery Extract Ggen H
             hd₁ hext₁).trans (by rw [hq])).trans
           (proj_eq_projOfQuery Extract Ggen H
             hd₂ hext₂).symm)) hne5
     · -- external × internal: constructor clash
-      rw [if_neg hext₂] at hq
+      rw [ite_eq_right hext₂] at hq
       exact absurd hq (extQueryOf_ne_int Extract _ _ _)
-  · rw [if_neg hext₁] at hq
+  · rw [ite_eq_right hext₁] at hq
     by_cases hext₂ : w₂.rivk = w₂.rivk_ext
     · -- internal × external: constructor clash
-      rw [if_pos hext₂] at hq
+      rw [ite_eq_left hext₂] at hq
       exact absurd hq.symm (extQueryOf_ne_int Extract _ _ _)
     · -- internal × internal: the genuine residual
-      rw [if_neg hext₂] at hq
+      rw [ite_eq_right hext₂] at hq
       simp only [FinalQuery.int.injEq] at hq
       obtain ⟨hre, hak, hnk⟩ := hq
       have hrv : w₁.rivk = w₂.rivk := by

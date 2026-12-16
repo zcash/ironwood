@@ -141,7 +141,7 @@ theorem isPartialInv_const_slot {γ : Type*} [DecidableEq γ] (t : γ) :
   fin_cases x
   by_cases h : y = t
   · simp [h]
-  · simp only [h, if_false]
+  · simp only [h, ite_false]
     exact ⟨fun hc => absurd hc (by simp), fun ht => absurd ht.symm h⟩
 
 /-- Coefficients over `basis` whose MSM equals `target`.

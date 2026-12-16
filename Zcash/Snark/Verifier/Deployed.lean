@@ -131,7 +131,7 @@ theorem assembleNonInteractiveInstances?_padColumns
       funext p column
       exact hcommit p column
     simp only [assembleNonInteractiveInstances?, validateInstances?,
-      dif_pos hcount, dif_pos hfit, dif_pos hcount', dif_pos hfit']
+      dite_eq_left hcount, dite_eq_left hfit, dite_eq_left hcount', dite_eq_left hfit']
     rw [hfun]
   · have hcount' : ¬ InstancesHaveExpectedColumnCount
         (fun p => (instances p).map (padColumn n)) := by

@@ -96,16 +96,16 @@ theorem independentProductPMF_uniform {A B : Type*} [Fintype A] [Fintype B]
   simp only [PMF.map_apply, PMF.uniformOfFintype_apply, Fintype.card_prod, Nat.cast_mul]
   rw [Finset.sum_eq_single a]
   · rw [tsum_eq_single b]
-    · rw [if_pos rfl]
+    · rw [ite_eq_left rfl]
       rw [ENNReal.mul_inv (Or.inl (by exact_mod_cast Fintype.card_ne_zero))
         (Or.inl (ENNReal.natCast_ne_top _))]
     · intro b' hb'
-      rw [if_neg]
+      rw [ite_eq_right]
       exact fun h => hb' (Prod.mk.inj h).2.symm
   · intro a' _ ha'
     have hzero : (∑' b' : B, if (a, b) = (a', b') then
         ((Fintype.card B : ℝ≥0∞))⁻¹ else 0) = 0 := ENNReal.tsum_eq_zero.mpr fun b' => by
-      rw [if_neg]
+      rw [ite_eq_right]
       exact fun h => ha' (Prod.mk.inj h).1.symm
     rw [hzero, mul_zero]
   · simp

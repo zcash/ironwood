@@ -190,7 +190,7 @@ theorem badX_le_via_squeeze_prefixed {T' : Type*} [DecidableEq T']
         (fun setup => {coins : family.Coins |
           ¬ goodX (orchardGeneratorROBasis query setup) coins}) x.1} := by
     ext p
-    simp only [Set.mem_preimage, Set.mem_setOf_eq]
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq]
   rw [hset]
   refine independentProductPMF_fiber_bound (orchardGeneratorROSetup query)
     (PMF.uniformOfFintype family.Coins)
@@ -269,7 +269,7 @@ theorem badAt_le_via_squeeze_prefixed {T' : Type*} [DecidableEq T'] (n : Fin 11)
         (fun setup => {coins : family.Coins |
           ¬ good (orchardGeneratorROBasis query setup) coins}) x.1} := by
     ext p
-    simp only [Set.mem_preimage, Set.mem_setOf_eq]
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq]
   rw [hset]
   refine independentProductPMF_fiber_bound (orchardGeneratorROSetup query)
     (PMF.uniformOfFintype family.Coins)
@@ -418,7 +418,7 @@ theorem squeezeSurfaceEvent_prob_le {T' : Type*} [DecidableEq T'] (n : Fin 11)
               ((family.adversary (orchardGeneratorROBasis query setup)).run O)
               (i.castLE (le_of_lt n.isLt))))}) x.1} := by
     ext p
-    simp only [Set.mem_preimage, Set.mem_setOf_eq, squeezeSurfaceEvent]
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq, squeezeSurfaceEvent]
   rw [hset]
   refine independentProductPMF_fiber_bound (orchardGeneratorROSetup query)
     (PMF.uniformOfFintype (BTranscript Fp VestaG
@@ -470,7 +470,7 @@ theorem hstab_of_prefixDeterminedAt (family : ComputedAlgebraicFSFamily shape) (
   intro basis O v
   refine hdet basis _ O ?_
   intro t ht
-  rw [Function.update_apply, if_neg]
+  rw [Function.update_apply, ite_eq_right]
   intro hEq
   have hlen : (algebraicFullPrefixesPre family.init
       ((family.adversary basis).run O) n).val.length
@@ -506,7 +506,7 @@ theorem hstab_of_xPrefixDetermined (family : ComputedAlgebraicFSFamily shape)
   intro basis O v
   refine hdet basis _ O ?_
   intro t ht
-  rw [Function.update_apply, if_neg]
+  rw [Function.update_apply, ite_eq_right]
   intro hEq
   have hlen : (algebraicFullPrefixesPre family.init
       ((family.adversary basis).run O) 4).val.length

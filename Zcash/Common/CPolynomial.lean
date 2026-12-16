@@ -145,9 +145,9 @@ def map [Semiring R] [BEq R] [LawfulBEq R] [Semiring S] [BEq S] [LawfulBEq S]
   rw [map, coeff_ofArray]
   show (p.val.map f).getD n 0 = f (p.val.getD n 0)
   by_cases h : n < p.val.size
-  · rw [Array.getD, Array.getD, dif_pos (by simpa using h), dif_pos h]
+  · rw [Array.getD, Array.getD, dite_eq_left (by simpa using h), dite_eq_left h]
     simp
-  · rw [Array.getD, Array.getD, dif_neg (by simpa using h), dif_neg h, map_zero]
+  · rw [Array.getD, Array.getD, dite_eq_right (by simpa using h), dite_eq_right h, map_zero]
 
 /-- `map` is Mathlib's `Polynomial.map` read across `toPoly`. -/
 theorem toPoly_map [CommSemiring R] [BEq R] [LawfulBEq R] [Nontrivial R]
@@ -685,7 +685,7 @@ open Roots.FiniteField in
 theorem mem_rootsBy [Field R] [DecidableEq R] [BEq R] [LawfulBEq R] {e : FieldEnumeration R}
     {p : CPolynomial R} {x : R} (hp : p ≠ 0) :
     x ∈ rootsBy e p ↔ p.eval x = 0 := by
-  rw [rootsBy, if_neg hp, List.mem_toFinset]
+  rw [rootsBy, ite_eq_right hp, List.mem_toFinset]
   exact ⟨fun h => rootsInFieldByEnumeration_sound h,
     fun h => rootsInFieldByEnumeration_complete _ h⟩
 

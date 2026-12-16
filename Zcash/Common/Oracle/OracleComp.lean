@@ -52,7 +52,7 @@ theorem run_update_of_not_mem_queries [DecidableEq T]
   | query q k ih =>
       simp only [queries, List.mem_cons, not_or] at hfresh
       have hqt : q ≠ t := Ne.symm hfresh.1
-      rw [run_query, run_query, Function.update_apply, if_neg hqt]
+      rw [run_query, run_query, Function.update_apply, ite_eq_right hqt]
       exact ih (O q) hfresh.2
 
 /-- Two tables agreeing on every point a computation queries produce the same run and the same
@@ -480,7 +480,7 @@ theorem applyUpdates_apply_not_mem {σ : List (T × F)} {t : T}
   | nil => rfl
   | cons p σ ih =>
       simp only [List.map_cons, List.mem_cons, not_or] at h
-      rw [applyUpdates_cons, ih h.2, Function.update_apply, if_neg h.1]
+      rw [applyUpdates_cons, ih h.2, Function.update_apply, ite_eq_right h.1]
 
 /-- On the override domain, the value does not depend on the underlying table. -/
 theorem applyUpdates_apply_of_mem {σ : List (T × F)} {t : T}
@@ -506,7 +506,7 @@ theorem applyUpdates_update_not_mem {σ : List (T × F)} {t : T}
   · subst hj
     rw [applyUpdates_apply_not_mem h, Function.update_self, Function.update_self]
   · by_cases hdom : j ∈ σ.map Prod.fst
-    · rw [Function.update_apply, if_neg hj, applyUpdates_apply_of_mem hdom]
+    · rw [Function.update_apply, ite_eq_right hj, applyUpdates_apply_of_mem hdom]
     · simp [applyUpdates_apply_not_mem hdom, hj]
 
 /-- Overriding the table at an already-overridden point changes nothing. -/
@@ -552,13 +552,13 @@ theorem escapesDuringC_measure_le {T F : Type*} [Fintype T] [DecidableEq T] [Fin
           ⊆ {O : T → F | O t ∈ esc t (applyUpdates σ O)} ∪ ⋃ u : F, {O : T → F | O t = u ∧
               O ∈ {O' : T → F | (k u).escapesDuringC esc (applyUpdates ((t, u) :: σ) O')}} := by
         intro O hO
-        simp only [OracleComp.escapesDuringC, Set.mem_setOf_eq, happ O] at hO
+        simp only [OracleComp.escapesDuringC, Set.mem_ofPred_eq, happ O] at hO
         rcases hO with h1 | h2
         · exact Or.inl h1
         · refine Or.inr (Set.mem_iUnion.mpr ⟨O t, rfl, ?_⟩)
           have hcons : applyUpdates ((t, O t) :: σ) O = applyUpdates σ O := by
             rw [applyUpdates_cons, Function.update_eq_self]
-          simp only [Set.mem_setOf_eq, hcons]
+          simp only [Set.mem_ofPred_eq, hcons]
           exact h2
       refine le_trans (MeasureTheory.measure_mono hsub) ?_
       refine le_trans (MeasureTheory.measure_union_le _ _) ?_
@@ -588,7 +588,7 @@ theorem escapesDuringC_measure_le {T F : Type*} [Fintype T] [DecidableEq T] [Fin
             have hcons : applyUpdates ((t, u) :: σ) (Function.update O t v)
                 = applyUpdates ((t, u) :: σ) O := by
               rw [applyUpdates_cons, applyUpdates_cons, Function.update_idem]
-            simp only [Set.mem_setOf_eq, hcons]
+            simp only [Set.mem_ofPred_eq, hcons]
           rw [uniformOfFintype_cond_point t u _ hblindE]
           exact ENNReal.div_le_div_right (ih u (hk u)) _
         refine le_trans (Finset.sum_le_sum fun u _ => hper u) ?_
@@ -615,7 +615,7 @@ theorem escapesDuringC_measure_le' {T F : Type*} [Fintype T] [DecidableEq T] [Fi
       ⊆ {O : T → F | (OracleComp.dedup [] A).escapesDuringC esc
           (applyUpdates ([] : List (T × F)) O)} := by
     intro O hO
-    simp only [Set.mem_setOf_eq, applyUpdates_nil]
+    simp only [Set.mem_ofPred_eq, applyUpdates_nil]
     exact OracleComp.escapesDuringC_dedup esc (by simp) (by simp) hO
   refine le_trans (MeasureTheory.measure_mono hsub) ?_
   exact escapesDuringC_measure_le esc hblind hesc (OracleComp.dedup_queryBound hQ [])

@@ -374,7 +374,7 @@ theorem adaptiveStatementKnowledgeExtractor_isSome_of_no_events {pp : ProofParam
           terminalRelationFinderWithAcceptanceV at hterminalNone
         rw [hacceptsEq] at hterminalNone
         dsimp only at hterminalNone
-        rw [dif_pos hz, dif_pos hattack, hsplit] at hterminalNone
+        rw [dite_eq_left hz, dite_eq_left hattack, hsplit] at hterminalNone
         simp at hterminalNone
   let hshifted := family.shiftedValue_of_accept_not_attack basis O haccepts hz hattack
   cases hout : family.batchOutcomeV basis (runView family basis O) with
@@ -387,7 +387,7 @@ theorem adaptiveStatementKnowledgeExtractor_isSome_of_no_events {pp : ProofParam
         terminalRelationFinderWithAcceptanceV at hterminalNone
       rw [hacceptsEq] at hterminalNone
       dsimp only at hterminalNone
-      rw [dif_pos hz, dif_neg hattack, hout] at hterminalNone
+      rw [dite_eq_left hz, dite_eq_right hattack, hout] at hterminalNone
       simp at hterminalNone
   | inl witness =>
       have hroots := witness.goodRoots_of_not_rootEvent family basis O hrootEvent
@@ -473,11 +473,11 @@ theorem adaptiveStatementKnowledgeExtractor_isSome_of_no_events {pp : ProofParam
               adaptiveStatementKnowledgeOutcomeCoreWithAcceptanceV
             rw [hacceptsEq]
             dsimp only
-            rw [dif_pos hz, dif_neg hattack, hout]
+            rw [dite_eq_left hz, dite_eq_right hattack, hout]
             dsimp only
             rw [hrootsEq]
             dsimp only
-            rw [dif_pos (by simpa only [difference, source, fixed, data, output]
+            rw [dite_eq_left (by simpa only [difference, source, fixed, data, output]
               using hsupport)]
             rw [houtcomeEq]
             rfl
@@ -541,11 +541,11 @@ theorem adaptiveStatementKnowledgeExtractor_isSome_of_no_events {pp : ProofParam
               adaptiveStatementKnowledgeOutcomeCoreWithAcceptanceV
             rw [hacceptsEq]
             dsimp only
-            rw [dif_pos hz, dif_neg hattack, hout]
+            rw [dite_eq_left hz, dite_eq_right hattack, hout]
             dsimp only
             rw [hrootsEq]
             dsimp only
-            rw [dif_neg (by simpa only [difference, source, fixed, data, output]
+            rw [dite_eq_right (by simpa only [difference, source, fixed, data, output]
               using hsupport)]
             rw [show family.semanticOutcome?V basis (runView family basis O) _ = some (Sum.inl extracted) by
               simpa only [run] using houtcomeEq]

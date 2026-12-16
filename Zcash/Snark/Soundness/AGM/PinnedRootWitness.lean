@@ -371,7 +371,7 @@ theorem x4BatchCommitments_witness (ν : Fin 11 → Fp)
       (chRecord (k := witnessShape.k) ν (fun _ => 0))) := by
     have h0 := deployedX4PairCount_witness ν
     omega
-  simp only [x4BatchCommitments, if_neg hi, witnessPs_multiopenQPrime]
+  simp only [x4BatchCommitments, ite_eq_right hi, witnessPs_multiopenQPrime]
 
 /-- The witness `x₄` power batch: all coordinates zero. -/
 def witnessX4Batch (ν : Fin 11 → Fp)
@@ -637,7 +637,7 @@ theorem deployedX2RootSet_of_pairCount_zero
   haveI : IsEmpty (Fin (deployedX4PairCount vk ic ps ch)) := by
     rw [hcount]; infer_instance
   ext x
-  simp only [deployedX2RootSet, Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+  simp only [deployedX2RootSet, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
   rintro ⟨node, -, hx⟩
   rw [show nodeBindingErrorPolynomial (deployedAllPts vk ic ps ch)
       (deployedAlgebraicSetPoints vk ic ps ch)
@@ -714,7 +714,7 @@ theorem x4BatchEvals_witness (ν : Fin 11 → Fp) :
       (chRecord (k := witnessShape.k) ν (fun _ => 0))) := by
     have h0 := deployedX4PairCount_witness ν
     omega
-  simp only [x4BatchEvals, if_neg hi]
+  simp only [x4BatchEvals, ite_eq_right hi]
   exact deployedBaseEval_witness_zero _
 
 /-- The `x₄` batch evaluations vanish at the wrapped run. -/
@@ -922,14 +922,14 @@ theorem witnessRootStage_agrees
         ((wrappedAdversary witnessFamily basis).run O) O i := by
   rw [deployedRootBad_witness]
   by_cases h3 : i.val = 3
-  · rw [witnessRootStage, if_pos h3, OracleComp.run_bind, OracleComp.run_readFin,
-      OracleComp.run_pure, if_pos h3]
+  · rw [witnessRootStage, ite_eq_left h3, OracleComp.run_bind, OracleComp.run_readFin,
+      OracleComp.run_pure, ite_eq_left h3]
     rw [witnessPreMultiopenAllPts]
     rw [witnessFamily_wrapped_run]
     change (↑(deployedAllPts witnessVk witnessIc witnessPs _) : Set Fp) =
       ↑(deployedAllPts witnessVk witnessIc (witnessAps basis).erase _)
     rw [witnessAps_erase]
-  · rw [witnessRootStage, if_neg h3, OracleComp.run_pure, if_neg h3]
+  · rw [witnessRootStage, ite_eq_right h3, OracleComp.run_pure, ite_eq_right h3]
 
 /-- The `x₃` squeeze point is not among the five points queried by `witnessRootStage`. -/
 theorem witnessRootStage_fresh
@@ -954,7 +954,7 @@ theorem witnessRootStage_fresh
       rfl
     rw [hpoint] at hj
     fin_cases j <;> exact witnessProof_prefixesPre_injective basis (by decide) hj
-  · rw [witnessRootStage, if_neg h3]
+  · rw [witnessRootStage, ite_eq_right h3]
     exact List.not_mem_nil
 
 /-- A fully executable staged root trace for the degenerate witness family. -/
@@ -1033,7 +1033,7 @@ theorem deployedRootPrefixDetermined_witness :
     · simpa only [wrappedPreIpaRecord, chRecord] using
         hread 4 (by decide)
   · rw [deployedRootBad_witness, deployedRootBad_witness]
-    simp only [if_neg h3]
+    simp only [ite_eq_right h3]
 
 /-- The witness family with its online multiopen and member-coverage evidence packaged. -/
 def witnessOnlineMemberFamily :

@@ -231,7 +231,7 @@ theorem kappaEventAt_subset (basis : Fin m → M) :
   rintro table ⟨hver, hpiv⟩
   rcases hfind : relFinder m r_idx adv table basis with _ | w
   · exact Or.inl ⟨hver, hpiv, hfind⟩
-  · exact Or.inr (by simp only [relFiberAt, Set.mem_setOf_eq, hfind, Option.isSome_some])
+  · exact Or.inr (by simp only [relFiberAt, Set.mem_ofPred_eq, hfind, Option.isSome_some])
 
 omit [Fintype Q] [Fintype F] [Nonempty F] in
 /-- **Deterministic containment.** On the knowledge-error event, either the replayed finder
@@ -242,7 +242,7 @@ theorem kappaEvent_subset :
   rintro ⟨table, logs⟩ ⟨hver, hpiv⟩
   rcases hfind : relFinder m r_idx adv table (scalarBasis gen logs) with _ | w
   · exact Or.inl ⟨hver, hpiv, hfind⟩
-  · exact Or.inr (by simp only [relFiber, Set.mem_setOf_eq, hfind, Option.isSome_some])
+  · exact Or.inr (by simp only [relFiber, Set.mem_ofPred_eq, hfind, Option.isSome_some])
 
 /-- The knowledge-error conditions as a set of answers at the output's query point — the
 `finalBad` handed to the labeled squeeze: challenges satisfying the verification equation on
@@ -292,7 +292,7 @@ theorem badFiberAt_measure_le {basis : Fin m → M} {qH : ℕ}
         (QueryRep.assembled_ne_zero_of_ne_badChallenge
           (S := ((adv basis).run table).response) hj hne)
       have hnone' : relFinder m r_idx adv table basis = none := hnone
-      rw [relFinder, dif_pos hcond] at hnone'
+      rw [relFinder, dite_eq_left hcond] at hnone'
       exact Option.some_ne_none _ hnone'
     unfold firstLabelOrFallbackBad
     rw [hc]
@@ -331,7 +331,7 @@ omit [Fintype Q] [Nonempty F] in
 theorem relFiber_subset_relSet (table : Q → F) :
     relFiber m gen r_idx adv table ⊆ ↑(relSet gen (relFinder m r_idx adv table)) := by
   intro logs hs
-  simpa only [relSet, Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_univ, true_and] using hs
+  simpa only [relSet, Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_univ, true_and] using hs
 
 omit [Fintype Q] in
 /-- **The relation arm discharged against textbook discrete log.** If the finder's textbook-DL
@@ -387,7 +387,7 @@ theorem kappaEvent_measure_le_of_coins {qH : ℕ} {ε : ℝ≥0∞}
     rcases kappaEvent_subset m gen r_idx adv hω with h | h
     · exact Or.inl h
     · refine Or.inr (Finset.mem_coe.mpr (Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩))
-      simpa only [relFiber, Set.mem_setOf_eq] using h
+      simpa only [relFiber, Set.mem_ofPred_eq] using h
   refine le_trans (MeasureTheory.measure_mono hsub) ?_
   refine le_trans (MeasureTheory.measure_union_le _ _) (add_le_add ?_ ?_)
   · exact uniformOfFintype_prod_fiber_bound (badFiber m gen r_idx adv)

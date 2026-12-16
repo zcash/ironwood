@@ -390,7 +390,7 @@ theorem preXIdentityOutcomeV_isSome_of {pp : ProofParams}
   obtain ⟨hpermutationProof, hpermutationEq⟩ := Option.isSome_iff_exists.mp hpSome
   obtain ⟨hlookupProof, hlookupEq⟩ := Option.isSome_iff_exists.mp hlSome
   unfold preXIdentityOutcome?V
-  rw [dif_pos hsupport]
+  rw [dite_eq_left hsupport]
   dsimp only
   rw [hgoodYEq, hpermutationEq, hlookupEq]
   dsimp only
@@ -574,7 +574,7 @@ theorem identityRelationFinder_isSome_of {pp : ProofParams}
   · simp_all
   · rw [hacceptsEq]
     dsimp only
-    rw [dif_pos hz, dif_neg hattack, hout]
+    rw [dite_eq_left hz, dite_eq_right hattack, hout]
     dsimp only
     rw [hrootsEq]
     dsimp only
@@ -618,7 +618,7 @@ theorem terminalRelationFinderV_isSome_of {pp : ProofParams}
   unfold terminalRelationFinderV terminalRelationFinderWithAcceptanceV
   rw [hacceptsEq]
   dsimp only
-  rw [dif_pos hz, dif_neg hattack, hout]
+  rw [dite_eq_left hz, dite_eq_right hattack, hout]
   dsimp only
   rw [hrootsEq]
   dsimp only

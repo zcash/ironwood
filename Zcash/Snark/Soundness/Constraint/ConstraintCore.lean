@@ -94,8 +94,8 @@ theorem deployedAccepts_xn_ne_one [DecidableEq G] [Inhabited G] {shape : Shape}
   have hnone : assemble? vk instanceCommitment ps ch = none := by
     unfold assemble?
     by_cases hwf : proofStringWellFormed ps = true
-    · rw [if_pos hwf, if_pos hx]
-    · rw [if_neg hwf]
+    · rw [ite_eq_left hwf, ite_eq_left hx]
+    · rw [ite_eq_right hwf]
   unfold DeployedAccepts at hacc
   rw [hnone] at hacc
   exact hacc

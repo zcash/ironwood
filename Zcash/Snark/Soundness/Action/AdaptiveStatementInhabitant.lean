@@ -570,7 +570,7 @@ theorem zeroAdaptiveSource_instance
   · have hbound := congrFun (congrFun
       (adaptiveActionStatementInstanceCommitment_eq_bounded pp basis (zeroAdaptiveInputs pp)) p)
       column
-    rw [boundedAdaptiveStatementInstanceCommitment, if_neg hcolumn] at hbound
+    rw [boundedAdaptiveStatementInstanceCommitment, ite_eq_right hcolumn] at hbound
     exact ⟨blindAlgebraicPoint basis,
       mem_zeroAdaptiveSource_of_mem_fixed pp basis
         (blindAlgebraicPoint_mem_zeroAdaptiveFixedRepresentations pp basis), hbound.symm⟩

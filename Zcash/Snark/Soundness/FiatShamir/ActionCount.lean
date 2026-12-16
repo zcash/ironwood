@@ -318,7 +318,7 @@ theorem deriveChallenges_reprogram_other_count [Zero F] {shape shape' : Shape}
   rw [← preThetaTranscriptForStatement_eq] at ht
   show (if preThetaTranscriptForStatement vk' inst' ps' <+: t then g t else fs.squeeze t)
     = fs.squeeze t
-  rw [if_neg]
+  rw [ite_eq_right]
   intro ht'
   exact preTheta_cones_disjoint hc hpos hne vk vk' inst inst' ps ps' t ⟨ht, ht'⟩
 

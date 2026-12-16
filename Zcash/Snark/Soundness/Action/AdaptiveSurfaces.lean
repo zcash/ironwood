@@ -708,7 +708,7 @@ theorem adaptiveActionActive_point_mem_stage
       obtain ⟨ap, hap, hpoint⟩ := family.instanceRepresented basis ⟨p, hp⟩ column
         hlayout'
       refine ⟨ic ⟨p, hp⟩ column, ?_, ap, ?_, ?_⟩
-      · rw [assembledCommitment, dif_pos hp]
+      · rw [assembledCommitment, dite_eq_left hp]
         apply congrArg CommitmentRef.point
         apply congrArg (fun proof : Fin pp.numProofs => ic proof column)
         exact Fin.ext rfl
@@ -723,8 +723,8 @@ theorem adaptiveActionActive_point_mem_stage
           TopLevelCircuit.adviceColumnCount] using hcolumn
       let ap := data.algebraicProof.adviceCommitments ⟨p, hp⟩ ⟨column, hcolumn⟩
       refine ⟨ap.point, ?_, ap, ?_, rfl⟩
-      · rw [assembledCommitment, dif_pos hp]
-        rw [finFnG, dif_pos hcolumn]
+      · rw [assembledCommitment, dite_eq_left hp]
+        rw [finFnG, dite_eq_left hcolumn]
         simp only [ap, data, AlgebraicProofString.erase]
       · apply List.mem_append.mpr
         apply Or.inl
@@ -747,8 +747,8 @@ theorem adaptiveActionActive_point_mem_stage
       rcases hactive with ⟨hp, hs⟩
       let ap := data.algebraicProof.permutationProduct ⟨p, hp⟩ ⟨s, hs⟩
       refine ⟨ap.point, ?_, ap, ?_, rfl⟩
-      · rw [assembledCommitment, dif_pos hp]
-        rw [finFnG, dif_pos hs]
+      · rw [assembledCommitment, dite_eq_left hp]
+        rw [finFnG, dite_eq_left hs]
         simp only [ap, data, AlgebraicProofString.erase]
       · apply List.mem_append.mpr
         apply Or.inl
@@ -761,8 +761,8 @@ theorem adaptiveActionActive_point_mem_stage
       rcases hactive with ⟨hp, hl⟩
       let ap := data.algebraicProof.lookupProduct ⟨p, hp⟩ ⟨l, hl⟩
       refine ⟨ap.point, ?_, ap, ?_, rfl⟩
-      · rw [assembledCommitment, dif_pos hp]
-        rw [finFnG, dif_pos hl]
+      · rw [assembledCommitment, dite_eq_left hp]
+        rw [finFnG, dite_eq_left hl]
         simp only [ap, data, AlgebraicProofString.erase]
       · apply List.mem_append.mpr
         apply Or.inl
@@ -775,8 +775,8 @@ theorem adaptiveActionActive_point_mem_stage
       rcases hactive with ⟨hp, hl⟩
       let ap := data.algebraicProof.lookupPermutedInput ⟨p, hp⟩ ⟨l, hl⟩
       refine ⟨ap.point, ?_, ap, ?_, rfl⟩
-      · rw [assembledCommitment, dif_pos hp]
-        rw [finFnG, dif_pos hl]
+      · rw [assembledCommitment, dite_eq_left hp]
+        rw [finFnG, dite_eq_left hl]
         simp only [ap, data, AlgebraicProofString.erase]
       · apply List.mem_append.mpr
         apply Or.inl
@@ -789,8 +789,8 @@ theorem adaptiveActionActive_point_mem_stage
       rcases hactive with ⟨hp, hl⟩
       let ap := data.algebraicProof.lookupPermutedTable ⟨p, hp⟩ ⟨l, hl⟩
       refine ⟨ap.point, ?_, ap, ?_, rfl⟩
-      · rw [assembledCommitment, dif_pos hp]
-        rw [finFnG, dif_pos hl]
+      · rw [assembledCommitment, dite_eq_left hp]
+        rw [finFnG, dite_eq_left hl]
         simp only [ap, data, AlgebraicProofString.erase]
       · apply List.mem_append.mpr
         apply Or.inl
@@ -810,7 +810,7 @@ theorem adaptiveActionActive_point_mem_stage
         family.permutationCommonRepresented basis ⟨c, hactive'⟩
       refine ⟨(ActionTerminal.vkAt basis).permutationCommonCommitment ⟨c, hc⟩,
         ?_, ap, List.mem_append.mpr (Or.inr hap), ?_⟩
-      · simp only [assembledCommitment, finFnG, dif_pos hactive']
+      · simp only [assembledCommitment, finFnG, dite_eq_left hactive']
         congr 2
       · rw [← hvkAt]
         exact hpoint

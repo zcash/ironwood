@@ -84,7 +84,7 @@ theorem decode_commitment_by_kind (pt : Point shape) (c : CommitmentRef shape.k 
     rw [hqs, ← this, List.length_map]
   cases c with
   | msm mm =>
-    rw [refKind, if_neg (by simp)]
+    rw [refKind, ite_eq_right (by simp)]
     exact ⟨default, rfl⟩
   | point n =>
     rcases lt_or_ge n qs.length with hn | hn
@@ -94,16 +94,16 @@ theorem decode_commitment_by_kind (pt : Point shape) (c : CommitmentRef shape.k 
       have hid : (qs.getD n default).commId = (queryCommIds shape vk).getD n .randomPoly := by
         exact map_getD_eq (assembleQueries_map_commId vk ic pt base) hn default .randomPoly
       rcases hchar _ hmem with ⟨hvan, hcomm⟩ | ⟨hvan, g, hcomm⟩
-      · rw [refKind, if_pos (by rw [decide_eq_true_iff, ← hid]; exact hvan)]
+      · rw [refKind, ite_eq_left (by rw [decide_eq_true_iff, ← hid]; exact hvan)]
         rw [decodeMember, hcomm]
         simp
-      · rw [refKind, if_neg (by rw [decide_eq_true_iff, ← hid]; exact hvan)]
+      · rw [refKind, ite_eq_right (by rw [decide_eq_true_iff, ← hid]; exact hvan)]
         exact ⟨g, hcomm⟩
     · have hkind : refKind shape vk (.point n) = false := by
         rw [refKind, decide_eq_false_iff_not]
         rw [List.getD_eq_default _ _ (by omega)]
         simp
-      rw [hkind, if_neg (by simp)]
+      rw [hkind, ite_eq_right (by simp)]
       refine ⟨default, ?_⟩
       rw [decodeMember, List.getD_eq_default _ _ hn]
       rfl
@@ -141,11 +141,11 @@ theorem pointCoeffs_decode (pt : Point shape)
           (decodeMember (assembleQueries vk ic (Point.toProofString pt base)
             (Point.toChallenges pt)) (c, idxs)).2) := rfl
     by_cases hk : refKind shape vk c
-    · rw [if_pos hk] at hdec ⊢
+    · rw [ite_eq_left hk] at hdec ⊢
       rw [hpair, hdec]
       simp only [pointCoeffs]
       exact ih (fun pt' => powf pt' * pt' ScalarSlot.x1)
-    · rw [if_neg hk] at hdec ⊢
+    · rw [ite_eq_right hk] at hdec ⊢
       obtain ⟨g, hg⟩ := hdec
       rw [hpair, hg]
       simp only [pointCoeffs, List.map_cons]
@@ -174,7 +174,7 @@ theorem msmCoeffs_decode (pt : Point shape)
           (decodeMember (assembleQueries vk ic (Point.toProofString pt base)
             (Point.toChallenges pt)) (c, idxs)).2) := rfl
     by_cases hk : refKind shape vk c
-    · rw [if_pos hk] at hdec ⊢
+    · rw [ite_eq_left hk] at hdec ⊢
       rw [hpair, hdec]
       simp only [msmCoeffs, List.map_append]
       congr 1
@@ -191,7 +191,7 @@ theorem msmCoeffs_decode (pt : Point shape)
                 (fun i => fun pt' => powf pt' * (pt' ScalarSlot.x ^ vk.n) ^ i)).map (· pt) := by
               rw [List.map_map, List.map_map]; rfl
       · exact ih (fun pt' => powf pt' * pt' ScalarSlot.x1)
-    · rw [if_neg hk] at hdec ⊢
+    · rw [ite_eq_right hk] at hdec ⊢
       obtain ⟨g, hg⟩ := hdec
       rw [hpair, hg]
       simp only [msmCoeffs]

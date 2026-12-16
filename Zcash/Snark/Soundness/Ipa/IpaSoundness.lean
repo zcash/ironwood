@@ -32,13 +32,13 @@ theorem commitGen_split {k : ℕ} (g : Fin (2 ^ (k + 1)) → G) (a : Fin (2 ^ (k
 
 /-- The lower half of an `append` is the lower part. -/
 theorem loHalf_append {α : Type*} {k : ℕ} (lo hi : Fin (2 ^ k) → α) : loHalf (append lo hi) = lo := by
-  funext i; simp only [loHalf, append, dif_pos i.isLt]
+  funext i; simp only [loHalf, append, dite_eq_left i.isLt]
 
 /-- The upper half of an `append` is the upper part. -/
 theorem hiHalf_append {α : Type*} {k : ℕ} (lo hi : Fin (2 ^ k) → α) : hiHalf (append lo hi) = hi := by
   funext i
   have h : ¬ (2 ^ k + i.val < 2 ^ k) := by omega
-  simp only [hiHalf, append, dif_neg h]
+  simp only [hiHalf, append, dite_eq_right h]
   congr 1; apply Fin.ext; simp
 
 /-- A commitment to `append a_lo a_hi` splits into commitments to both halves. -/

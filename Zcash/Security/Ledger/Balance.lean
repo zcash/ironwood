@@ -523,9 +523,9 @@ theorem nonZeroSpends_value_sum
     | cons a t ih =>
         rw [List.filter_cons]
         by_cases h : a.w.note_old.v ≠ 0
-        · rw [if_pos (by simpa using h), List.map_cons, List.sum_cons, ih,
+        · rw [ite_eq_left (by simpa using h), List.map_cons, List.sum_cons, ih,
             List.map_cons, List.sum_cons]
-        · rw [if_neg (by simpa using h), ih, List.map_cons, List.sum_cons]
+        · rw [ite_eq_right (by simpa using h), ih, List.map_cons, List.sum_cons]
           have h0 : a.w.note_old.v = 0 := by omega
           rw [h0]
           simp

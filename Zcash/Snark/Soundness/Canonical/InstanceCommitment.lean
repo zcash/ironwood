@@ -165,9 +165,9 @@ def ofPrefix (urs : URS G) (omega : Fp) (generatorsPrefix : List G)
   generator_eq := by
     intro i
     by_cases hi : (i : ℕ) < generatorsPrefix.length
-    · rw [if_pos hi]
+    · rw [ite_eq_left hi]
       exact hprefix i hi
-    · rw [if_neg hi]
+    · rw [ite_eq_right hi]
 
 /--
 Build a commitment key from a complete executable generator list.
@@ -320,7 +320,7 @@ theorem ofPrefix_commitInstance_eq
     rw [← Fin.sum_univ_eq_sum_range summand (2 ^ urs.k)]
     apply Finset.sum_congr rfl
     intro i _
-    simp only [summand, dif_pos i.isLt]
+    simp only [summand, dite_eq_left i.isLt]
   simp only [zeroPaddedRows]
   rw [hdomainSum]
   symm
@@ -334,7 +334,7 @@ theorem ofPrefix_commitInstance_eq
       have hiDomain : i < 2 ^ urs.k := lt_of_lt_of_le hiValues' hvaluesDomain
       have hiPrefix : i < generatorsPrefix.length :=
         lt_of_lt_of_le hiValues' hvaluesPrefix
-      simp only [summand, dif_pos hiDomain,
+      simp only [summand, dite_eq_left hiDomain,
         ofPrefix_generator_of_lt urs omega generatorsPrefix hprefix ⟨i, hiDomain⟩
           hiPrefix]
     _ = ∑ i ∈ Finset.range (2 ^ urs.k), summand i := by
@@ -342,7 +342,7 @@ theorem ofPrefix_commitInstance_eq
       intro i hiDomain hiValues
       have hvalues : values.length ≤ i := by
         simpa only [Finset.mem_range, not_lt] using hiValues
-      simp only [summand, dif_pos (Finset.mem_range.mp hiDomain),
+      simp only [summand, dite_eq_left (Finset.mem_range.mp hiDomain),
         List.getD_eq_default values 0 hvalues, zero_smul]
 
 /--
