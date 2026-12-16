@@ -12,6 +12,11 @@ sibling — regenerate from pinned upstream PR snapshots via
 `scripts/regenerate-fingerprint-fixtures.sh`, which CI runs (`fixtures.yml`) to enforce every
 committed artifact byte-for-byte.
 
+The pinned exporter writes each capture as a non-module Lean file, and a module cannot import a
+non-module file. So the regeneration script rewrites each generated `Fixture.lean` into a module
+with `scripts/patch_fixture_to_module.py` before it compares: the committed captures are the
+exporter's output with that rewrite applied, and their manifest entries name it.
+
 ## The capture sources
 
 The random fixture families (the `Random/` subfolder of `SingleAction` and `MultiAction`)
