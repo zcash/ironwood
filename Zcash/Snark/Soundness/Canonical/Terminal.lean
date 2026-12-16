@@ -1,7 +1,11 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
-import Zcash.Snark.Soundness.Constraint.VanishingSlotFold
-import Zcash.Snark.Verifier.FieldSupport
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
+public import Zcash.Snark.Soundness.Constraint.VanishingSlotFold
+public import Zcash.Snark.Verifier.FieldSupport
+
+@[expose] public section
 
 /-!
 # Canonical decoded-model constraint terminal

@@ -1,4 +1,8 @@
-import Zcash.Arithmetic.Fft
+module
+
+public import Zcash.Arithmetic.Fft
+
+@[expose] public section
 
 /-!
 # The DFT specification of `bestFftG`

@@ -1,8 +1,12 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Snark.Fingerprint.Rational.GoodEvent
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Snark.Fingerprint.Rational.GoodEvent
+
+@[expose] public section
 
 /-!
 # Rational representations on the good event

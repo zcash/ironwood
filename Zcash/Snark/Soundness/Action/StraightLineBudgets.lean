@@ -1,9 +1,13 @@
-import Zcash.Snark.Soundness.Action.StraightLineEvent
-import Zcash.Snark.Soundness.StraightLine.Event
-import Zcash.Snark.Soundness.Composition.SequentialLift
-import Zcash.Snark.Soundness.Composition.ChallengeReads
-import Zcash.Snark.Soundness.Composition.SemanticChallengeRemainder
-import Zcash.Circuits.Integration.PermutationCompiler
+module
+
+public import Zcash.Snark.Soundness.Action.StraightLineEvent
+public import Zcash.Snark.Soundness.StraightLine.Event
+public import Zcash.Snark.Soundness.Composition.SequentialLift
+public import Zcash.Snark.Soundness.Composition.ChallengeReads
+public import Zcash.Snark.Soundness.Composition.SemanticChallengeRemainder
+public import Zcash.Circuits.Integration.PermutationCompiler
+
+@[expose] public section
 
 /-!
 # Pricing the Action semantic failure events from sequential cuts

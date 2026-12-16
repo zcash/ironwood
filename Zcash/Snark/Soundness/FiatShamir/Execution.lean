@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Main
-import Zcash.Common.Oracle.Model
-import Zcash.Snark.Soundness.FiatShamir.Ordering
+module
+
+public import Zcash.Snark.Soundness.Main
+public import Zcash.Common.Oracle.Model
+public import Zcash.Snark.Soundness.FiatShamir.Ordering
+
+@[expose] public section
 
 /-!
 # Random-oracle execution and IPA splicing

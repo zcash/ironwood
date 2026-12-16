@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementKnowledge
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementKnowledge
+
+@[expose] public section
 
 /-!
 # One-execution adaptive-statement reduction

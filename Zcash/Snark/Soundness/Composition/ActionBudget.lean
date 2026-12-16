@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Multiopen.ValueCheckDeployed
+module
+
+public import Zcash.Snark.Soundness.Multiopen.ValueCheckDeployed
+
+@[expose] public section
 
 /-!
 # The action-dependent budget, capped at the consensus maximum

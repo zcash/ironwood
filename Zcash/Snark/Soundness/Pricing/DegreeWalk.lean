@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Constraint.Constraints
+module
+
+public import Zcash.Snark.Soundness.Constraint.Constraints
+
+@[expose] public section
 
 /-!
 # Degree accounting for the combined constraint polynomial

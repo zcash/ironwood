@@ -1,10 +1,14 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Security.KeyBinding.Instance
-import Zcash.Security.Ledger.Balance
-import Zcash.Security.Ledger.SpendAuthority
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Security.KeyBinding.Instance
+public import Zcash.Security.Ledger.Balance
+public import Zcash.Security.Ledger.SpendAuthority
+
+@[expose] public section
 
 -- This lint enforces Mathlib's minimal-hypothesis style, from which we deliberately depart.
 set_option linter.unusedSectionVars false

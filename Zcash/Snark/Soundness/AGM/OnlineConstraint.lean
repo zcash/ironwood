@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.AGM.DeployedConstraintSupply
-import Zcash.Snark.Soundness.AGM.DeployedPinnedRoots
-import Zcash.Snark.Soundness.FiatShamir.Adversary.Provenance
+module
+
+public import Zcash.Snark.Soundness.AGM.DeployedConstraintSupply
+public import Zcash.Snark.Soundness.AGM.DeployedPinnedRoots
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.Provenance
+
+@[expose] public section
 
 /-!
 # Constraint supply from retained online AGM provenance

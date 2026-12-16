@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.AlgebraicUnbatch
+module
+
+public import Zcash.Snark.Soundness.AGM.AlgebraicUnbatch
+
+@[expose] public section
 
 /-!
 # AGM unbatching for the deployed `x₄` multiopen collapse

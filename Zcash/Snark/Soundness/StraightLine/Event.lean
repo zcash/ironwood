@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.StraightLineConstraint
-import Zcash.Snark.Soundness.StraightLine.Terminal
+module
+
+public import Zcash.Snark.Soundness.Composition.StraightLineConstraint
+public import Zcash.Snark.Soundness.StraightLine.Terminal
+
+@[expose] public section
 
 /-!
 # Straight-line semantic events for any top-level circuit

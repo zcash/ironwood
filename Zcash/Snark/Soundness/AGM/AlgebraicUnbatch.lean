@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.AGM.OnlineMultiopen
-import Zcash.Snark.Soundness.AGM.Peel
-import Zcash.Snark.Soundness.Pricing.GoodChallenge
+module
+
+public import Zcash.Snark.Soundness.AGM.OnlineMultiopen
+public import Zcash.Snark.Soundness.AGM.Peel
+public import Zcash.Snark.Soundness.Pricing.GoodChallenge
+
+@[expose] public section
 
 /-!
 # Rewind-free algebraic power-batch unbatching

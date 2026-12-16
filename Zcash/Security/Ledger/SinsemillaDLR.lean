@@ -1,8 +1,12 @@
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Module
-import Zcash.Security.Ledger.Bridge
-import Zcash.Security.Ledger.Pool
-import Zcash.Common.DiscreteLogRelation
+module
+
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Module
+public import Zcash.Security.Ledger.Bridge
+public import Zcash.Security.Ledger.Pool
+public import Zcash.Common.DiscreteLogRelation
+
+@[expose] public section
 
 /-!
 # The games-facing Sinsemilla discrete-log-relation object

@@ -1,4 +1,11 @@
-import Zcash.Snark.Verifier.FiatShamir
+module
+
+public import Zcash.Snark.Verifier.FiatShamir
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Verifier.FiatShamir
+
+@[expose] public section
 
 /-!
 # Re-encode captured Fiat–Shamir schedules

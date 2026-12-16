@@ -1,12 +1,16 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Security.Ledger.Capstone
-import Zcash.Security.Ledger.ExtractionArm
-import Zcash.Security.Ledger.KeyBindingDLR
-import Zcash.Security.Ledger.NoteCommitDLR
-import Zcash.Security.Ledger.MerkleDLR
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Security.Ledger.Capstone
+public import Zcash.Security.Ledger.ExtractionArm
+public import Zcash.Security.Ledger.KeyBindingDLR
+public import Zcash.Security.Ledger.NoteCommitDLR
+public import Zcash.Security.Ledger.MerkleDLR
+
+@[expose] public section
 
 /-!
 # The Orchard instantiation: every Balance-subset arm computes a discrete-log relation

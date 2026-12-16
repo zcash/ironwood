@@ -1,11 +1,15 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Snark.Soundness.Canonical.ConstraintSatisfaction
-import Zcash.Snark.Soundness.Argument.LookupAssembly
-import Zcash.Snark.Soundness.Argument.PermutationRows
-import Zcash.Snark.Soundness.Pricing.GoodChallenge
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Snark.Soundness.Canonical.ConstraintSatisfaction
+public import Zcash.Snark.Soundness.Argument.LookupAssembly
+public import Zcash.Snark.Soundness.Argument.PermutationRows
+public import Zcash.Snark.Soundness.Pricing.GoodChallenge
+
+@[expose] public section
 
 /-!
 # The verifier's lookup constraints, read row by row

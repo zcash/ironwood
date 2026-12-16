@@ -1,11 +1,15 @@
-import CompElliptic.CurveForms.ShortWeierstrass
-import CompElliptic.Fields.Pasta
-import CompElliptic.Hashing.PastaSSWU
-import CompElliptic.Hashing.SignedLift
-import CompElliptic.Hashing.TwoTermUniformity
-import CompElliptic.Hashing.WellDistributed
-import Zcash.Security.GroupHash.Sampler
-import Zcash.Security.GroupHash.Simulator
+module
+
+public import CompElliptic.CurveForms.ShortWeierstrass
+public import CompElliptic.Fields.Pasta
+public import CompElliptic.Hashing.PastaSSWU
+public import CompElliptic.Hashing.SignedLift
+public import CompElliptic.Hashing.TwoTermUniformity
+public import CompElliptic.Hashing.WellDistributed
+public import Zcash.Security.GroupHash.Sampler
+public import Zcash.Security.GroupHash.Simulator
+
+@[expose] public section
 
 /-!
 # The single-query bias at the deployed Pasta group hashes

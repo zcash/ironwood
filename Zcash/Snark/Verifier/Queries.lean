@@ -1,9 +1,13 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Snark.Verifier.Checks
-import Zcash.Snark.Core.ProofString
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Snark.Verifier.Checks
+public import Zcash.Snark.Core.ProofString
+
+@[expose] public section
 
 /-!
 # The verifier's opening queries

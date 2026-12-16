@@ -1,5 +1,9 @@
-import Zcash.Snark.Capstones.Action.Checks
-import Zcash.Snark.Soundness.Action.AdaptiveStatementCost
+module
+
+public import Zcash.Snark.Capstones.Action.Checks
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementCost
+
+@[expose] public section
 
 /-!
 # The Action semantic budgets, discharged and counted

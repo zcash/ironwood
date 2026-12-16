@@ -1,7 +1,16 @@
-import Zcash.Snark.Fixtures.PostNu63
-import Zcash.Snark.Fixtures.SingleAction.Random.Fixture
-import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Snark.Fixtures.PostNu63
+public import Zcash.Snark.Fixtures.SingleAction.Random.Fixture
+public import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
+public import Mathlib.Util.AssertNoSorry
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.PostNu63
+public meta import Zcash.Snark.Fixtures.SingleAction.Random.Fixture
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
+
+@[expose] public section
 
 /-!
 # Post-NU6.3 provenance for the random match-only captures

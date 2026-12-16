@@ -1,5 +1,9 @@
-import Zcash.Common.DiscreteLogRelation
-import Zcash.Snark.Soundness.Deployed.Binding
+module
+
+public import Zcash.Common.DiscreteLogRelation
+public import Zcash.Snark.Soundness.Deployed.Binding
+
+@[expose] public section
 
 /-!
 # The URS as an AGM basis

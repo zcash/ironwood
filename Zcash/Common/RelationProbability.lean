@@ -1,5 +1,9 @@
-import Zcash.Common.ProgrammedBasis
-import Zcash.Common.UniformMeasure
+module
+
+public import Zcash.Common.ProgrammedBasis
+public import Zcash.Common.UniformMeasure
+
+@[expose] public section
 
 /-!
 # From relation probability to DL probability

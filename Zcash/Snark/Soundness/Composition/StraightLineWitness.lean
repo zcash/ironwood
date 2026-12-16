@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.AGM.PinnedRootWitness
-import Zcash.Snark.Soundness.Composition.StraightLineDeployed
+module
+
+public import Zcash.Snark.Soundness.AGM.PinnedRootWitness
+public import Zcash.Snark.Soundness.Composition.StraightLineDeployed
+
+@[expose] public section
 
 /-!
 # The straight-line deployed family interface is inhabited

@@ -1,7 +1,11 @@
-import Zcash.Circuits.Action.FieldSupport
-import Zcash.Circuits.Integration.TopLevelInstanceCommitment
-import Zcash.Snark.Soundness.AGM.AdaptiveOnline
-import Zcash.Snark.Verifier.Deployed
+module
+
+public import Zcash.Circuits.Action.FieldSupport
+public import Zcash.Circuits.Integration.TopLevelInstanceCommitment
+public import Zcash.Snark.Soundness.AGM.AdaptiveOnline
+public import Zcash.Snark.Verifier.Deployed
+
+@[expose] public section
 
 /-!
 # Adaptive-statement Action soundness model

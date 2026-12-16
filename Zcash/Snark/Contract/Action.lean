@@ -1,5 +1,9 @@
-import Zcash.Snark.Contract.Knowledge
-import Zcash.Snark.Capstones.Action
+module
+
+public import Zcash.Snark.Contract.Knowledge
+public import Zcash.Snark.Capstones.Action
+
+@[expose] public section
 
 /-!
 # The Action circuit's knowledge-soundness contract

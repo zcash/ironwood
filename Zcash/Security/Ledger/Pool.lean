@@ -1,16 +1,20 @@
-import Zcash.Circuits.Ecc.MulFixed.Certs.NullifierK
-import Zcash.Circuits.Ecc.MulFixed.Certs.ValueCommitR
-import Zcash.Circuits.Ecc.MulFixed.Certs.SpendAuthG
-import Zcash.Circuits.Ecc.MulFixed.Certs.CommitIvkR
-import Zcash.Circuits.Ecc.MulFixed.Certs.NoteCommitR
-import Zcash.Circuits.Ecc.MulFixed.Certs.ValueCommitV
-import Zcash.Circuits.Specs.SinsemillaGenerators
-import Zcash.Circuits.Poseidon.Hash
-import Zcash.Circuits.NoteCommit.MainTheorems
-import Zcash.Security.Concrete.PallasGroup
-import Zcash.Security.Ledger.Statement
-import Zcash.Security.KeyBinding.Pool
-import Zcash.Security.RedDSA.Basic
+module
+
+public import Zcash.Circuits.Ecc.MulFixed.Certs.NullifierK
+public import Zcash.Circuits.Ecc.MulFixed.Certs.ValueCommitR
+public import Zcash.Circuits.Ecc.MulFixed.Certs.SpendAuthG
+public import Zcash.Circuits.Ecc.MulFixed.Certs.CommitIvkR
+public import Zcash.Circuits.Ecc.MulFixed.Certs.NoteCommitR
+public import Zcash.Circuits.Ecc.MulFixed.Certs.ValueCommitV
+public import Zcash.Circuits.Specs.SinsemillaGenerators
+public import Zcash.Circuits.Poseidon.Hash
+public import Zcash.Circuits.NoteCommit.MainTheorems
+public import Zcash.Security.Concrete.PallasGroup
+public import Zcash.Security.Ledger.Statement
+public import Zcash.Security.KeyBinding.Pool
+public import Zcash.Security.RedDSA.Basic
+
+@[expose] public section
 
 /-!
 # The deployed pool's concrete ledger primitives

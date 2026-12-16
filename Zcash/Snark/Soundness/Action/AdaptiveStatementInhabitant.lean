@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementModel
-import Zcash.Snark.Soundness.Multiopen.PermutationColumns
-import Zcash.Snark.Soundness.AGM.ZeroFamily
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementModel
+public import Zcash.Snark.Soundness.Multiopen.PermutationColumns
+public import Zcash.Snark.Soundness.AGM.ZeroFamily
+
+@[expose] public section
 
 /-!
 # Non-vacuity of the adaptive-statement Action interface

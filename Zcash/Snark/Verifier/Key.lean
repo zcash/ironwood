@@ -1,5 +1,9 @@
-import Zcash.Snark.Core.Shape
-import Zcash.Snark.Verifier.Expressions
+module
+
+public import Zcash.Snark.Core.Shape
+public import Zcash.Snark.Verifier.Expressions
+
+@[expose] public section
 
 /-!
 # Verifier key data

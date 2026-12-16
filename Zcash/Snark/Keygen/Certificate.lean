@@ -1,8 +1,18 @@
-import Zcash.Snark.Keygen.Pipeline
-import Zcash.Circuits.Action.Shape
-import Zcash.Arithmetic.CommitLagrange
-import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Snark.Keygen.Pipeline
+public import Zcash.Circuits.Action.Shape
+public import Zcash.Arithmetic.CommitLagrange
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+public import Mathlib.Util.AssertNoSorry
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Keygen.Pipeline
+public meta import Zcash.Circuits.Action.Shape
+public meta import Zcash.Arithmetic.CommitLagrange
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+
+@[expose] public section
 
 /-!
 # Concrete certificate for the derived Action verifying key

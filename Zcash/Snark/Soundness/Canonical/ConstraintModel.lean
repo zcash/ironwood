@@ -1,7 +1,11 @@
-import Zcash.Snark.Soundness.Canonical.DomainSelectors
-import Zcash.Snark.Soundness.Canonical.PermutationSemantics
-import Zcash.Snark.Soundness.Canonical.LookupSemantics
-import Zcash.Snark.Verifier.FieldSupport
+module
+
+public import Zcash.Snark.Soundness.Canonical.DomainSelectors
+public import Zcash.Snark.Soundness.Canonical.PermutationSemantics
+public import Zcash.Snark.Soundness.Canonical.LookupSemantics
+public import Zcash.Snark.Verifier.FieldSupport
+
+@[expose] public section
 
 /-!
 # Canonical resolver-backed constraint models

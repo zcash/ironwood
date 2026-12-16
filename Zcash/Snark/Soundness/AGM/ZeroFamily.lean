@@ -1,7 +1,11 @@
-import Zcash.Snark.Soundness.Multiopen.ZeroData
-import Zcash.Snark.Soundness.AGM.AdaptiveOnline
-import Zcash.Snark.Soundness.AGM.PinnedRootWitness
-import Zcash.Snark.Soundness.AGM.DirectX4Columns
+module
+
+public import Zcash.Snark.Soundness.Multiopen.ZeroData
+public import Zcash.Snark.Soundness.AGM.AdaptiveOnline
+public import Zcash.Snark.Soundness.AGM.PinnedRootWitness
+public import Zcash.Snark.Soundness.AGM.DirectX4Columns
+
+@[expose] public section
 
 /-!
 # The constant zero-data prover family, at any shape

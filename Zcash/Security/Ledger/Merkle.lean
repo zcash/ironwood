@@ -1,10 +1,14 @@
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Set
-import Zcash.Security.Common.RandomOracle
+module
+
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Set
+public import Zcash.Security.Common.RandomOracle
+
+@[expose] public section
 
 /-!
 # Fixed-depth Merkle trees over a partial tree hash

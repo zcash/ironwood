@@ -1,7 +1,11 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.Canonical.ConstraintModel
-import Zcash.Snark.Soundness.Canonical.ConstraintSatisfaction
-import Zcash.Snark.Soundness.Multiopen.ConstraintResolver
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.Canonical.ConstraintModel
+public import Zcash.Snark.Soundness.Canonical.ConstraintSatisfaction
+public import Zcash.Snark.Soundness.Multiopen.ConstraintResolver
+
+@[expose] public section
 
 /-!
 # Canonical decoded-member constraint relation

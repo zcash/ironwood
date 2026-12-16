@@ -1,8 +1,12 @@
-import Zcash.Snark.Soundness.AGM.OnlineConstraint
-import Zcash.Snark.Soundness.Composition.DeployedRootContainment
-import Zcash.Snark.Verifier.FieldSupport
-import Zcash.Snark.Verifier.WellFormed
-import Zcash.Arithmetic.Domain
+module
+
+public import Zcash.Snark.Soundness.AGM.OnlineConstraint
+public import Zcash.Snark.Soundness.Composition.DeployedRootContainment
+public import Zcash.Snark.Verifier.FieldSupport
+public import Zcash.Snark.Verifier.WellFormed
+public import Zcash.Arithmetic.Domain
+
+@[expose] public section
 
 /-!
 # Composite constraint bound for the rewind-free AGM path

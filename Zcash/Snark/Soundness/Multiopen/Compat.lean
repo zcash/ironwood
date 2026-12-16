@@ -1,11 +1,15 @@
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Common.UniformMeasure
-import Zcash.Snark.Soundness.Main
-import Zcash.Snark.Soundness.Multiopen.Decode
+module
+
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Common.UniformMeasure
+public import Zcash.Snark.Soundness.Main
+public import Zcash.Snark.Soundness.Multiopen.Decode
+
+@[expose] public section
 
 /-!
 # MSM evaluation spine for the multiopen decode

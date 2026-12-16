@@ -1,4 +1,8 @@
-import Zcash.Snark.Verifier.Key
+module
+
+public import Zcash.Snark.Verifier.Key
+
+@[expose] public section
 
 /-!
 # Verifier constraint-system data

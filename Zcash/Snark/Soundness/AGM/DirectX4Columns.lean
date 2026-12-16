@@ -1,7 +1,11 @@
-import Zcash.Snark.Soundness.AGM.DeployedX1
-import Zcash.Snark.Soundness.AGM.OnlineMembers
-import Zcash.Snark.Soundness.AGM.DeployedMultiopen
-import Zcash.Snark.Soundness.AGM.DeployedPinnedRoots
+module
+
+public import Zcash.Snark.Soundness.AGM.DeployedX1
+public import Zcash.Snark.Soundness.AGM.OnlineMembers
+public import Zcash.Snark.Soundness.AGM.DeployedMultiopen
+public import Zcash.Snark.Soundness.AGM.DeployedPinnedRoots
+
+@[expose] public section
 
 /-!
 # Direct `x₄` column representations

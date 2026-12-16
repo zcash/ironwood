@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.AGM.AdaptiveOnline
-import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
+module
+
+public import Zcash.Snark.Soundness.AGM.AdaptiveOnline
+public import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
+
+@[expose] public section
 
 /-!
 # Semantic challenge surfaces for arbitrary adaptive online-AGM adversaries

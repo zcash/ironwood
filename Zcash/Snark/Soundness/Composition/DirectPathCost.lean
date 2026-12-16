@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.AGM.DirectX4Columns
-import Zcash.Snark.Soundness.Composition.ActionBudget
+module
+
+public import Zcash.Snark.Soundness.AGM.DirectX4Columns
+public import Zcash.Snark.Soundness.Composition.ActionBudget
+
+@[expose] public section
 
 /-!
 # Total-cost model for the direct-coordinate postprocessing

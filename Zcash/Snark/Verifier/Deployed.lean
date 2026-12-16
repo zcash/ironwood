@@ -1,5 +1,9 @@
-import Zcash.Snark.Verifier.FiatShamir
-import Zcash.Snark.Verifier.Instances
+module
+
+public import Zcash.Snark.Verifier.FiatShamir
+public import Zcash.Snark.Verifier.Instances
+
+@[expose] public section
 
 /-!
 # Halo2-faithful non-interactive verifier entry

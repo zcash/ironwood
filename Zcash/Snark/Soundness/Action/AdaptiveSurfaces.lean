@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Action.AdaptiveTerminal
-import Zcash.Snark.Soundness.Action.StraightLineBudgets
-import Zcash.Snark.Soundness.AGM.AdaptiveSurfaces
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveTerminal
+public import Zcash.Snark.Soundness.Action.StraightLineBudgets
+public import Zcash.Snark.Soundness.AGM.AdaptiveSurfaces
+
+@[expose] public section
 
 /-!
 # Action semantic surfaces for arbitrary adaptive online-AGM adversaries

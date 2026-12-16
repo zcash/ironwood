@@ -1,10 +1,14 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Snark.Soundness.Ipa.IpaSoundness
-import Zcash.Snark.Soundness.Relation.KnowledgeSoundness
-import Zcash.Snark.Verifier.Assemble
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Snark.Soundness.Ipa.IpaSoundness
+public import Zcash.Snark.Soundness.Relation.KnowledgeSoundness
+public import Zcash.Snark.Verifier.Assemble
+
+@[expose] public section
 
 /-!
 # Polynomial and Vandermonde primitives for the multiopen decode

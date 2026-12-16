@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.DeployedPinnedRoots
+module
+
+public import Zcash.Snark.Soundness.AGM.DeployedPinnedRoots
+
+@[expose] public section
 
 /-!
 # The strict-prefix root premise is satisfiable

@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.FiatShamir.Adversary.Adaptive
-import Zcash.Snark.Soundness.FiatShamir.Ordering
+module
+
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.Adaptive
+public import Zcash.Snark.Soundness.FiatShamir.Ordering
+
+@[expose] public section
 
 /-!
 # Pre-IPA squeeze points

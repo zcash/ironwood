@@ -1,5 +1,9 @@
-import Zcash.Arithmetic.Field
-import Zcash.Arithmetic.Group
+module
+
+public import Zcash.Arithmetic.Field
+public import Zcash.Arithmetic.Group
+
+@[expose] public section
 
 /-!
 # The arithmetic tier, and the two names it lends the whole repository

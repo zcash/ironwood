@@ -1,10 +1,14 @@
-import Zcash.Circuits.Integration.TopLevelInterpretation
-import Zcash.Circuits.Integration.TopLevelInstanceCommitment
-import Zcash.Common.RelationWitness
-import Zcash.Circuits.Integration.Assignment
-import Zcash.Snark.Soundness.Canonical.Terminal
-import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Circuits.Integration.TopLevelInterpretation
+public import Zcash.Circuits.Integration.TopLevelInstanceCommitment
+public import Zcash.Common.RelationWitness
+public import Zcash.Circuits.Integration.Assignment
+public import Zcash.Snark.Soundness.Canonical.Terminal
+public import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
+public import Mathlib.Util.AssertNoSorry
+
+@[expose] public section
 
 set_option maxHeartbeats 20000
 

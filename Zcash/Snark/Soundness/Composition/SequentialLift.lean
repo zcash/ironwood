@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.StraightLineDeployed
-import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
+module
+
+public import Zcash.Snark.Soundness.Composition.StraightLineDeployed
+public import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
+
+@[expose] public section
 
 /-!
 # Sequential online-AGM provers lift to the staged family

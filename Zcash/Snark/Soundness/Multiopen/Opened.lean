@@ -1,12 +1,16 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Set
-import Zcash.Snark.Soundness.Main
-import Zcash.Snark.Soundness.Multiopen.Decode
-import Zcash.Snark.Soundness.Multiopen.Deployed
-import Zcash.Snark.Soundness.Multiopen.Compat
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Set
+public import Zcash.Snark.Soundness.Main
+public import Zcash.Snark.Soundness.Multiopen.Decode
+public import Zcash.Snark.Soundness.Multiopen.Deployed
+public import Zcash.Snark.Soundness.Multiopen.Compat
+
+@[expose] public section
 
 /-!
 # Opened batch and member-decode interfaces

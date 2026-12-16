@@ -1,8 +1,12 @@
-import Mathlib.Algebra.Module.ZMod
-import Mathlib.GroupTheory.OrderOfElement
-import CompElliptic.Curves.Pasta
-import CompElliptic.Curves.PastaOrder
-import Zcash.Arithmetic
+module
+
+public import Mathlib.Algebra.Module.ZMod
+public import Mathlib.GroupTheory.OrderOfElement
+public import CompElliptic.Curves.Pasta
+public import CompElliptic.Curves.PastaOrder
+public import Zcash.Arithmetic
+
+@[expose] public section
 
 /-!
 # The deployed verifier group

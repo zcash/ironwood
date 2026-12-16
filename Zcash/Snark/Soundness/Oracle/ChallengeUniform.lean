@@ -1,5 +1,9 @@
-import Mathlib.Probability.Distributions.Uniform
-import Zcash.Arithmetic
+module
+
+public import Mathlib.Probability.Distributions.Uniform
+public import Zcash.Arithmetic
+
+@[expose] public section
 
 /-!
 # The uniform-challenge idealization

@@ -1,4 +1,8 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
+
+@[expose] public section
 
 /-!
 # Parallel `List.map` via the task runtime, with a proof it is just `List.map`

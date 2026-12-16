@@ -1,8 +1,12 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Snark.Soundness.Multiopen.RPoly
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Snark.Soundness.Multiopen.RPoly
+
+@[expose] public section
 
 /-!
 # Multiopen vanishing-polynomial algebra

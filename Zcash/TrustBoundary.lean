@@ -1,96 +1,194 @@
-import Zcash.Circuits.Action.RealBases
-import Zcash.Circuits.Action.Separation
-import Zcash.Security.Ledger.Bridge
-import Zcash.Security.Ledger.SinsemillaDLR
-import Zcash.Security.Ledger.ActionBundleBridge
-import Zcash.Arithmetic.FastMsm
-import Zcash.Security.KeyBinding.Instance
-import Zcash.Security.KeyBinding.Probability
-import Zcash.Security.Ledger.Balance
-import Zcash.Security.Ledger.Spendability
-import Zcash.Security.Ledger.SpendAuthority
-import Zcash.Security.Ledger.Completeness
-import Zcash.Security.Ledger.Capstone
-import Zcash.Security.Ledger.Nullifier
-import Zcash.Security.Ledger.Value
-import Zcash.Security.Ledger.KeyBindingArm
-import Zcash.Security.Ledger.ExtractionArm
-import Zcash.Security.Ledger.ExtractionKnowledgeError
-import Zcash.Security.Ledger.ValueRelationArm
-import Zcash.Security.Ledger.ConservationExperiment
-import Zcash.Security.Ledger.IntegrityExperiment
-import Zcash.Security.RedDSA.Basic
-import Zcash.Security.RedDSA.Extraction
-import Zcash.Security.RedDSA.KnowledgeError
-import Zcash.Security.Common.Birthday
-import Zcash.Security.BindingSignature.Orchard
-import Zcash.Security.BindingSignature.Sapling
-import Zcash.Meta.AxiomCheck
-import Zcash.Snark.Soundness.Ipa.CommitFold
-import Zcash.Snark.Soundness.Decoded.Vesta
-import Zcash.Snark.Soundness.Decoded.VacuityWitness
-import Zcash.Security.BindingSignature.DiscreteLog
-import Zcash.Snark.Soundness.AGM.DeployedConstraintSupply
-import Zcash.Snark.Soundness.AGM.ProbabilityVesta
-import Zcash.Snark.Soundness.FiatShamir.Adversary
-import Zcash.Snark.Soundness.FiatShamir.ActionCount
-import Zcash.Snark.Soundness.FiatShamir.TagMutation
-import Zcash.Snark.Verifier.ProofBytes
-import Zcash.Snark.Verifier.KeyDigest
-import Zcash.Snark.Soundness.Composition.Bridge
-import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
-import Zcash.Snark.Soundness.Composition.DeployedRootContainment
-import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
-import Zcash.Snark.Soundness.Constraint.FoldSplit
-import Zcash.Snark.Soundness.Argument.GrandProductBridge
-import Zcash.Snark.Soundness.Argument.LookupAssembly
-import Zcash.Snark.Soundness.Argument.PermutationRows
-import Zcash.Snark.Soundness.Relation.ConstraintRelations
-import Zcash.Snark.Soundness.Pricing.ChallengePricing
-import Zcash.Security.Ledger.KeyBindingDLR
-import Zcash.Security.Ledger.NoteCommitDLR
-import Zcash.Security.Ledger.NullifierDLR
-import Zcash.Security.Ledger.MerkleDLR
-import Zcash.Security.Ledger.OrchardCapstone
-import Zcash.Security.Ledger.OrchardIntegrityExperiment
-import Zcash.Security.Ledger.OrchardExtractionExperiment
-import Zcash.Snark.Soundness.Pricing.DegreeWalk
-import Zcash.Snark.Soundness.Composition.ScheduleBudget
-import Zcash.Snark.Soundness.AGM.PinnedRootWitness
-import Zcash.Snark.Soundness.Composition.StraightLineWitness
-import Zcash.Snark.Soundness.Composition.DirectPathCost
-import Zcash.Snark.Soundness.AGM.DecodeToOpened
-import Zcash.Snark.Soundness.Action.StraightLineTerminal
-import Zcash.Snark.Soundness.Action.StraightLineEvent
-import Zcash.Snark.Verifier.Deployed
-import Zcash.Snark.Soundness.Composition.SemanticChallengeRemainder
-import Zcash.Snark.Soundness.Composition.StraightLineDecodeSupply
-import Zcash.Snark.Soundness.Composition.SequentialLift
-import Zcash.Snark.Soundness.Composition.ChallengeReads
-import Zcash.Snark.Soundness.Action.StraightLineBudgets
-import Zcash.Snark.Soundness.AGM.ZeroFamily
-import Zcash.Snark.Soundness.AGM.ZeroFamilyRoots
-import Zcash.Snark.Soundness.Composition.ZeroStraightLine
-import Zcash.Snark.Soundness.AGM.DirectConstraintFamily
-import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
-import Zcash.Snark.Fingerprint.Match
-import Zcash.Snark.Fingerprint.Epsilon
-import Zcash.Snark.Fingerprint.Rational.ConstraintWalk
-import Zcash.Snark.Fingerprint.Rational.GroupingTable
-import Zcash.Snark.Fingerprint.Rational.IpaWalk
-import Zcash.Snark.Fingerprint.Rational.OpeningWalk
-import Zcash.Snark.Fingerprint.Rational.Capstone
-import Mathlib.Util.AssertNoSorry
-import Zcash.Snark.Soundness.AGM.AdaptiveIpaSurfaces
-import Zcash.Snark.Soundness.AGM.AdaptiveRootSurfaces
-import Zcash.Snark.Soundness.Action.AdaptiveStatementReads
-import Zcash.Snark.Soundness.Action.AdaptiveStatementInhabitant
-import Zcash.Snark.Soundness.Oracle.Challenge255
-import Zcash.Snark.Soundness.Composition.ZeroBasisAcceptance
-import Zcash.Snark.Soundness.Action.DeploymentRecord
-import Zcash.Security.GroupHash.Indiff
-import Zcash.Security.GroupHash.Pasta
-import Zcash.Security.GroupHash.TwoOracle
+module
+
+public import Zcash.Circuits.Action.RealBases
+public import Zcash.Circuits.Action.Separation
+public import Zcash.Security.Ledger.Bridge
+public import Zcash.Security.Ledger.SinsemillaDLR
+public import Zcash.Security.Ledger.ActionBundleBridge
+public import Zcash.Arithmetic.FastMsm
+public import Zcash.Security.KeyBinding.Instance
+public import Zcash.Security.KeyBinding.Probability
+public import Zcash.Security.Ledger.Balance
+public import Zcash.Security.Ledger.Spendability
+public import Zcash.Security.Ledger.SpendAuthority
+public import Zcash.Security.Ledger.Completeness
+public import Zcash.Security.Ledger.Capstone
+public import Zcash.Security.Ledger.Nullifier
+public import Zcash.Security.Ledger.Value
+public import Zcash.Security.Ledger.KeyBindingArm
+public import Zcash.Security.Ledger.ExtractionArm
+public import Zcash.Security.Ledger.ExtractionKnowledgeError
+public import Zcash.Security.Ledger.ValueRelationArm
+public import Zcash.Security.Ledger.ConservationExperiment
+public import Zcash.Security.Ledger.IntegrityExperiment
+public import Zcash.Security.RedDSA.Basic
+public import Zcash.Security.RedDSA.Extraction
+public import Zcash.Security.RedDSA.KnowledgeError
+public import Zcash.Security.Common.Birthday
+public import Zcash.Security.BindingSignature.Orchard
+public import Zcash.Security.BindingSignature.Sapling
+public import Zcash.Meta.AxiomCheck
+public import Zcash.Snark.Soundness.Ipa.CommitFold
+public import Zcash.Snark.Soundness.Decoded.Vesta
+public import Zcash.Snark.Soundness.Decoded.VacuityWitness
+public import Zcash.Security.BindingSignature.DiscreteLog
+public import Zcash.Snark.Soundness.AGM.DeployedConstraintSupply
+public import Zcash.Snark.Soundness.AGM.ProbabilityVesta
+public import Zcash.Snark.Soundness.FiatShamir.Adversary
+public import Zcash.Snark.Soundness.FiatShamir.ActionCount
+public import Zcash.Snark.Soundness.FiatShamir.TagMutation
+public import Zcash.Snark.Verifier.ProofBytes
+public import Zcash.Snark.Verifier.KeyDigest
+public import Zcash.Snark.Soundness.Composition.Bridge
+public import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+public import Zcash.Snark.Soundness.Composition.DeployedRootContainment
+public import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
+public import Zcash.Snark.Soundness.Constraint.FoldSplit
+public import Zcash.Snark.Soundness.Argument.GrandProductBridge
+public import Zcash.Snark.Soundness.Argument.LookupAssembly
+public import Zcash.Snark.Soundness.Argument.PermutationRows
+public import Zcash.Snark.Soundness.Relation.ConstraintRelations
+public import Zcash.Snark.Soundness.Pricing.ChallengePricing
+public import Zcash.Security.Ledger.KeyBindingDLR
+public import Zcash.Security.Ledger.NoteCommitDLR
+public import Zcash.Security.Ledger.NullifierDLR
+public import Zcash.Security.Ledger.MerkleDLR
+public import Zcash.Security.Ledger.OrchardCapstone
+public import Zcash.Security.Ledger.OrchardIntegrityExperiment
+public import Zcash.Security.Ledger.OrchardExtractionExperiment
+public import Zcash.Snark.Soundness.Pricing.DegreeWalk
+public import Zcash.Snark.Soundness.Composition.ScheduleBudget
+public import Zcash.Snark.Soundness.AGM.PinnedRootWitness
+public import Zcash.Snark.Soundness.Composition.StraightLineWitness
+public import Zcash.Snark.Soundness.Composition.DirectPathCost
+public import Zcash.Snark.Soundness.AGM.DecodeToOpened
+public import Zcash.Snark.Soundness.Action.StraightLineTerminal
+public import Zcash.Snark.Soundness.Action.StraightLineEvent
+public import Zcash.Snark.Verifier.Deployed
+public import Zcash.Snark.Soundness.Composition.SemanticChallengeRemainder
+public import Zcash.Snark.Soundness.Composition.StraightLineDecodeSupply
+public import Zcash.Snark.Soundness.Composition.SequentialLift
+public import Zcash.Snark.Soundness.Composition.ChallengeReads
+public import Zcash.Snark.Soundness.Action.StraightLineBudgets
+public import Zcash.Snark.Soundness.AGM.ZeroFamily
+public import Zcash.Snark.Soundness.AGM.ZeroFamilyRoots
+public import Zcash.Snark.Soundness.Composition.ZeroStraightLine
+public import Zcash.Snark.Soundness.AGM.DirectConstraintFamily
+public import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
+public import Zcash.Snark.Fingerprint.Match
+public import Zcash.Snark.Fingerprint.Epsilon
+public import Zcash.Snark.Fingerprint.Rational.ConstraintWalk
+public import Zcash.Snark.Fingerprint.Rational.GroupingTable
+public import Zcash.Snark.Fingerprint.Rational.IpaWalk
+public import Zcash.Snark.Fingerprint.Rational.OpeningWalk
+public import Zcash.Snark.Fingerprint.Rational.Capstone
+public import Mathlib.Util.AssertNoSorry
+public import Zcash.Snark.Soundness.AGM.AdaptiveIpaSurfaces
+public import Zcash.Snark.Soundness.AGM.AdaptiveRootSurfaces
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementReads
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementInhabitant
+public import Zcash.Snark.Soundness.Oracle.Challenge255
+public import Zcash.Snark.Soundness.Composition.ZeroBasisAcceptance
+public import Zcash.Snark.Soundness.Action.DeploymentRecord
+public import Zcash.Security.GroupHash.Indiff
+public import Zcash.Security.GroupHash.Pasta
+public import Zcash.Security.GroupHash.TwoOracle
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Circuits.Action.RealBases
+public meta import Zcash.Circuits.Action.Separation
+public meta import Zcash.Security.Ledger.Bridge
+public meta import Zcash.Security.Ledger.SinsemillaDLR
+public meta import Zcash.Security.Ledger.ActionBundleBridge
+public meta import Zcash.Arithmetic.FastMsm
+public meta import Zcash.Security.KeyBinding.Instance
+public meta import Zcash.Security.KeyBinding.Probability
+public meta import Zcash.Security.Ledger.Balance
+public meta import Zcash.Security.Ledger.Spendability
+public meta import Zcash.Security.Ledger.SpendAuthority
+public meta import Zcash.Security.Ledger.Completeness
+public meta import Zcash.Security.Ledger.Capstone
+public meta import Zcash.Security.Ledger.Nullifier
+public meta import Zcash.Security.Ledger.Value
+public meta import Zcash.Security.Ledger.KeyBindingArm
+public meta import Zcash.Security.Ledger.ExtractionArm
+public meta import Zcash.Security.Ledger.ExtractionKnowledgeError
+public meta import Zcash.Security.Ledger.ValueRelationArm
+public meta import Zcash.Security.Ledger.ConservationExperiment
+public meta import Zcash.Security.Ledger.IntegrityExperiment
+public meta import Zcash.Security.RedDSA.Basic
+public meta import Zcash.Security.RedDSA.Extraction
+public meta import Zcash.Security.RedDSA.KnowledgeError
+public meta import Zcash.Security.Common.Birthday
+public meta import Zcash.Security.BindingSignature.Orchard
+public meta import Zcash.Security.BindingSignature.Sapling
+public meta import Zcash.Meta.AxiomCheck
+public meta import Zcash.Snark.Soundness.Ipa.CommitFold
+public meta import Zcash.Snark.Soundness.Decoded.Vesta
+public meta import Zcash.Snark.Soundness.Decoded.VacuityWitness
+public meta import Zcash.Security.BindingSignature.DiscreteLog
+public meta import Zcash.Snark.Soundness.AGM.DeployedConstraintSupply
+public meta import Zcash.Snark.Soundness.AGM.ProbabilityVesta
+public meta import Zcash.Snark.Soundness.FiatShamir.Adversary
+public meta import Zcash.Snark.Soundness.FiatShamir.ActionCount
+public meta import Zcash.Snark.Soundness.FiatShamir.TagMutation
+public meta import Zcash.Snark.Verifier.ProofBytes
+public meta import Zcash.Snark.Verifier.KeyDigest
+public meta import Zcash.Snark.Soundness.Composition.Bridge
+public meta import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+public meta import Zcash.Snark.Soundness.Composition.DeployedRootContainment
+public meta import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
+public meta import Zcash.Snark.Soundness.Constraint.FoldSplit
+public meta import Zcash.Snark.Soundness.Argument.GrandProductBridge
+public meta import Zcash.Snark.Soundness.Argument.LookupAssembly
+public meta import Zcash.Snark.Soundness.Argument.PermutationRows
+public meta import Zcash.Snark.Soundness.Relation.ConstraintRelations
+public meta import Zcash.Snark.Soundness.Pricing.ChallengePricing
+public meta import Zcash.Security.Ledger.KeyBindingDLR
+public meta import Zcash.Security.Ledger.NoteCommitDLR
+public meta import Zcash.Security.Ledger.NullifierDLR
+public meta import Zcash.Security.Ledger.MerkleDLR
+public meta import Zcash.Security.Ledger.OrchardCapstone
+public meta import Zcash.Security.Ledger.OrchardIntegrityExperiment
+public meta import Zcash.Security.Ledger.OrchardExtractionExperiment
+public meta import Zcash.Snark.Soundness.Pricing.DegreeWalk
+public meta import Zcash.Snark.Soundness.Composition.ScheduleBudget
+public meta import Zcash.Snark.Soundness.AGM.PinnedRootWitness
+public meta import Zcash.Snark.Soundness.Composition.StraightLineWitness
+public meta import Zcash.Snark.Soundness.Composition.DirectPathCost
+public meta import Zcash.Snark.Soundness.AGM.DecodeToOpened
+public meta import Zcash.Snark.Soundness.Action.StraightLineTerminal
+public meta import Zcash.Snark.Soundness.Action.StraightLineEvent
+public meta import Zcash.Snark.Verifier.Deployed
+public meta import Zcash.Snark.Soundness.Composition.SemanticChallengeRemainder
+public meta import Zcash.Snark.Soundness.Composition.StraightLineDecodeSupply
+public meta import Zcash.Snark.Soundness.Composition.SequentialLift
+public meta import Zcash.Snark.Soundness.Composition.ChallengeReads
+public meta import Zcash.Snark.Soundness.Action.StraightLineBudgets
+public meta import Zcash.Snark.Soundness.AGM.ZeroFamily
+public meta import Zcash.Snark.Soundness.AGM.ZeroFamilyRoots
+public meta import Zcash.Snark.Soundness.Composition.ZeroStraightLine
+public meta import Zcash.Snark.Soundness.AGM.DirectConstraintFamily
+public meta import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
+public meta import Zcash.Snark.Fingerprint.Match
+public meta import Zcash.Snark.Fingerprint.Epsilon
+public meta import Zcash.Snark.Fingerprint.Rational.ConstraintWalk
+public meta import Zcash.Snark.Fingerprint.Rational.GroupingTable
+public meta import Zcash.Snark.Fingerprint.Rational.IpaWalk
+public meta import Zcash.Snark.Fingerprint.Rational.OpeningWalk
+public meta import Zcash.Snark.Fingerprint.Rational.Capstone
+public meta import Zcash.Snark.Soundness.AGM.AdaptiveIpaSurfaces
+public meta import Zcash.Snark.Soundness.AGM.AdaptiveRootSurfaces
+public meta import Zcash.Snark.Soundness.Action.AdaptiveStatementReads
+public meta import Zcash.Snark.Soundness.Action.AdaptiveStatementInhabitant
+public meta import Zcash.Snark.Soundness.Oracle.Challenge255
+public meta import Zcash.Snark.Soundness.Composition.ZeroBasisAcceptance
+public meta import Zcash.Snark.Soundness.Action.DeploymentRecord
+public meta import Zcash.Security.GroupHash.Indiff
+public meta import Zcash.Security.GroupHash.Pasta
+public meta import Zcash.Security.GroupHash.TwoOracle
+
+@[expose] public section
 
 /-!
 # Trust boundary, build-checked

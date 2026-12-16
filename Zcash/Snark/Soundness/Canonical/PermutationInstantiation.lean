@@ -1,7 +1,11 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.Multiopen.ConstraintResolver
-import Zcash.Snark.Soundness.Argument.PermutationRows
-import Zcash.Snark.Verifier.WellFormed
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.Multiopen.ConstraintResolver
+public import Zcash.Snark.Soundness.Argument.PermutationRows
+public import Zcash.Snark.Verifier.WellFormed
+
+@[expose] public section
 
 /-!
 # Instantiating permutation constraints with routed decoded polynomials

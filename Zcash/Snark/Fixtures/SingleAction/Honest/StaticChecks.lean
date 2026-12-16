@@ -1,7 +1,17 @@
-import Zcash.Snark.Keygen.Certificate
-import Zcash.Circuits.Action.Shape.PlannerTrace
-import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
-import Zcash.Snark.Soundness.Pricing.DegreeWalk
+module
+
+public import Zcash.Snark.Keygen.Certificate
+public import Zcash.Circuits.Action.Shape.PlannerTrace
+public import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+public import Zcash.Snark.Soundness.Pricing.DegreeWalk
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Keygen.Certificate
+public meta import Zcash.Circuits.Action.Shape.PlannerTrace
+public meta import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+public meta import Zcash.Snark.Soundness.Pricing.DegreeWalk
+
+@[expose] public section
 
 /-!
 # The single-Action captured key's static checks and degree budget

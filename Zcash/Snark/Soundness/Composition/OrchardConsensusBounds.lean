@@ -1,7 +1,11 @@
-import Zcash.Snark.Verifier.OrchardShape
-import Zcash.Snark.Soundness.Composition.AlgebraicRootBudget
-import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
-import Zcash.Snark.Soundness.Composition.DirectPathCost
+module
+
+public import Zcash.Snark.Verifier.OrchardShape
+public import Zcash.Snark.Soundness.Composition.AlgebraicRootBudget
+public import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+public import Zcash.Snark.Soundness.Composition.DirectPathCost
+
+@[expose] public section
 
 /-!
 # Concrete composite-bound inputs for the captured Orchard shape

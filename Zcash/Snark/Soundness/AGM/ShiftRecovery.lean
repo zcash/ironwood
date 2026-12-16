@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Pricing.GoodChallenge
+module
+
+public import Zcash.Snark.Soundness.Pricing.GoodChallenge
+
+@[expose] public section
 
 /-!
 # Recovering the unshifted multiopen value

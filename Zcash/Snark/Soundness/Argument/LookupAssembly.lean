@@ -1,11 +1,15 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Snark.Soundness.Argument.Lookup
-import Zcash.Snark.Soundness.Argument.GrandProductBridge
-import Zcash.Snark.Soundness.Argument.PermutationRows
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Snark.Soundness.Argument.Lookup
+public import Zcash.Snark.Soundness.Argument.GrandProductBridge
+public import Zcash.Snark.Soundness.Argument.PermutationRows
+
+@[expose] public section
 
 /-!
 # The lookup argument, assembled

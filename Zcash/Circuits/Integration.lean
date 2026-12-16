@@ -1,14 +1,18 @@
-import Zcash.Circuits.Integration.Assignment
-import Zcash.Circuits.Integration.ExprRich
-import Zcash.Circuits.Integration.FixedColumns
-import Zcash.Circuits.Integration.Permutation
-import Zcash.Circuits.Integration.PermutationCompiler
-import Zcash.Circuits.Integration.PolynomialConstraints
-import Zcash.Circuits.Integration.PolynomialEnvironment
-import Zcash.Circuits.Integration.TopLevelConstraintModel
-import Zcash.Circuits.Integration.TopLevelInstanceCommitment
-import Zcash.Circuits.Integration.TopLevelInterpretation
-import Zcash.Circuits.Integration.VerifierCS
+module
+
+public import Zcash.Circuits.Integration.Assignment
+public import Zcash.Circuits.Integration.ExprRich
+public import Zcash.Circuits.Integration.FixedColumns
+public import Zcash.Circuits.Integration.Permutation
+public import Zcash.Circuits.Integration.PermutationCompiler
+public import Zcash.Circuits.Integration.PolynomialConstraints
+public import Zcash.Circuits.Integration.PolynomialEnvironment
+public import Zcash.Circuits.Integration.TopLevelConstraintModel
+public import Zcash.Circuits.Integration.TopLevelInstanceCommitment
+public import Zcash.Circuits.Integration.TopLevelInterpretation
+public import Zcash.Circuits.Integration.VerifierCS
+
+@[expose] public section
 
 /-!
 # Clean-to-Ironwood integration

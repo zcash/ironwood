@@ -1,6 +1,10 @@
-import Zcash.Common.RelationProbability
-import Zcash.Snark.Soundness.AGM.Adapter
-import Zcash.Snark.Soundness.Decoded.Vesta
+module
+
+public import Zcash.Common.RelationProbability
+public import Zcash.Snark.Soundness.AGM.Adapter
+public import Zcash.Snark.Soundness.Decoded.Vesta
+
+@[expose] public section
 
 /-!
 # Vesta AGM probability bounds

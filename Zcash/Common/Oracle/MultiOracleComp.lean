@@ -1,4 +1,8 @@
-import Zcash.Common.Oracle.Model
+module
+
+public import Zcash.Common.Oracle.Model
+
+@[expose] public section
 
 /-!
 # Adaptive computations with an indexed family of oracles

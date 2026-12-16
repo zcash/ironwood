@@ -1,6 +1,10 @@
-import Zcash.Security.Ledger.ActionBundleBridge
-import Zcash.Security.Ledger.OrchardIntegrityExperiment
-import Zcash.Snark.Capstones.Action
+module
+
+public import Zcash.Security.Ledger.ActionBundleBridge
+public import Zcash.Security.Ledger.OrchardIntegrityExperiment
+public import Zcash.Snark.Capstones.Action
+
+@[expose] public section
 
 /-!
 # The Orchard extraction experiment

@@ -1,10 +1,14 @@
-import Mathlib.Algebra.BigOperators.GroupWithZero.Action
-import Mathlib.Algebra.Field.Defs
-import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Algebra.Module.Defs
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Tactic.Abel
+module
+
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Action
+public import Mathlib.Algebra.Field.Defs
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Module.Defs
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Tactic.Abel
+
+@[expose] public section
 
 /-!
 # Nontrivial linear (discrete-log) relations, as computed data

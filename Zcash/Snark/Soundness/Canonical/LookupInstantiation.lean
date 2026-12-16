@@ -1,9 +1,13 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Snark.Soundness.Canonical.LookupRows
-import Zcash.Snark.Verifier.Parametric
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Snark.Soundness.Canonical.LookupRows
+public import Zcash.Snark.Verifier.Parametric
+
+@[expose] public section
 
 /-!
 # Instantiating lookup constraints with routed decoded polynomials

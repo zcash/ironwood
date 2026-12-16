@@ -1,5 +1,9 @@
-import Zcash.Common.Oracle.MultiOracleComp
-import Zcash.Security.GroupHash.Indiff
+module
+
+public import Zcash.Common.Oracle.MultiOracleComp
+public import Zcash.Security.GroupHash.Indiff
+
+@[expose] public section
 
 /-!
 # Two-oracle → one-oracle collapse

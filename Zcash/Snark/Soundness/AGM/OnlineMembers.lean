@@ -1,6 +1,9 @@
-import Zcash.Meta.LibrarySuggestionsDeny
-import Zcash.Snark.Soundness.AGM.OnlineMultiopen
-import Zcash.Snark.Soundness.AGM.DeployedX1
+module
+
+public import Zcash.Snark.Soundness.AGM.OnlineMultiopen
+public import Zcash.Snark.Soundness.AGM.DeployedX1
+
+@[expose] public section
 
 /-!
 # Prefix-covered deployed member representations

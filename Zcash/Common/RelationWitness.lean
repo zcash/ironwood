@@ -1,4 +1,8 @@
-import Mathlib.Data.Nat.Notation
+module
+
+public import Mathlib.Data.Nat.Notation
+
+@[expose] public section
 
 /-!
 # Sequencing a computed break branch

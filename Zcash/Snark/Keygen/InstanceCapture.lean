@@ -1,8 +1,18 @@
-import Zcash.Snark.Keygen.Certificate
-import Zcash.Snark.Keygen.Lagrange
-import Zcash.Circuits.Integration.TopLevelInstanceCommitment
-import Zcash.Circuits.Action.Shape.PlannerTrace
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Snark.Keygen.Certificate
+public import Zcash.Snark.Keygen.Lagrange
+public import Zcash.Circuits.Integration.TopLevelInstanceCommitment
+public import Zcash.Circuits.Action.Shape.PlannerTrace
+public import Mathlib.Util.AssertNoSorry
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Keygen.Certificate
+public meta import Zcash.Snark.Keygen.Lagrange
+public meta import Zcash.Circuits.Integration.TopLevelInstanceCommitment
+public meta import Zcash.Circuits.Action.Shape.PlannerTrace
+
+@[expose] public section
 
 /-!
 # The captured instance commitments are the circuit-derived ones

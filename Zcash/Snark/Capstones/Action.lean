@@ -1,5 +1,9 @@
-import Zcash.Snark.Capstones.Action.Budgets
-import Zcash.Snark.Soundness.Action.DeploymentRecord
+module
+
+public import Zcash.Snark.Capstones.Action.Budgets
+public import Zcash.Snark.Soundness.Action.DeploymentRecord
+
+@[expose] public section
 
 /-!
 # Exact Action knowledge-soundness capstones

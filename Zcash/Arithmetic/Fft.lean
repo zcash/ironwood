@@ -1,5 +1,9 @@
-import Zcash.Arithmetic.Domain
-import Zcash.Arithmetic.Group
+module
+
+public import Zcash.Arithmetic.Domain
+public import Zcash.Arithmetic.Group
+
+@[expose] public section
 
 /-!
 # The Rust-mirroring group FFT and the derived Lagrange basis

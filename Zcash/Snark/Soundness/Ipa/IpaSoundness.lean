@@ -1,9 +1,13 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Snark.Soundness.Ipa.CommitFold
-import Zcash.Snark.Soundness.Ipa.Halves
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Snark.Soundness.Ipa.CommitFold
+public import Zcash.Snark.Soundness.Ipa.Halves
+
+@[expose] public section
 
 /-!
 # Commitment-vector and batch algebra

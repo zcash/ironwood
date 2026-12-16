@@ -1,5 +1,13 @@
-import Zcash.Snark.Fixtures.MultiAction.Honest.Fixture
-import Zcash.Snark.Soundness.Pricing.DegreeWalk
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Honest.Fixture
+public import Zcash.Snark.Soundness.Pricing.DegreeWalk
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.MultiAction.Honest.Fixture
+public meta import Zcash.Snark.Soundness.Pricing.DegreeWalk
+
+@[expose] public section
 
 /-!
 # The captured verifying key's degree budget

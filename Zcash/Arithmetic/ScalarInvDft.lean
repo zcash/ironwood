@@ -1,4 +1,8 @@
-import Zcash.Arithmetic.InvDft
+module
+
+public import Zcash.Arithmetic.InvDft
+
+@[expose] public section
 
 /-!
 # The executable scalar inverse DFT

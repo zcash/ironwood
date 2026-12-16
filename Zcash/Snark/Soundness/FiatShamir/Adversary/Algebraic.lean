@@ -1,8 +1,12 @@
-import Zcash.Common.RelationProbabilityCoins
-import Zcash.Snark.Soundness.Decoded.Vesta
-import Zcash.Snark.Soundness.AGM.ProbabilityVesta
-import Zcash.Snark.Soundness.FiatShamir.Adversary.PreIpa
-import Zcash.Snark.Soundness.FiatShamir.Adversary.DomainReduction
+module
+
+public import Zcash.Common.RelationProbabilityCoins
+public import Zcash.Snark.Soundness.Decoded.Vesta
+public import Zcash.Snark.Soundness.AGM.ProbabilityVesta
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.PreIpa
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.DomainReduction
+
+@[expose] public section
 
 /-!
 # Fiat–Shamir to AGM handoff

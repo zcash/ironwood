@@ -1,10 +1,14 @@
-import Zcash.Snark.Soundness.Canonical.PolynomialEnvironment
-import Clean.Halo2.Compiler.ConstraintFamilies
-import Clean.Halo2.TopLevel
-import Clean.Halo2.Compiler.Queries
-import Clean.Halo2.Keygen.Semantics
-import Zcash.Snark.Soundness.Canonical.LookupInstantiation
-import Zcash.Snark.Soundness.Canonical.PermutationInstantiation
+module
+
+public import Zcash.Snark.Soundness.Canonical.PolynomialEnvironment
+public import Clean.Halo2.Compiler.ConstraintFamilies
+public import Clean.Halo2.TopLevel
+public import Clean.Halo2.Compiler.Queries
+public import Clean.Halo2.Keygen.Semantics
+public import Zcash.Snark.Soundness.Canonical.LookupInstantiation
+public import Zcash.Snark.Soundness.Canonical.PermutationInstantiation
+
+@[expose] public section
 
 /-!
 # Canonical polynomial-to-row Clean environments

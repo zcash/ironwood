@@ -1,9 +1,13 @@
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Security.Ledger.Model
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Security.Ledger.Model
+
+@[expose] public section
 
 /-!
 # Effects: outputs, spends, and the shielded pool balance

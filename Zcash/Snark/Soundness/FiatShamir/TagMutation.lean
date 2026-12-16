@@ -1,4 +1,8 @@
-import Zcash.Snark.Verifier.Transcript
+module
+
+public import Zcash.Snark.Verifier.Transcript
+
+@[expose] public section
 
 /-!
 # The transcript tags are load-bearing

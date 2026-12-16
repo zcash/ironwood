@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.AdaptiveOnline
+module
+
+public import Zcash.Snark.Soundness.AGM.AdaptiveOnline
+
+@[expose] public section
 
 /-!
 # Costed adaptive oracle computations

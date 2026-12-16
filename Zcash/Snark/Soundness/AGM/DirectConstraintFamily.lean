@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.AGM.DirectX4Columns
-import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+module
+
+public import Zcash.Snark.Soundness.AGM.DirectX4Columns
+public import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+
+@[expose] public section
 
 /-!
 # Computable direct deployed-constraint family

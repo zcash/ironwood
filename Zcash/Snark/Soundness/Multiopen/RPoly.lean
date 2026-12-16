@@ -1,11 +1,15 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Set
-import Mathlib.LinearAlgebra.Lagrange
-import Zcash.Snark.Soundness.Main
-import Zcash.Snark.Soundness.Multiopen.Deployed
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Set
+public import Mathlib.LinearAlgebra.Lagrange
+public import Zcash.Snark.Soundness.Main
+public import Zcash.Snark.Soundness.Multiopen.Deployed
+
+@[expose] public section
 
 /-!
 # The r-polynomial core: interpolants, node values, and identity-from-samples

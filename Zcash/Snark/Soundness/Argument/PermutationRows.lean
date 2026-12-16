@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Constraint.FoldSplit
-import Zcash.Snark.Soundness.Argument.GrandProductBridge
+module
+
+public import Zcash.Snark.Soundness.Constraint.FoldSplit
+public import Zcash.Snark.Soundness.Argument.GrandProductBridge
+
+@[expose] public section
 
 /-!
 # The verifier's permutation constraints, read row by row

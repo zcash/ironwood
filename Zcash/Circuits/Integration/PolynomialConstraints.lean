@@ -1,13 +1,17 @@
-import Clean.Halo2.Compiler.CompiledGates
-import Clean.Halo2.Compiler.FieldSupport
-import Zcash.Snark.Soundness.Argument.PermutationRows
-import Zcash.Circuits.Integration.PolynomialEnvironment
-import Zcash.Circuits.Integration.TopLevelConstraintModel
-import Clean.Halo2.Compiler.CompiledLookups
-import Zcash.Snark.Soundness.Pricing.TupleCompression
-import Zcash.Snark.Soundness.Canonical.ConstraintModel
-import Zcash.Snark.Soundness.Pricing.ChallengePricing
-import Zcash.Circuits.Integration.Assignment
+module
+
+public import Clean.Halo2.Compiler.CompiledGates
+public import Clean.Halo2.Compiler.FieldSupport
+public import Zcash.Snark.Soundness.Argument.PermutationRows
+public import Zcash.Circuits.Integration.PolynomialEnvironment
+public import Zcash.Circuits.Integration.TopLevelConstraintModel
+public import Clean.Halo2.Compiler.CompiledLookups
+public import Zcash.Snark.Soundness.Pricing.TupleCompression
+public import Zcash.Snark.Soundness.Canonical.ConstraintModel
+public import Zcash.Snark.Soundness.Pricing.ChallengePricing
+public import Zcash.Circuits.Integration.Assignment
+
+@[expose] public section
 
 /-!
 # Polynomial gate and lookup constraints

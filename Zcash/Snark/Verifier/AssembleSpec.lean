@@ -1,4 +1,8 @@
-import Zcash.Snark.Verifier.Assemble
+module
+
+public import Zcash.Snark.Verifier.Assemble
+
+@[expose] public section
 
 /-!
 # What the rejecting assembly returns when it accepts

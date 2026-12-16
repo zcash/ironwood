@@ -1,5 +1,9 @@
-import Zcash.Common.UniformMeasure
-import Zcash.Snark.Soundness.FiatShamir.Execution
+module
+
+public import Zcash.Common.UniformMeasure
+public import Zcash.Snark.Soundness.FiatShamir.Execution
+
+@[expose] public section
 
 /-!
 # The oracle-querying Fiat–Shamir adversary

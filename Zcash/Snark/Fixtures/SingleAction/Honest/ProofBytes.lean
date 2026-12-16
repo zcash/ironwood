@@ -1,7 +1,17 @@
-import Zcash.Snark.Fixtures.Shared.Hex
-import Zcash.Snark.Fixtures.SingleAction.Honest.Negative
-import Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
-import Zcash.Snark.Verifier.ProofBytes
+module
+
+public import Zcash.Snark.Fixtures.Shared.Hex
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Negative
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
+public import Zcash.Snark.Verifier.ProofBytes
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.Shared.Hex
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Negative
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
+public meta import Zcash.Snark.Verifier.ProofBytes
+
+@[expose] public section
 
 /-!
 # Byte-level acceptance for the honest single-action capture

@@ -1,8 +1,12 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.Canonical.PolynomialEnvironment
-import Zcash.Snark.Soundness.Multiopen.Decode
-import Zcash.Snark.Soundness.Deployed.Binding
-import Zcash.Snark.Soundness.Multiopen.Compat
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.Canonical.PolynomialEnvironment
+public import Zcash.Snark.Soundness.Multiopen.Decode
+public import Zcash.Snark.Soundness.Deployed.Binding
+public import Zcash.Snark.Soundness.Multiopen.Compat
+
+@[expose] public section
 
 /-!
 # Public-instance commitment provenance

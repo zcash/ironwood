@@ -1,8 +1,12 @@
-import Mathlib.Tactic.Ring
-import Zcash.Common.Oracle.LabeledOracleComp
-import Zcash.Security.Ledger.ExtractionKnowledgeError
-import Zcash.Security.BindingSignature.DiscreteLog
-import Zcash.Common.RelationProbabilityCoins
+module
+
+public import Mathlib.Tactic.Ring
+public import Zcash.Common.Oracle.LabeledOracleComp
+public import Zcash.Security.Ledger.ExtractionKnowledgeError
+public import Zcash.Security.BindingSignature.DiscreteLog
+public import Zcash.Common.RelationProbabilityCoins
+
+@[expose] public section
 
 /-!
 # The conservation relation arm in the oracle model

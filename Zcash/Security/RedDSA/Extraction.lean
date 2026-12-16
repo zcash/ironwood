@@ -1,10 +1,14 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Common.DiscreteLogRelation
-import Zcash.Security.RedDSA.Basic
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Common.DiscreteLogRelation
+public import Zcash.Security.RedDSA.Basic
+
+@[expose] public section
 
 /-!
 # RedDSA extractability: a verifying binding signature computes a discrete-log relation

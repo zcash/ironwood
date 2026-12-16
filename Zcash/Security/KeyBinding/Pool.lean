@@ -1,4 +1,8 @@
-import Zcash.Security.Ledger.Statement
+module
+
+public import Zcash.Security.Ledger.Statement
+
+@[expose] public section
 
 /-!
 # Orchard Action key binding

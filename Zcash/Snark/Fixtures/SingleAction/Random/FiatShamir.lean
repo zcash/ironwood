@@ -1,5 +1,13 @@
-import Zcash.Snark.Fixtures.SingleAction.Random.Fixture
-import Zcash.Snark.Fixtures.Shared.ScheduleMarker
+module
+
+public import Zcash.Snark.Fixtures.SingleAction.Random.Fixture
+public import Zcash.Snark.Fixtures.Shared.ScheduleMarker
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.SingleAction.Random.Fixture
+public meta import Zcash.Snark.Fixtures.Shared.ScheduleMarker
+
+@[expose] public section
 
 /-!
 # Fiat–Shamir schedule check for the random single-action capture

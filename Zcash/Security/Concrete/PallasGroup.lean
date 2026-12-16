@@ -1,6 +1,10 @@
-import Zcash.Circuits.Specs.Pallas
-import CompElliptic.Curves.PastaOrder
-import Mathlib.Algebra.Module.ZMod
+module
+
+public import Zcash.Circuits.Specs.Pallas
+public import CompElliptic.Curves.PastaOrder
+public import Mathlib.Algebra.Module.ZMod
+
+@[expose] public section
 
 namespace Zcash.Security.Concrete
 

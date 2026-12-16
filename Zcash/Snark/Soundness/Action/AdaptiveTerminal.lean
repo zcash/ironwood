@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Action.StraightLineTerminal
-import Zcash.Snark.Soundness.AGM.ExecutableDeployedRoots
+module
+
+public import Zcash.Snark.Soundness.Action.StraightLineTerminal
+public import Zcash.Snark.Soundness.AGM.ExecutableDeployedRoots
+
+@[expose] public section
 
 /-!
 # Shared Action terminal support

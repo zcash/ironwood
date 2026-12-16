@@ -1,13 +1,17 @@
-import Zcash.Circuits.Integration.FixedColumns
-import Zcash.Common.RelationWitness
-import Zcash.Circuits.Integration.PermutationCompiler
-import Zcash.Snark.Soundness.Canonical.PermutationCoordinates
-import Zcash.Circuits.Integration.Assignment
-import Zcash.Circuits.Integration.TopLevelConstraintModel
-import Clean.Halo2.Compiler.CopyPermutation
-import Zcash.Snark.Soundness.Multiopen.PermutationColumns
-import Clean.Halo2.Compiler.CompiledCopies
-import Zcash.Snark.Soundness.Pricing.ChallengePricing
+module
+
+public import Zcash.Circuits.Integration.FixedColumns
+public import Zcash.Common.RelationWitness
+public import Zcash.Circuits.Integration.PermutationCompiler
+public import Zcash.Snark.Soundness.Canonical.PermutationCoordinates
+public import Zcash.Circuits.Integration.Assignment
+public import Zcash.Circuits.Integration.TopLevelConstraintModel
+public import Clean.Halo2.Compiler.CopyPermutation
+public import Zcash.Snark.Soundness.Multiopen.PermutationColumns
+public import Clean.Halo2.Compiler.CompiledCopies
+public import Zcash.Snark.Soundness.Pricing.ChallengePricing
+
+@[expose] public section
 
 /-! # Circuit-generic keygen permutation semantics
 

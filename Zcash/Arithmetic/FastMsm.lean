@@ -1,5 +1,13 @@
-import Zcash.Arithmetic.Msm
-import CompElliptic.Curves.Pasta.Fast.Msm
+module
+
+public import Zcash.Arithmetic.Msm
+public import CompElliptic.Curves.Pasta.Fast.Msm
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Arithmetic.Msm
+public meta import CompElliptic.Curves.Pasta.Fast.Msm
+
+@[expose] public section
 
 /-!
 # Fast compiled evaluation for the fingerprint MSM

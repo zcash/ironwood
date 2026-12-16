@@ -1,7 +1,11 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.Canonical.LookupInstantiation
-import Zcash.Snark.Soundness.Multiopen.NodeBinding
-import Zcash.Snark.Verifier.QueryCommitment
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.Canonical.LookupInstantiation
+public import Zcash.Snark.Soundness.Multiopen.NodeBinding
+public import Zcash.Snark.Verifier.QueryCommitment
+
+@[expose] public section
 
 /-!
 # Routing decoded multiopen members into constraint polynomials

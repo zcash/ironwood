@@ -1,4 +1,8 @@
-import Zcash.Common.Oracle.OracleComp
+module
+
+public import Zcash.Common.Oracle.OracleComp
+
+@[expose] public section
 
 /-!
 # Labeled adaptive oracle computations

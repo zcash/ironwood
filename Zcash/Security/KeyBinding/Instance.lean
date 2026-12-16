@@ -1,6 +1,10 @@
-import Zcash.Security.KeyBinding.Basic
-import Zcash.Security.KeyBinding.Probability
-import Zcash.Security.Ledger.Statement
+module
+
+public import Zcash.Security.KeyBinding.Basic
+public import Zcash.Security.KeyBinding.Probability
+public import Zcash.Security.Ledger.Statement
+
+@[expose] public section
 
 /-!
 # Bridging the concrete key-binding layer to the games' `KeyBindingInterface`

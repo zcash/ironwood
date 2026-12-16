@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Composition.StraightLineConstraint
+module
+
+public import Zcash.Snark.Soundness.Composition.StraightLineConstraint
+
+@[expose] public section
 
 /-!
 # The algebraic decode behind the straight-line constraint event

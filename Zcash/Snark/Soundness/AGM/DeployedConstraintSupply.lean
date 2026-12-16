@@ -1,7 +1,11 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.AGM.DeployedRootDecode
-import Zcash.Snark.Soundness.Constraint.ConstraintRouting
-import Zcash.Snark.Soundness.Composition.Quotient
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.AGM.DeployedRootDecode
+public import Zcash.Snark.Soundness.Constraint.ConstraintRouting
+public import Zcash.Snark.Soundness.Composition.Quotient
+
+@[expose] public section
 
 /-!
 # Constraint supply from rewind-free deployed AGM decoding

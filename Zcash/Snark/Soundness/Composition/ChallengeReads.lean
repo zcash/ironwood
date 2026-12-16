@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Pricing.ChallengePricing
-import Zcash.Circuits.Integration.PolynomialConstraints
+module
+
+public import Zcash.Snark.Soundness.Pricing.ChallengePricing
+public import Zcash.Circuits.Integration.PolynomialConstraints
+
+@[expose] public section
 
 /-!
 # What each challenge exclusion reads

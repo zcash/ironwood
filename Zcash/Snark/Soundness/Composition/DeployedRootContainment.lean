@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.AGM.DeployedPinnedRoots
-import Zcash.Snark.Soundness.Composition.DeployedRuntime
+module
+
+public import Zcash.Snark.Soundness.AGM.DeployedPinnedRoots
+public import Zcash.Snark.Soundness.Composition.DeployedRuntime
+
+@[expose] public section
 
 /-!
 # The retained deployed AGM root decode

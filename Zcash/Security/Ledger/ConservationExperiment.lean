@@ -1,5 +1,9 @@
-import Zcash.Common.Oracle.LabeledOracleComp
-import Zcash.Security.Ledger.ValueRelationArm
+module
+
+public import Zcash.Common.Oracle.LabeledOracleComp
+public import Zcash.Security.Ledger.ValueRelationArm
+
+@[expose] public section
 
 /-!
 # The conservation experiment: both arms in one sample space

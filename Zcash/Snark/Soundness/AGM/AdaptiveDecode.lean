@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.AGM.AdaptiveRootCore
-import Zcash.Snark.Soundness.AGM.OnlineConstraint
+module
+
+public import Zcash.Snark.Soundness.AGM.AdaptiveRootCore
+public import Zcash.Snark.Soundness.AGM.OnlineConstraint
+
+@[expose] public section
 
 /-!
 # Deterministic decode for arbitrary adaptive online-AGM families

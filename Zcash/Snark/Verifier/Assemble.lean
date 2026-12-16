@@ -1,16 +1,29 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Set
-import Mathlib.Data.List.GetD
-import Zcash.Snark.Core.ProofString
-import Zcash.Snark.Core.Challenges
-import Zcash.Snark.Verifier.Checks
-import Zcash.Snark.Verifier.Queries
-import Zcash.Snark.Verifier.Expressions
-import Zcash.Snark.Verifier.Ipa
-import Zcash.Snark.Verifier.Key
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Set
+public import Mathlib.Data.List.GetD
+public import Zcash.Snark.Core.ProofString
+public import Zcash.Snark.Core.Challenges
+public import Zcash.Snark.Verifier.Checks
+public import Zcash.Snark.Verifier.Queries
+public import Zcash.Snark.Verifier.Expressions
+public import Zcash.Snark.Verifier.Ipa
+public import Zcash.Snark.Verifier.Key
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Core.ProofString
+public meta import Zcash.Snark.Core.Challenges
+public meta import Zcash.Snark.Verifier.Checks
+public meta import Zcash.Snark.Verifier.Queries
+public meta import Zcash.Snark.Verifier.Expressions
+public meta import Zcash.Snark.Verifier.Ipa
+public meta import Zcash.Snark.Verifier.Key
+
+@[expose] public section
 
 /-!
 # Assembling the fingerprint MSM

@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementAccounting
-import Zcash.Snark.Soundness.Action.AdaptiveTerminal
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementAccounting
+public import Zcash.Snark.Soundness.Action.AdaptiveTerminal
+
+@[expose] public section
 
 /-!
 # Pointwise terminal for adaptive Action statements

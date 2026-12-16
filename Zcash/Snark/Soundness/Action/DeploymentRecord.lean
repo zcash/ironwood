@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementProfile
-import Zcash.Snark.Soundness.Action.ByteAcceptance
-import Zcash.Snark.Soundness.Oracle.Challenge255
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementProfile
+public import Zcash.Snark.Soundness.Action.ByteAcceptance
+public import Zcash.Snark.Soundness.Oracle.Challenge255
+
+@[expose] public section
 
 /-!
 # The deployment-instantiation record

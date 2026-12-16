@@ -1,6 +1,10 @@
-import Zcash.Common.DiscreteLogRelation
-import Zcash.Security.BindingSignature.Orchard
-import Zcash.Security.BindingSignature.Sapling
+module
+
+public import Zcash.Common.DiscreteLogRelation
+public import Zcash.Security.BindingSignature.Orchard
+public import Zcash.Security.BindingSignature.Sapling
+
+@[expose] public section
 
 /-!
 # Binding-signature relations as discrete logs

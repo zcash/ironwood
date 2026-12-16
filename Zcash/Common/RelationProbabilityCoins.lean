@@ -1,4 +1,8 @@
-import Zcash.Common.RelationProbability
+module
+
+public import Zcash.Common.RelationProbability
+
+@[expose] public section
 
 /-!
 # Relation-to-DL probability with extractor coins

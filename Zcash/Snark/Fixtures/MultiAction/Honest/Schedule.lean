@@ -1,6 +1,10 @@
-import Zcash.Snark.Fixtures.MultiAction.Honest.Degree
-import Zcash.Snark.Fixtures.MultiAction.Honest.StaticChecks
-import Zcash.Snark.Soundness.Composition.ScheduleBudget
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Honest.Degree
+public import Zcash.Snark.Fixtures.MultiAction.Honest.StaticChecks
+public import Zcash.Snark.Soundness.Composition.ScheduleBudget
+
+@[expose] public section
 
 /-!
 # The `x`-squeeze schedule at the captured key

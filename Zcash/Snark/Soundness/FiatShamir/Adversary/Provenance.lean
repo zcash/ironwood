@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.FiatShamir.Adversary.Algebraic
+module
+
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.Algebraic
+
+@[expose] public section
 
 /-!
 # Multiopen assembly provenance

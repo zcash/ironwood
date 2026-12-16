@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.AdaptiveDecode
+module
+
+public import Zcash.Snark.Soundness.AGM.AdaptiveDecode
+
+@[expose] public section
 
 /-!
 # Executable certificates for the deployed AGM root decoder

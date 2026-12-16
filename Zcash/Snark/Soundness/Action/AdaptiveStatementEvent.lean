@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementComplete
-import Zcash.Snark.Soundness.Action.AdaptiveStatementProvenance
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementComplete
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementProvenance
+
+@[expose] public section
 
 /-!
 # Adaptive-statement Action event composition

@@ -1,6 +1,10 @@
-import Mathlib.Algebra.Field.GeomSum
-import Zcash.Arithmetic.Domain
-import Zcash.Common.CPolynomial
+module
+
+public import Mathlib.Algebra.Field.GeomSum
+public import Zcash.Arithmetic.Domain
+public import Zcash.Common.CPolynomial
+
+@[expose] public section
 
 /-!
 # The closed form of the Lagrange basis over the evaluation domain

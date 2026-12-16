@@ -1,5 +1,9 @@
-import Zcash.Common.Oracle.LabeledOracleComp
-import Zcash.Snark.Soundness.AGM.OnlineMembers
+module
+
+public import Zcash.Common.Oracle.LabeledOracleComp
+public import Zcash.Snark.Soundness.AGM.OnlineMembers
+
+@[expose] public section
 
 /-!
 # Arbitrary adaptive online-AGM random-oracle adversaries

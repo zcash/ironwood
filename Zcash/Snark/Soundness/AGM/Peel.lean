@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.Adapter
+module
+
+public import Zcash.Snark.Soundness.AGM.Adapter
+
+@[expose] public section
 
 /-!
 # Compare algebraic representations

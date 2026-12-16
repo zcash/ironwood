@@ -1,7 +1,11 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.GetD
-import Mathlib.Data.List.TakeDrop
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.GetD
+public import Mathlib.Data.List.TakeDrop
+public import Mathlib.Tactic.NormNum
+
+@[expose] public section
 
 /-!
 # Structural laws for `List.toChunks`

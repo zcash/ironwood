@@ -1,8 +1,12 @@
-import Zcash.Snark.Soundness.Canonical.InstanceCommitment
-import Zcash.Snark.Soundness.Ipa.InnerProduct
-import Zcash.Snark.Keygen.Pipeline
-import Zcash.Arithmetic.LagrangeBasis
-import Zcash.Arithmetic.InvDft
+module
+
+public import Zcash.Snark.Soundness.Canonical.InstanceCommitment
+public import Zcash.Snark.Soundness.Ipa.InnerProduct
+public import Zcash.Snark.Keygen.Pipeline
+public import Zcash.Arithmetic.LagrangeBasis
+public import Zcash.Arithmetic.InvDft
+
+@[expose] public section
 
 /-!
 # From the closed Lagrange rows to the commitment keys

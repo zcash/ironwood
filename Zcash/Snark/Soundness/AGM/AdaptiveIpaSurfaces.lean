@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.AdaptiveRootCore
+module
+
+public import Zcash.Snark.Soundness.AGM.AdaptiveRootCore
+
+@[expose] public section
 
 /-!
 # IPA-round surfaces for arbitrary adaptive online-AGM adversaries

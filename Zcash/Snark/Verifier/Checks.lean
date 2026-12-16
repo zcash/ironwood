@@ -1,9 +1,13 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Arithmetic
-import Zcash.Arithmetic.Msm
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Arithmetic
+public import Zcash.Arithmetic.Msm
+
+@[expose] public section
 
 /-!
 # The verifier's MSM assembly

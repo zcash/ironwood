@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementKnowledge
-import Zcash.Snark.Soundness.Action.AdaptiveStatementProfile
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementKnowledge
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementProfile
+
+@[expose] public section
 
 /-!
 # Oracle-access certificates for the adaptive-statement reduction

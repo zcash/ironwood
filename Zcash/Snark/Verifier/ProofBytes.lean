@@ -1,5 +1,9 @@
-import Mathlib.Data.Fin.Tuple.Basic
-import Zcash.Snark.Verifier.Transcript
+module
+
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Zcash.Snark.Verifier.Transcript
+
+@[expose] public section
 
 /-!
 # Halo2's proof-string byte layer

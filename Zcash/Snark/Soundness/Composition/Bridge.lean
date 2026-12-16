@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Decoded.Vesta
-import Zcash.Snark.Soundness.FiatShamir.Adversary.Algebraic
+module
+
+public import Zcash.Snark.Soundness.Decoded.Vesta
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.Algebraic
+
+@[expose] public section
 
 /-!
 # Composing the algebraic AGM extraction with the deployed decoded capstone

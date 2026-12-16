@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.AGM.Peel
-import Zcash.Snark.Soundness.Multiopen.Compat
+module
+
+public import Zcash.Snark.Soundness.AGM.Peel
+public import Zcash.Snark.Soundness.Multiopen.Compat
+
+@[expose] public section
 
 /-!
 # The pre-`x` quotient reconstruction

@@ -1,6 +1,10 @@
-import Zcash.Snark.Fixtures.MultiAction.Honest.StaticChecks
-import Zcash.Snark.Fixtures.MultiAction.Honest.Schedule
-import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Honest.StaticChecks
+public import Zcash.Snark.Fixtures.MultiAction.Honest.Schedule
+public import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
+
+@[expose] public section
 
 /-!
 # Captured-key straight-line AGM knowledge-error endpoint

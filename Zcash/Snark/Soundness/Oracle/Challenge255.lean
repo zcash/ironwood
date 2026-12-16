@@ -1,6 +1,10 @@
-import Mathlib.Data.Int.CardIntervalMod
-import Zcash.Common.Oracle.Hybrid
-import Zcash.Snark.Soundness.Oracle.ChallengeUniform
+module
+
+public import Mathlib.Data.Int.CardIntervalMod
+public import Zcash.Common.Oracle.Hybrid
+public import Zcash.Snark.Soundness.Oracle.ChallengeUniform
+
+@[expose] public section
 
 /-!
 # Exact bias of the deployed challenge conversion

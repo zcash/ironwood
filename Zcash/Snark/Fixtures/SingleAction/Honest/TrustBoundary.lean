@@ -1,15 +1,32 @@
-import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
-import Zcash.Snark.Fixtures.SingleAction.Honest.FiatShamir
-import Zcash.Snark.Fixtures.SingleAction.Honest.StaticChecks
-import Zcash.Snark.Fixtures.SingleAction.Honest.VkMatch
-import Zcash.Snark.Fixtures.SingleAction.Honest.Negative
-import Zcash.Snark.Fixtures.SingleAction.Honest.Negative.Sweep
-import Zcash.Snark.Fixtures.SingleAction.Honest.Boundary
-import Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
-import Zcash.Snark.Fixtures.SingleAction.Honest.ProofBytes
-import Zcash.Snark.Fixtures.PinnedKey
-import Zcash.Meta.AxiomCheck
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+public import Zcash.Snark.Fixtures.SingleAction.Honest.FiatShamir
+public import Zcash.Snark.Fixtures.SingleAction.Honest.StaticChecks
+public import Zcash.Snark.Fixtures.SingleAction.Honest.VkMatch
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Negative
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Negative.Sweep
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Boundary
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
+public import Zcash.Snark.Fixtures.SingleAction.Honest.ProofBytes
+public import Zcash.Snark.Fixtures.PinnedKey
+public import Zcash.Meta.AxiomCheck
+public import Mathlib.Util.AssertNoSorry
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.FiatShamir
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.StaticChecks
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.VkMatch
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Negative
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Negative.Sweep
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Boundary
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.ProofBytes
+public meta import Zcash.Snark.Fixtures.PinnedKey
+public meta import Zcash.Meta.AxiomCheck
+
+@[expose] public section
 
 /-!
 # Checked trust boundary of the concrete fingerprint fixture

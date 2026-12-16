@@ -1,5 +1,13 @@
-import Zcash.Snark.Fixtures.MultiAction.Honest.FiatShamir
-import Zcash.Snark.Soundness.Decoded.Vesta
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Honest.FiatShamir
+public import Zcash.Snark.Soundness.Decoded.Vesta
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.MultiAction.Honest.FiatShamir
+public meta import Zcash.Snark.Soundness.Decoded.Vesta
+
+@[expose] public section
 
 /-!
 # Negative fixtures for the multi-action capture

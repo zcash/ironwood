@@ -1,4 +1,8 @@
-import Zcash.Snark.Verifier.Assemble
+module
+
+public import Zcash.Snark.Verifier.Assemble
+
+@[expose] public section
 
 /-!
 # Canonical commitment references for assembled queries

@@ -3,9 +3,6 @@ version = "0.1.0"
 keywords = ["cryptography", "math", "protocols"]
 defaultTargets = ["Zcash", "FixtureCheck", "CircuitCheck", "MetaCheck", "SecurityCheck", "CensusCheck"]
 
-# The sources are not module-system files but import module-system packages.
-allowNonModules = true
-
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
 autoImplicit = false

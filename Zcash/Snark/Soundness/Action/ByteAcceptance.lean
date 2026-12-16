@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementTerminal
-import Zcash.Snark.Verifier.KeyDigest
-import Zcash.Snark.Verifier.ProofBytes
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementTerminal
+public import Zcash.Snark.Verifier.KeyDigest
+public import Zcash.Snark.Verifier.ProofBytes
+
+@[expose] public section
 
 /-!
 # Byte acceptance for the adaptive Action family

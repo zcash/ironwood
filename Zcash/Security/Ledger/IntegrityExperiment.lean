@@ -1,6 +1,10 @@
-import Zcash.Common.Oracle.LabeledOracleComp
-import Zcash.Security.Ledger.ConservationExperiment
-import Zcash.Security.Ledger.Capstone
+module
+
+public import Zcash.Common.Oracle.LabeledOracleComp
+public import Zcash.Security.Ledger.ConservationExperiment
+public import Zcash.Security.Ledger.Capstone
+
+@[expose] public section
 
 /-!
 # The integrity experiment: the non-negativity and conservation arms in one sample space

@@ -1,6 +1,10 @@
-import Zcash.Security.Ledger.IntegrityExperiment
-import Zcash.Security.Ledger.OrchardCapstone
-import Zcash.Security.BindingSignature.Orchard
+module
+
+public import Zcash.Security.Ledger.IntegrityExperiment
+public import Zcash.Security.Ledger.OrchardCapstone
+public import Zcash.Security.BindingSignature.Orchard
+
+@[expose] public section
 
 /-!
 # The Orchard integrity experiment with idealized knowledge soundness

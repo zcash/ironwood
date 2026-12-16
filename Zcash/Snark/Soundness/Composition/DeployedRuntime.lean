@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.DeployedAcceptance
-import Zcash.Common.Oracle.WithReads
+module
+
+public import Zcash.Snark.Soundness.Composition.DeployedAcceptance
+public import Zcash.Common.Oracle.WithReads
+
+@[expose] public section
 
 /-!
 # Runtime helpers for deployed algebraic extraction

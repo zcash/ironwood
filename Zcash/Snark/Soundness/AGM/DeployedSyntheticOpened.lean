@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.SyntheticOpened
+module
+
+public import Zcash.Snark.Soundness.AGM.SyntheticOpened
+
+@[expose] public section
 
 /-!
 # Deployed synthetic-opened adapter

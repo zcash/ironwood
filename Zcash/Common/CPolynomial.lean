@@ -1,11 +1,15 @@
-import Zcash.Arithmetic
-import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
-import Mathlib.RingTheory.Polynomial.Vieta
-import CompPoly.Univariate.ToPoly
-import CompPoly.Univariate.Linear
-import CompPoly.Univariate.Roots.Enumeration
-import CompPoly.Univariate.DivisionCorrectness
-import CompPoly.Univariate.Lagrange
+module
+
+public import Zcash.Arithmetic
+public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
+public import Mathlib.RingTheory.Polynomial.Vieta
+public import CompPoly.Univariate.ToPoly
+public import CompPoly.Univariate.Linear
+public import CompPoly.Univariate.Roots.Enumeration
+public import CompPoly.Univariate.DivisionCorrectness
+public import CompPoly.Univariate.Lagrange
+
+@[expose] public section
 
 /-!
 # General theory for the computable polynomial representation

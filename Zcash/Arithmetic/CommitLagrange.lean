@@ -1,6 +1,10 @@
-import Zcash.Arithmetic.NatKernelEquiv
-import Zcash.Arithmetic.ScalarInvDft
-import Zcash.Arithmetic.VestaModule
+module
+
+public import Zcash.Arithmetic.NatKernelEquiv
+public import Zcash.Arithmetic.ScalarInvDft
+public import Zcash.Arithmetic.VestaModule
+
+@[expose] public section
 
 /-!
 # The fast Lagrange commitment

@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.DeployedRuntime
-import Zcash.Snark.Soundness.FiatShamir.PinnedSqueeze
+module
+
+public import Zcash.Snark.Soundness.Composition.DeployedRuntime
+public import Zcash.Snark.Soundness.FiatShamir.PinnedSqueeze
+
+@[expose] public section
 
 /-!
 # The prefixed `x` squeeze

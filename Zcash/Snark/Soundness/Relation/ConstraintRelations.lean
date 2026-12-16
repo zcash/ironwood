@@ -1,10 +1,14 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Snark.Soundness.Relation.KnowledgeSoundness
-import Zcash.Snark.Soundness.Argument.PermutationRows
-import Zcash.Snark.Soundness.Argument.LookupAssembly
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Snark.Soundness.Relation.KnowledgeSoundness
+public import Zcash.Snark.Soundness.Argument.PermutationRows
+public import Zcash.Snark.Soundness.Argument.LookupAssembly
+
+@[expose] public section
 
 /-!
 # What the capstone's satisfaction predicate actually says

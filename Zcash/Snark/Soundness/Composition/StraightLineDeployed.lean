@@ -1,7 +1,11 @@
-import Zcash.Snark.Soundness.AGM.DirectX4Columns
-import Zcash.Snark.Soundness.AGM.StraightLinePinnedRoots
-import Zcash.Snark.Soundness.Composition.DeployedRootContainment
-import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+module
+
+public import Zcash.Snark.Soundness.AGM.DirectX4Columns
+public import Zcash.Snark.Soundness.AGM.StraightLinePinnedRoots
+public import Zcash.Snark.Soundness.Composition.DeployedRootContainment
+public import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+
+@[expose] public section
 
 /-!
 # Straight-line AGM composition through deployed multiopen decoding

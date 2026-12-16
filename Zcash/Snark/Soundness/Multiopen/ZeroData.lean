@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Deployed.Verification
+module
+
+public import Zcash.Snark.Soundness.Deployed.Verification
+
+@[expose] public section
 
 /-!
 # Zero-data multiopen assembly

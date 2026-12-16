@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.FiatShamir.Adversary.Adaptive
+module
+
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.Adaptive
+
+@[expose] public section
 
 /-!
 # Reduce an unbounded oracle domain to finite support

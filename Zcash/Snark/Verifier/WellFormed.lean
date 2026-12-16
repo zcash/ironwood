@@ -1,4 +1,8 @@
-import Zcash.Snark.Verifier.Key
+module
+
+public import Zcash.Snark.Verifier.Key
+
+@[expose] public section
 
 /-! # Structural laws of a verifying key
 

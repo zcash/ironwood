@@ -1,6 +1,10 @@
-import Zcash.Common.Satisfying
-import Zcash.Security.Ledger.SinsemillaDLR
-import Zcash.Snark.Soundness.Action.AdaptiveStatementKnowledge
+module
+
+public import Zcash.Common.Satisfying
+public import Zcash.Security.Ledger.SinsemillaDLR
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementKnowledge
+
+@[expose] public section
 
 /-!
 # The bundle-level Action-to-ledger bridge

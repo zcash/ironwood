@@ -1,12 +1,16 @@
-import Zcash.Snark.Fixtures.SingleAction.Honest.StaticChecks
-import Zcash.Snark.Soundness.Composition.ScheduleBudget
-import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
-import Zcash.Snark.Soundness.AGM.StraightLineOrchardConsensusBounds
-import Zcash.Snark.Keygen.Certificate
-import Zcash.Snark.Soundness.Action.StraightLineEvent
-import Zcash.Snark.Soundness.Action.StraightLineBudgets
-import Zcash.Snark.Soundness.Action.AdaptiveStatementProfile
-import Zcash.Snark.Soundness.Action.AdaptiveStatementReads
+module
+
+public import Zcash.Snark.Fixtures.SingleAction.Honest.StaticChecks
+public import Zcash.Snark.Soundness.Composition.ScheduleBudget
+public import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
+public import Zcash.Snark.Soundness.AGM.StraightLineOrchardConsensusBounds
+public import Zcash.Snark.Keygen.Certificate
+public import Zcash.Snark.Soundness.Action.StraightLineEvent
+public import Zcash.Snark.Soundness.Action.StraightLineBudgets
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementProfile
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementReads
+
+@[expose] public section
 
 /-!
 # The base of the Action capstone chain

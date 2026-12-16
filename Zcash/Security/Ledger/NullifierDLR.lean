@@ -1,9 +1,13 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Security.Ledger.Spendability
-import Zcash.Security.Ledger.NoteCommitDLR
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Security.Ledger.Spendability
+public import Zcash.Security.Ledger.NoteCommitDLR
+
+@[expose] public section
 
 /-!
 # The Orchard-protocol nullifier collision computes a discrete-log relation

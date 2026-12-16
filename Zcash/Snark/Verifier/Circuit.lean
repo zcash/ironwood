@@ -1,5 +1,9 @@
-import Zcash.Snark.Verifier.ConstraintSystem
-import Zcash.Circuits.Integration.VerifierCS
+module
+
+public import Zcash.Snark.Verifier.ConstraintSystem
+public import Zcash.Circuits.Integration.VerifierCS
+
+@[expose] public section
 
 /-!
 # Verifier circuit compatibility import

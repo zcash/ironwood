@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.DeployedRootSets
+module
+
+public import Zcash.Snark.Soundness.AGM.DeployedRootSets
+
+@[expose] public section
 
 /-!
 # Deterministic deployed decode outside the explicit AGM root sets

@@ -1,6 +1,10 @@
-import Mathlib.Probability.Distributions.Uniform
-import CompElliptic.Hashing.TwoTermUniformity
-import Zcash.Common.Oracle.Model
+module
+
+public import Mathlib.Probability.Distributions.Uniform
+public import CompElliptic.Hashing.TwoTermUniformity
+public import Zcash.Common.Oracle.Model
+
+@[expose] public section
 
 /-!
 # The fibre sampler and the single-query bias

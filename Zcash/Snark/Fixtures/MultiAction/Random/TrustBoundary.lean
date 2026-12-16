@@ -1,12 +1,27 @@
-import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
-import Zcash.Snark.Fixtures.MultiAction.Random.Faithfulness
-import Zcash.Snark.Fixtures.MultiAction.Random.Negative
-import Zcash.Snark.Fixtures.MultiAction.Random.Boundary
-import Zcash.Snark.Fixtures.MultiAction.Random.Epsilon
-import Zcash.Snark.Fixtures.PostNu63Random
-import Zcash.Snark.Fixtures.MultiAction.Random.Transcript
-import Zcash.Snark.Fixtures.MultiAction.Random.ProofBytes
-import Zcash.Meta.AxiomCheck
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
+public import Zcash.Snark.Fixtures.MultiAction.Random.Faithfulness
+public import Zcash.Snark.Fixtures.MultiAction.Random.Negative
+public import Zcash.Snark.Fixtures.MultiAction.Random.Boundary
+public import Zcash.Snark.Fixtures.MultiAction.Random.Epsilon
+public import Zcash.Snark.Fixtures.PostNu63Random
+public import Zcash.Snark.Fixtures.MultiAction.Random.Transcript
+public import Zcash.Snark.Fixtures.MultiAction.Random.ProofBytes
+public import Zcash.Meta.AxiomCheck
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.Faithfulness
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.Negative
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.Boundary
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.Epsilon
+public meta import Zcash.Snark.Fixtures.PostNu63Random
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.Transcript
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.ProofBytes
+public meta import Zcash.Meta.AxiomCheck
+
+@[expose] public section
 
 /-!
 # Checked trust boundary of the random two-action fixture

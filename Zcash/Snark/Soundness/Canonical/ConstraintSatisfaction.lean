@@ -1,10 +1,14 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Snark.Soundness.Constraint.Constraints
-import Zcash.Snark.Soundness.Constraint.FoldSplit
-import Zcash.Snark.Soundness.Relation.KnowledgeSoundness
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Snark.Soundness.Constraint.Constraints
+public import Zcash.Snark.Soundness.Constraint.FoldSplit
+public import Zcash.Snark.Soundness.Relation.KnowledgeSoundness
+
+@[expose] public section
 
 /-!
 # The full polynomial constraint system, by argument

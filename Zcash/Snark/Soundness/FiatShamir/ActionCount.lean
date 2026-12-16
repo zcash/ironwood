@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.FiatShamir.Ordering
-import Zcash.Snark.Verifier.Transcript
+module
+
+public import Zcash.Snark.Soundness.FiatShamir.Ordering
+public import Zcash.Snark.Verifier.Transcript
+
+@[expose] public section
 
 /-!
 # Fiat–Shamir separation across action counts

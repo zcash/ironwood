@@ -1,7 +1,11 @@
-import Zcash.Snark.Soundness.AGM.CostedOracle
-import Zcash.Snark.Soundness.Action.AdaptiveStatementCached
-import Zcash.Snark.Soundness.Action.AdaptiveStatementReads
-import Zcash.Snark.Soundness.Composition.AssembleGroupCost
+module
+
+public import Zcash.Snark.Soundness.AGM.CostedOracle
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementCached
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementReads
+public import Zcash.Snark.Soundness.Composition.AssembleGroupCost
+
+@[expose] public section
 
 /-!
 # Certified adaptive-statement work accounting

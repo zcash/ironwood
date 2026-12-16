@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Constraint.ConstraintCore
-import Zcash.Snark.Soundness.Constraint.Constraints
-import Zcash.Snark.Verifier.QueryCommitment
+module
+
+public import Zcash.Snark.Soundness.Constraint.ConstraintCore
+public import Zcash.Snark.Soundness.Constraint.Constraints
+public import Zcash.Snark.Verifier.QueryCommitment
+
+@[expose] public section
 
 /-!
 # Deterministic constraint routing

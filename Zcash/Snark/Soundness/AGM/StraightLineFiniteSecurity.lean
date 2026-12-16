@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.StraightLineConstraint
-import Zcash.Snark.Soundness.Composition.DirectPathCost
+module
+
+public import Zcash.Snark.Soundness.Composition.StraightLineConstraint
+public import Zcash.Snark.Soundness.Composition.DirectPathCost
+
+@[expose] public section
 
 /-!
 # Finite-security profiles for the primary straight-line AGM reduction

@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.AGM.StraightLineIpa
-import Zcash.Snark.Soundness.Composition.DeployedRuntime
-import Zcash.Snark.Soundness.FiatShamir.PinnedRoots
+module
+
+public import Zcash.Snark.Soundness.AGM.StraightLineIpa
+public import Zcash.Snark.Soundness.Composition.DeployedRuntime
+public import Zcash.Snark.Soundness.FiatShamir.PinnedRoots
+
+@[expose] public section
 
 /-!
 # Pinned IPA-round roots for the straight-line AGM extractor

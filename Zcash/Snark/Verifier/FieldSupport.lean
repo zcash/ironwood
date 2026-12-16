@@ -1,5 +1,9 @@
-import Zcash.Snark.Verifier.Key
-import Clean.Utils.FieldDomainParams
+module
+
+public import Zcash.Snark.Verifier.Key
+public import Clean.Utils.FieldDomainParams
+
+@[expose] public section
 
 /-! # Field support for verifying keys
 

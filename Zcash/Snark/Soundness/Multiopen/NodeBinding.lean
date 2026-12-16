@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Multiopen.ValueCheckDeployed
+module
+
+public import Zcash.Snark.Soundness.Multiopen.ValueCheckDeployed
+
+@[expose] public section
 
 /-!
 # Deployed multiopen algebra

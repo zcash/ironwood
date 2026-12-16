@@ -1,11 +1,24 @@
-import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
-import Zcash.Arithmetic.Domain
-import Zcash.Snark.Keygen.Pipeline
-import Zcash.Circuits.Action.Shape
-import Zcash.Circuits.Action.Shape.PlannerTrace
-import Zcash.Circuits.Action.TopLevel
-import Clean.Halo2.TopLevel
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+public import Zcash.Arithmetic.Domain
+public import Zcash.Snark.Keygen.Pipeline
+public import Zcash.Circuits.Action.Shape
+public import Zcash.Circuits.Action.Shape.PlannerTrace
+public import Zcash.Circuits.Action.TopLevel
+public import Clean.Halo2.TopLevel
+public import Mathlib.Util.AssertNoSorry
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+public meta import Zcash.Arithmetic.Domain
+public meta import Zcash.Snark.Keygen.Pipeline
+public meta import Zcash.Circuits.Action.Shape
+public meta import Zcash.Circuits.Action.Shape.PlannerTrace
+public meta import Zcash.Circuits.Action.TopLevel
+public meta import Clean.Halo2.TopLevel
+
+@[expose] public section
 
 /-!
 # VK equality: the capture is the derived Action circuit

@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.AGM.ZeroFamilyRoots
-import Zcash.Snark.Soundness.Composition.StraightLineWitness
+module
+
+public import Zcash.Snark.Soundness.AGM.ZeroFamilyRoots
+public import Zcash.Snark.Soundness.Composition.StraightLineWitness
+
+@[expose] public section
 
 /-!
 # The straight-line deployed interface, inhabited with live IPA rounds

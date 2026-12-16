@@ -1,7 +1,11 @@
-import Zcash.Snark.Soundness.Constraint.FoldSplit
-import Zcash.Snark.Soundness.Pricing.GoodChallenge
-import Zcash.Snark.Soundness.Canonical.LookupRows
-import Zcash.Common.RelationWitness
+module
+
+public import Zcash.Snark.Soundness.Constraint.FoldSplit
+public import Zcash.Snark.Soundness.Pricing.GoodChallenge
+public import Zcash.Snark.Soundness.Canonical.LookupRows
+public import Zcash.Common.RelationWitness
+
+@[expose] public section
 
 /-!
 # Tuple compression and finite collision families

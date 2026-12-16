@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.AGM.DecodeToOpened
-import Zcash.Snark.Soundness.Composition.StraightLineDecodeSupply
-import Zcash.Snark.Soundness.Circuit.Terminal
+module
+
+public import Zcash.Snark.Soundness.AGM.DecodeToOpened
+public import Zcash.Snark.Soundness.Composition.StraightLineDecodeSupply
+public import Zcash.Snark.Soundness.Circuit.Terminal
+
+@[expose] public section
 
 /-!
 # Straight-line terminal for any top-level circuit

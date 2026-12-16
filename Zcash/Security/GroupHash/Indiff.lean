@@ -1,9 +1,13 @@
-import CompElliptic.Hashing.PastaSSWU
-import CompElliptic.Hashing.SignedLift
-import CompElliptic.Hashing.WellDistributed
-import Zcash.Security.GroupHash.Pasta
-import Zcash.Security.GroupHash.Sampler
-import Zcash.Common.Oracle.Hybrid
+module
+
+public import CompElliptic.Hashing.PastaSSWU
+public import CompElliptic.Hashing.SignedLift
+public import CompElliptic.Hashing.WellDistributed
+public import Zcash.Security.GroupHash.Pasta
+public import Zcash.Security.GroupHash.Sampler
+public import Zcash.Common.Oracle.Hybrid
+
+@[expose] public section
 
 /-!
 # Indifferentiability of the group hash from a random oracle, one-oracle form

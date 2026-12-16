@@ -1,10 +1,14 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Security.Ledger.Statement
-import Zcash.Security.Ledger.Pool
-import Zcash.Security.Ledger.SinsemillaDLR
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Security.Ledger.Statement
+public import Zcash.Security.Ledger.Pool
+public import Zcash.Security.Ledger.SinsemillaDLR
+
+@[expose] public section
 
 /-!
 # The Orchard-protocol note-commitment break computes a discrete-log relation

@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementSemantic
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementSemantic
+
+@[expose] public section
 
 /-!
 # Complete semantic terminal for adaptive Action statements

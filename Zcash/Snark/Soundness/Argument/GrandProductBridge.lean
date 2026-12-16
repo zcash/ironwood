@@ -1,14 +1,18 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Set
-import CompPoly.Bivariate.ToPoly
-import Zcash.Snark.Soundness.Argument.GrandProduct
-import Zcash.Snark.Soundness.Argument.RunningProduct
-import Zcash.Snark.Soundness.Argument.Permutation
-import Zcash.Snark.Soundness.Argument.PermutationConstruction
-import Zcash.Snark.Soundness.Constraint.Constraints
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Set
+public import CompPoly.Bivariate.ToPoly
+public import Zcash.Snark.Soundness.Argument.GrandProduct
+public import Zcash.Snark.Soundness.Argument.RunningProduct
+public import Zcash.Snark.Soundness.Argument.Permutation
+public import Zcash.Snark.Soundness.Argument.PermutationConstruction
+public import Zcash.Snark.Soundness.Constraint.Constraints
+
+@[expose] public section
 
 /-!
 # From the verifier's product check to the multiset identity

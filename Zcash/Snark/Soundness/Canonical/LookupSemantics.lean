@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Canonical.LookupInstantiation
-import Zcash.Snark.Soundness.Canonical.DomainSelectors
+module
+
+public import Zcash.Snark.Soundness.Canonical.LookupInstantiation
+public import Zcash.Snark.Soundness.Canonical.DomainSelectors
+
+@[expose] public section
 
 /-!
 # Semantic endpoint for resolver-backed lookup constraints

@@ -1,6 +1,10 @@
-import Zcash.Circuits.Integration.PolynomialEnvironment
-import Zcash.Common.ListChunks
-import Zcash.Snark.Keygen.Pipeline
+module
+
+public import Zcash.Circuits.Integration.PolynomialEnvironment
+public import Zcash.Common.ListChunks
+public import Zcash.Snark.Keygen.Pipeline
+
+@[expose] public section
 
 /-!
 # Permutation compiler round trips

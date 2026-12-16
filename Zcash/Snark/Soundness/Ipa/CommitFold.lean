@@ -1,10 +1,14 @@
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Snark.Soundness.Ipa.InnerProduct
-import Zcash.Common.DiscreteLogRelation
+module
+
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Snark.Soundness.Ipa.InnerProduct
+public import Zcash.Common.DiscreteLogRelation
+
+@[expose] public section
 
 /-!
 # The commitment respects the IPA round fold

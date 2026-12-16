@@ -1,8 +1,12 @@
-import CompElliptic.Curves.Pasta
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
-import Zcash.Arithmetic.Field
-import Clean.Utils.FieldDomainParams
-import Mathlib.Tactic.NormNum.Parity
+module
+
+public import CompElliptic.Curves.Pasta
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Zcash.Arithmetic.Field
+public import Clean.Utils.FieldDomainParams
+public import Mathlib.Tactic.NormNum.Parity
+
+@[expose] public section
 
 /-!
 # Evaluation-domain scalars (pasta `Fp` constants and facts)

@@ -1,9 +1,13 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.AGM.DeployedRootDecode
-import Zcash.Snark.Soundness.AGM.OnlineMembers
-import Zcash.Snark.Soundness.AGM.ShiftRecovery
-import Zcash.Snark.Soundness.Composition.DeployedRuntime
-import Zcash.Snark.Soundness.FiatShamir.PinnedRoots
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.AGM.DeployedRootDecode
+public import Zcash.Snark.Soundness.AGM.OnlineMembers
+public import Zcash.Snark.Soundness.AGM.ShiftRecovery
+public import Zcash.Snark.Soundness.Composition.DeployedRuntime
+public import Zcash.Snark.Soundness.FiatShamir.PinnedRoots
+
+@[expose] public section
 
 /-!
 # The deployed pinned AGM root family

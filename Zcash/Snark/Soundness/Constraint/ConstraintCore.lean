@@ -1,6 +1,10 @@
-import Zcash.Common.CPolynomial
-import Zcash.Snark.Soundness.Multiopen.Deployed
-import Zcash.Snark.Verifier.QueryCommitment
+module
+
+public import Zcash.Common.CPolynomial
+public import Zcash.Snark.Soundness.Multiopen.Deployed
+public import Zcash.Snark.Verifier.QueryCommitment
+
+@[expose] public section
 
 /-!
 # Deterministic constraint identities

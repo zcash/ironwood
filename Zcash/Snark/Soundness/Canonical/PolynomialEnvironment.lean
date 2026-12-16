@@ -1,5 +1,9 @@
-import Mathlib.LinearAlgebra.Lagrange
-import Zcash.Snark.Soundness.Constraint.Constraints
+module
+
+public import Mathlib.LinearAlgebra.Lagrange
+public import Zcash.Snark.Soundness.Constraint.Constraints
+
+@[expose] public section
 
 /-!
 # Canonical row polynomials on the `ω` domain

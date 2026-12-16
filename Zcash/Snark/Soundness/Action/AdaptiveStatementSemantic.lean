@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementSurfaces
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementSurfaces
+
+@[expose] public section
 
 /-!
 # Semantic bridge for adaptive Action statements

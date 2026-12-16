@@ -1,9 +1,13 @@
-import Zcash.Common.Oracle.OracleComp
-import Zcash.Snark.Soundness.FiatShamir.Adversary.Adaptive
-import Zcash.Snark.Soundness.FiatShamir.Adversary.PreIpa
-import Zcash.Snark.Soundness.FiatShamir.Adversary.DomainReduction
-import Zcash.Snark.Soundness.FiatShamir.Adversary.Algebraic
-import Zcash.Snark.Soundness.FiatShamir.Adversary.Provenance
+module
+
+public import Zcash.Common.Oracle.OracleComp
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.Adaptive
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.PreIpa
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.DomainReduction
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.Algebraic
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.Provenance
+
+@[expose] public section
 
 /-!
 # Fiat–Shamir adversary and extraction

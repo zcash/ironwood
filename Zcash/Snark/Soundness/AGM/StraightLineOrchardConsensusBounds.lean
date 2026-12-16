@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.OrchardConsensusBounds
-import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
+module
+
+public import Zcash.Snark.Soundness.Composition.OrchardConsensusBounds
+public import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
+
+@[expose] public section
 
 /-!
 # Consensus-maximum concrete inputs for the primary straight-line AGM capstone

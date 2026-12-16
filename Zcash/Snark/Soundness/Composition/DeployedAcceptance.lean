@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.Bridge
-import Zcash.Snark.Soundness.Multiopen.Deployed
+module
+
+public import Zcash.Snark.Soundness.Composition.Bridge
+public import Zcash.Snark.Soundness.Multiopen.Deployed
+
+@[expose] public section
 
 /-!
 # Acceptance at the deployed verifier decision

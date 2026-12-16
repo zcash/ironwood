@@ -1,7 +1,11 @@
-import Zcash.Circuits.Action.FieldSupport
-import Zcash.Snark.Soundness.AGM.DecodeToOpened
-import Zcash.Snark.Soundness.Composition.StraightLineDecodeSupply
-import Zcash.Snark.Soundness.StraightLine.Terminal
+module
+
+public import Zcash.Circuits.Action.FieldSupport
+public import Zcash.Snark.Soundness.AGM.DecodeToOpened
+public import Zcash.Snark.Soundness.Composition.StraightLineDecodeSupply
+public import Zcash.Snark.Soundness.StraightLine.Terminal
+
+@[expose] public section
 
 /-!
 # The rewind-free decode at the Action terminal

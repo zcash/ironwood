@@ -1,4 +1,8 @@
-import Zcash.Snark.Verifier.FiatShamir
+module
+
+public import Zcash.Snark.Verifier.FiatShamir
+
+@[expose] public section
 
 /-!
 # Parametric verifier schedule obligations

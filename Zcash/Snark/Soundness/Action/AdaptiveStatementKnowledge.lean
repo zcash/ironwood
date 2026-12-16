@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementEvent
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementEvent
+
+@[expose] public section
 
 /-!
 # Adaptive-statement Action knowledge soundness

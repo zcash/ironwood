@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.StraightLineDeployed
-import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+module
+
+public import Zcash.Snark.Soundness.Composition.StraightLineDeployed
+public import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+
+@[expose] public section
 
 /-!
 # Straight-line AGM composition through the deployed constraint relation

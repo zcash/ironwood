@@ -1,7 +1,11 @@
-import Clean.Halo2.Compiler.FieldSupport
-import Zcash.Circuits.Integration.PolynomialEnvironment
-import Zcash.Snark.Keygen.Pipeline
-import Zcash.Common.Satisfying
+module
+
+public import Clean.Halo2.Compiler.FieldSupport
+public import Zcash.Circuits.Integration.PolynomialEnvironment
+public import Zcash.Snark.Keygen.Pipeline
+public import Zcash.Common.Satisfying
+
+@[expose] public section
 
 /-! # Encoding compiled fixed values and public inputs in polynomial assignments
 

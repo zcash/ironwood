@@ -1,6 +1,15 @@
-import Zcash.Snark.Fixtures.SingleAction.Random.FiatShamir
-import Zcash.Snark.Verifier.KeyDigest
-import Zcash.Snark.Verifier.Transcript
+module
+
+public import Zcash.Snark.Fixtures.SingleAction.Random.FiatShamir
+public import Zcash.Snark.Verifier.KeyDigest
+public import Zcash.Snark.Verifier.Transcript
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.SingleAction.Random.FiatShamir
+public meta import Zcash.Snark.Verifier.KeyDigest
+public meta import Zcash.Snark.Verifier.Transcript
+
+@[expose] public section
 
 /-!
 # Byte-level Fiat–Shamir check for the random single-action capture

@@ -1,6 +1,10 @@
-import Zcash.Circuits.Action.Spec
-import Zcash.Circuits.Specs.Pallas
-import Zcash.Security.Ledger.Pool
+module
+
+public import Zcash.Circuits.Action.Spec
+public import Zcash.Circuits.Specs.Pallas
+public import Zcash.Security.Ledger.Pool
+
+@[expose] public section
 
 /-!
 # The post-NU6.3 Action-to-ledger refinement boundary

@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementKnowledge
-import Zcash.Snark.Soundness.Composition.AssembleGroupCost
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementKnowledge
+public import Zcash.Snark.Soundness.Composition.AssembleGroupCost
+
+@[expose] public section
 
 /-!
 # Adaptive-statement finite-security profile

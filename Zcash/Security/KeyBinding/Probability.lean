@@ -1,7 +1,11 @@
-import Zcash.Common.UniformMeasure
-import Zcash.Security.KeyBinding.Basic
-import Zcash.Security.Common.Birthday
-import Zcash.Common.Oracle.OracleComp
+module
+
+public import Zcash.Common.UniformMeasure
+public import Zcash.Security.KeyBinding.Basic
+public import Zcash.Security.Common.Birthday
+public import Zcash.Common.Oracle.OracleComp
+
+@[expose] public section
 
 /-!
 # Key binding in the whole-table random-oracle model

@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Composition.ActionBudget
+module
+
+public import Zcash.Snark.Soundness.Composition.ActionBudget
+
+@[expose] public section
 
 /-!
 # Group-operation cost of the assembled fingerprint MSM

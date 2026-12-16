@@ -1,7 +1,11 @@
-import Zcash.Snark.Keygen.Pipeline
-import Zcash.Snark.Soundness.Canonical.ConstraintModel
-import Zcash.Circuits.Integration.PermutationCompiler
-import Zcash.Circuits.Integration.Assignment
+module
+
+public import Zcash.Snark.Keygen.Pipeline
+public import Zcash.Snark.Soundness.Canonical.ConstraintModel
+public import Zcash.Circuits.Integration.PermutationCompiler
+public import Zcash.Circuits.Integration.Assignment
+
+@[expose] public section
 
 /-!
 # Circuit-derived canonical constraint models

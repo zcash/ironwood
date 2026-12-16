@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.AGM.AlgebraicUnbatch
-import Zcash.Snark.Soundness.Multiopen.NodeBinding
+module
+
+public import Zcash.Snark.Soundness.AGM.AlgebraicUnbatch
+public import Zcash.Snark.Soundness.Multiopen.NodeBinding
+
+@[expose] public section
 
 /-!
 # Rewind-free value unbatching for multiopen

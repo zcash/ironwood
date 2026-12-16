@@ -1,7 +1,11 @@
-import CompElliptic.Curves.Pasta.Fast.Projective
-import Mathlib.Algebra.Module.ZMod
-import Zcash.Arithmetic.Field
-import CompElliptic.Curves.PastaOrder
+module
+
+public import CompElliptic.Curves.Pasta.Fast.Projective
+public import Mathlib.Algebra.Module.ZMod
+public import Zcash.Arithmetic.Field
+public import CompElliptic.Curves.PastaOrder
+
+@[expose] public section
 
 /-!
 # The Vesta curve as an `Fp`-module, as a plain `def`

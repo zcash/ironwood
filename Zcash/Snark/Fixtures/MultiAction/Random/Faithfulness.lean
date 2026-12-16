@@ -1,4 +1,11 @@
-import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
+
+@[expose] public section
 
 /-!
 # Shape and VK faithfulness checks for the random two-action capture

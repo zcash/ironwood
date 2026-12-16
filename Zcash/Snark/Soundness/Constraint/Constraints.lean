@@ -1,12 +1,16 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Arithmetic
-import Zcash.Common.CPolynomial
-import Zcash.Snark.Verifier.Expressions
-import Zcash.Snark.Verifier.Assemble
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Arithmetic
+public import Zcash.Common.CPolynomial
+public import Zcash.Snark.Verifier.Expressions
+public import Zcash.Snark.Verifier.Assemble
+
+@[expose] public section
 
 /-!
 # The constraint layer: Schwartz–Zippel soundness of the vanishing check

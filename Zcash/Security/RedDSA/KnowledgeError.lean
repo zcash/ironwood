@@ -1,6 +1,10 @@
-import Zcash.Common.RelationProbabilityCoins
-import Zcash.Security.RedDSA.Extraction
-import Zcash.Snark.Soundness.AGM.AdaptiveOnline
+module
+
+public import Zcash.Common.RelationProbabilityCoins
+public import Zcash.Security.RedDSA.Extraction
+public import Zcash.Snark.Soundness.AGM.AdaptiveOnline
+
+@[expose] public section
 
 /-!
 # The binding-signature knowledge error: κ ≤ (qH+1)/|F| + (ε_DL + 1/|F|)

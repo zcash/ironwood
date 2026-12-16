@@ -1,5 +1,9 @@
-import Zcash.Snark.Fixtures.MultiAction.Honest.StaticChecks
-import Zcash.Snark.Soundness.Composition.ZeroStraightLine
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Honest.StaticChecks
+public import Zcash.Snark.Soundness.Composition.ZeroStraightLine
+
+@[expose] public section
 
 /-!
 # Captured-data straight-line interface test, with eleven live IPA rounds

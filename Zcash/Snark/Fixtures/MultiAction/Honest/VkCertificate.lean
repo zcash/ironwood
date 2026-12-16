@@ -1,9 +1,13 @@
-import Zcash.Snark.Keygen.Certificate
-import Zcash.Snark.Fixtures.MultiAction.Honest.Fixture
-import Zcash.Snark.Fixtures.PostNu63
-import Zcash.Circuits.Action.FieldSupport
-import Zcash.Circuits.Integration.PermutationCompiler
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Snark.Keygen.Certificate
+public import Zcash.Snark.Fixtures.MultiAction.Honest.Fixture
+public import Zcash.Snark.Fixtures.PostNu63
+public import Zcash.Circuits.Action.FieldSupport
+public import Zcash.Circuits.Integration.PermutationCompiler
+public import Mathlib.Util.AssertNoSorry
+
+@[expose] public section
 
 /-!
 # The multi-action verifying key, certified derived

@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Canonical.PolynomialEnvironment
+module
+
+public import Zcash.Snark.Soundness.Canonical.PolynomialEnvironment
+
+@[expose] public section
 
 /-!
 # Canonical evaluation-domain selector polynomials

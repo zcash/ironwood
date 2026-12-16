@@ -1,5 +1,9 @@
-import Zcash.Snark.Capstones.Action.Base
-import Zcash.Circuits.Action.Shape.PlannerTrace
+module
+
+public import Zcash.Snark.Capstones.Action.Base
+public import Zcash.Circuits.Action.Shape.PlannerTrace
+
+@[expose] public section
 
 /-!
 # The captured checks, scalars, and schedule at the derived key

@@ -1,4 +1,8 @@
-import Zcash.Snark.Core.Shape
+module
+
+public import Zcash.Snark.Core.Shape
+
+@[expose] public section
 
 /-!
 # The proof string as opaque field and group elements

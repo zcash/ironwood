@@ -1,5 +1,9 @@
-import Zcash.Common.Oracle.Model
-import Zcash.Common.Oracle.OracleComp
+module
+
+public import Zcash.Common.Oracle.Model
+public import Zcash.Common.Oracle.OracleComp
+
+@[expose] public section
 
 /-!
 # Adaptive challenge-law hybrids

@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.DeployedMultiopen
+module
+
+public import Zcash.Snark.Soundness.AGM.DeployedMultiopen
+
+@[expose] public section
 
 /-!
 # AGM unbatching for deployed within-set `x₁` compression

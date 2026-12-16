@@ -1,6 +1,10 @@
-import CompElliptic.Curves.Pasta.Fast.Projective
-import CompElliptic.Curves.Pasta.Fast.MsmProj
-import Zcash.Arithmetic.NatKernel
+module
+
+public import CompElliptic.Curves.Pasta.Fast.Projective
+public import CompElliptic.Curves.Pasta.Fast.MsmProj
+public import Zcash.Arithmetic.NatKernel
+
+@[expose] public section
 
 /-!
 # The `Nat` kernel is the proven projective arithmetic

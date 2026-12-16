@@ -1,7 +1,17 @@
-import Zcash.Snark.Fixtures.SingleAction.Random.Fixture
-import Zcash.Snark.Fixtures.SingleAction.Random.Negative
-import Zcash.Snark.Fingerprint.Rational.Capstone
-import Zcash.Snark.Fingerprint.Epsilon
+module
+
+public import Zcash.Snark.Fixtures.SingleAction.Random.Fixture
+public import Zcash.Snark.Fixtures.SingleAction.Random.Negative
+public import Zcash.Snark.Fingerprint.Rational.Capstone
+public import Zcash.Snark.Fingerprint.Epsilon
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.SingleAction.Random.Fixture
+public meta import Zcash.Snark.Fixtures.SingleAction.Random.Negative
+public meta import Zcash.Snark.Fingerprint.Rational.Capstone
+public meta import Zcash.Snark.Fingerprint.Epsilon
+
+@[expose] public section
 
 /-!
 # ε at the random single-action capture

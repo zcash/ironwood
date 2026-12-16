@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Action.StraightLineTerminal
-import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
-import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
+module
+
+public import Zcash.Snark.Soundness.Action.StraightLineTerminal
+public import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
+public import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
+
+@[expose] public section
 
 /-!
 # Action knowledge soundness as priced straight-line events

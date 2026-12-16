@@ -1,4 +1,8 @@
-import Mathlib.Probability.Distributions.Uniform
+module
+
+public import Mathlib.Probability.Distributions.Uniform
+
+@[expose] public section
 
 /-!
 # One-sided bias interfaces for oracle experiments

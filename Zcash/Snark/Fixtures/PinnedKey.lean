@@ -1,5 +1,13 @@
-import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
-import Zcash.Snark.Verifier.KeyDigest
+module
+
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+public import Zcash.Snark.Verifier.KeyDigest
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+public meta import Zcash.Snark.Verifier.KeyDigest
+
+@[expose] public section
 
 /-!
 # The pinned key description, read back against the captured key

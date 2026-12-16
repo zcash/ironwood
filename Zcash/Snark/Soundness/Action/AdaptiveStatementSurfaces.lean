@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementTerminal
-import Zcash.Snark.Soundness.AGM.AdaptiveIpaSurfaces
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementTerminal
+public import Zcash.Snark.Soundness.AGM.AdaptiveIpaSurfaces
+
+@[expose] public section
 
 /-!
 # Statistical surfaces for adaptive Action statements

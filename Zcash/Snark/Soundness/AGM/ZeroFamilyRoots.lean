@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.ZeroFamily
+module
+
+public import Zcash.Snark.Soundness.AGM.ZeroFamily
+
+@[expose] public section
 
 /-!
 # The zero family's deployed root layer

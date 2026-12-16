@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
-import Zcash.Snark.Soundness.Pricing.DegreeWalk
+module
+
+public import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+public import Zcash.Snark.Soundness.Pricing.DegreeWalk
+
+@[expose] public section
 
 /-!
 # Pricing the deployed `x`-squeeze schedule

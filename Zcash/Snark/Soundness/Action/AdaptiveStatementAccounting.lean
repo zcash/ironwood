@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementModel
-import Zcash.Snark.Soundness.Action.AdaptiveSurfaces
-import Zcash.Snark.Soundness.AGM.AdaptiveOnline
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementModel
+public import Zcash.Snark.Soundness.Action.AdaptiveSurfaces
+public import Zcash.Snark.Soundness.AGM.AdaptiveOnline
+
+@[expose] public section
 
 /-!
 # Adaptive-statement query accounting

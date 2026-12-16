@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Pricing.ChallengePricing
-import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
-import Zcash.Snark.Soundness.Composition.StraightLineConstraint
+module
+
+public import Zcash.Snark.Soundness.Pricing.ChallengePricing
+public import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
+public import Zcash.Snark.Soundness.Composition.StraightLineConstraint
+
+@[expose] public section
 
 /-!
 # The semantic challenge remainder

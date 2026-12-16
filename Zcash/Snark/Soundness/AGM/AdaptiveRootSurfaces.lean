@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.AGM.AdaptiveSurfaces
-import Zcash.Snark.Soundness.AGM.DirectX4Columns
-import Zcash.Snark.Soundness.AGM.StraightLinePinnedRoots
+module
+
+public import Zcash.Snark.Soundness.AGM.AdaptiveSurfaces
+public import Zcash.Snark.Soundness.AGM.DirectX4Columns
+public import Zcash.Snark.Soundness.AGM.StraightLinePinnedRoots
+
+@[expose] public section
 
 /-!
 # Direct root surfaces for arbitrary adaptive online-AGM adversaries

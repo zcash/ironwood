@@ -1,8 +1,12 @@
-import Zcash.Snark.Soundness.Multiopen.RowBinding
-import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Keygen.Lagrange
-import Zcash.Snark.Soundness.Canonical.PermutationSemantics
+module
+
+public import Zcash.Snark.Soundness.Multiopen.RowBinding
+public import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Keygen.Lagrange
+public import Zcash.Snark.Soundness.Canonical.PermutationSemantics
+
+@[expose] public section
 
 /-!
 # σ-column commitment provenance

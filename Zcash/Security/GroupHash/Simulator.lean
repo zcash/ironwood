@@ -1,4 +1,8 @@
-import Zcash.Security.GroupHash.Sampler
+module
+
+public import Zcash.Security.GroupHash.Sampler
+
+@[expose] public section
 
 /-!
 # The costed rejection-sampling simulator

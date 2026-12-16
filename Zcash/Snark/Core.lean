@@ -1,4 +1,8 @@
-import Zcash.Arithmetic.Msm
+module
+
+public import Zcash.Arithmetic.Msm
+
+@[expose] public section
 
 /-!
 # Compatibility shim: `Msm` under `Zcash.Snark`

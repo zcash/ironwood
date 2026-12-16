@@ -1,15 +1,19 @@
-import Mathlib.Algebra.Field.Defs
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.NNRat.Order
-import Mathlib.Data.Nat.Choose.Cast
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Zcash.Security.Common.RandomOracle
+module
+
+public import Mathlib.Algebra.Field.Defs
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.NNRat.Order
+public import Mathlib.Data.Nat.Choose.Cast
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Zcash.Security.Common.RandomOracle
+
+@[expose] public section
 
 /-!
 # Birthday-bound counting for random-oracle ±-collisions

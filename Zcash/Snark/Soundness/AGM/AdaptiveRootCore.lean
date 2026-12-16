@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.AdaptiveRootSurfaces
+module
+
+public import Zcash.Snark.Soundness.AGM.AdaptiveRootSurfaces
+
+@[expose] public section
 
 /-!
 # Deterministic deployed-root core for adaptive online AGM

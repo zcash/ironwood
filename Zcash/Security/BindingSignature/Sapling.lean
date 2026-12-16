@@ -1,5 +1,9 @@
-import Zcash.Security.BindingSignature.Balance
-import CompElliptic.Fields.Jubjub
+module
+
+public import Zcash.Security.BindingSignature.Balance
+public import CompElliptic.Fields.Jubjub
+
+@[expose] public section
 
 /-!
 # Sapling no-overflow bound (spec §4.13)

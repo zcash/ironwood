@@ -1,11 +1,15 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Set
-import Zcash.Snark.Fingerprint.SchwartzZippel
-import Zcash.Snark.Fingerprint.Rational.Family
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Set
+public import Zcash.Snark.Fingerprint.SchwartzZippel
+public import Zcash.Snark.Fingerprint.Rational.Family
+
+@[expose] public section
 
 /-!
 # The quantified random match: ε for a competing coefficient family

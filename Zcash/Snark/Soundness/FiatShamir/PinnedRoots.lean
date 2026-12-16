@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.FiatShamir.PinnedSqueeze
+module
+
+public import Zcash.Snark.Soundness.FiatShamir.PinnedSqueeze
+
+@[expose] public section
 
 /-!
 # Additive pricing for pinned root events

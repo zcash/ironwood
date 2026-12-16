@@ -1,7 +1,11 @@
-import Mathlib.Data.List.GetD
-import Zcash.Snark.Soundness.Ipa.IpaSoundness
-import Zcash.Snark.Soundness.Ipa.Consistency
-import Zcash.Snark.Verifier.Ipa
+module
+
+public import Mathlib.Data.List.GetD
+public import Zcash.Snark.Soundness.Ipa.IpaSoundness
+public import Zcash.Snark.Soundness.Ipa.Consistency
+public import Zcash.Snark.Verifier.Ipa
+
+@[expose] public section
 
 /-!
 # The deployed flattened IPA MSM and generator fold

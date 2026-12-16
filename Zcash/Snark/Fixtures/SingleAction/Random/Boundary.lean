@@ -1,7 +1,11 @@
-import Zcash.Snark.Fixtures.SingleAction.Random.FiatShamir
-import Zcash.Snark.Fixtures.SingleAction.Random.Transcript
-import Zcash.Snark.Fixtures.SingleAction.Random.VkCertificate
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Snark.Fixtures.SingleAction.Random.FiatShamir
+public import Zcash.Snark.Fixtures.SingleAction.Random.Transcript
+public import Zcash.Snark.Fixtures.SingleAction.Random.VkCertificate
+public import Mathlib.Util.AssertNoSorry
+
+@[expose] public section
 
 /-!
 # The trust boundary at the Lean-derived key (random single-action)

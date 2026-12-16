@@ -1,17 +1,21 @@
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Set
-import Zcash.Snark.Soundness.Pricing.GoodChallenge
-import Zcash.Snark.Soundness.Constraint.FoldSplit
-import Zcash.Snark.Soundness.Argument.GrandProductBridge
-import Zcash.Snark.Soundness.Argument.LookupAssembly
-import Zcash.Snark.Soundness.Canonical.LookupSemantics
-import Zcash.Snark.Soundness.Canonical.PermutationSemantics
-import Zcash.Common.RelationWitness
+module
+
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Set
+public import Zcash.Snark.Soundness.Pricing.GoodChallenge
+public import Zcash.Snark.Soundness.Constraint.FoldSplit
+public import Zcash.Snark.Soundness.Argument.GrandProductBridge
+public import Zcash.Snark.Soundness.Argument.LookupAssembly
+public import Zcash.Snark.Soundness.Canonical.LookupSemantics
+public import Zcash.Snark.Soundness.Canonical.PermutationSemantics
+public import Zcash.Common.RelationWitness
+
+@[expose] public section
 
 /-!
 # Pricing the new challenge surfaces

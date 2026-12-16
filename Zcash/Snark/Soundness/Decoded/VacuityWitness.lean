@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Decoded.Vesta
+module
+
+public import Zcash.Snark.Soundness.Decoded.Vesta
+
+@[expose] public section
 
 /-!
 # Why the break must travel as data: the vacuity witness at Vesta
