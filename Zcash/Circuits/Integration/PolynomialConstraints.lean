@@ -305,10 +305,12 @@ theorem compressedValues
       (top.usableRowsAt top.domainExponent) row) index
   rw [top.polynomialEnvironmentOfCommitments_eq_environment urs poly proofIndex hencoding] at hproject
   constructor
-  · rw [lookupInputPolyOfResolver_eq, top.toVerifierKey_lookupInputExprs,
+  · rw [lookupInputPolyOfResolver_eq (top.toVerifierKey urs) ch poly proofIndex index,
+      top.toVerifierKey_lookupInputExprs,
       compress_eval_eq_foldPoly, eval_foldPoly_eq_compressValues,
       top.verifierCS_lookupInputExprs, rowTuple, map_eval_toExpr, hproject.1]
-  · rw [lookupTablePolyOfResolver_eq, top.toVerifierKey_lookupTableExprs,
+  · rw [lookupTablePolyOfResolver_eq (top.toVerifierKey urs) ch poly proofIndex index,
+      top.toVerifierKey_lookupTableExprs,
       compress_eval_eq_foldPoly, eval_foldPoly_eq_compressValues,
       top.verifierCS_lookupTableExprs, rowTuple, map_eval_toExpr, hproject.2]
 

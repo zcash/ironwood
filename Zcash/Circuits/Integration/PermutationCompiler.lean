@@ -79,17 +79,17 @@ theorem permutationQueryReference_coherent
   rcases column with ⟨kind, index⟩
   cases kind with
   | advice =>
-      simpa only [permutationQueryReference, PermutationColumnRef.Coherent,
-        top.toVerifierKey_adviceQueryLayout] using
-        hIndex _ _ index top.adviceQueryCount_eq_adviceQueryLayout_length hquery
+      simp only [permutationQueryReference, PermutationColumnRef.Coherent,
+        top.toVerifierKey_adviceQueryLayout]
+      exact hIndex _ _ index top.adviceQueryCount_eq_adviceQueryLayout_length hquery
   | fixed =>
-      simpa only [permutationQueryReference, PermutationColumnRef.Coherent,
-        top.toVerifierKey_fixedQueryLayout] using
-        hIndex _ _ index top.fixedQueryCount_eq_fixedQueryLayout_length hquery
+      simp only [permutationQueryReference, PermutationColumnRef.Coherent,
+        top.toVerifierKey_fixedQueryLayout]
+      exact hIndex _ _ index top.fixedQueryCount_eq_fixedQueryLayout_length hquery
   | «instance» =>
-      simpa only [permutationQueryReference, PermutationColumnRef.Coherent,
-        top.toVerifierKey_instanceQueryLayout] using
-        hIndex _ _ index top.instanceQueryCount_eq_instanceQueryLayout_length hquery
+      simp only [permutationQueryReference, PermutationColumnRef.Coherent,
+        top.toVerifierKey_instanceQueryLayout]
+      exact hIndex _ _ index top.instanceQueryCount_eq_instanceQueryLayout_length hquery
 
 /-- Every permutation reference produced by a top-level circuit's compiler is
 well-routed. No concrete-circuit certificate is required. -/
