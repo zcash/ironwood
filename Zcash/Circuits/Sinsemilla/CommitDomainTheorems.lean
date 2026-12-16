@@ -1,6 +1,10 @@
-import Zcash.Circuits.Sinsemilla.ChainTheorems
-import Zcash.Circuits.Ecc.MulFixed.Theorems
-import Zcash.Circuits.Ecc.AddTheorems
+module
+
+public import Zcash.Circuits.Sinsemilla.ChainTheorems
+public import Zcash.Circuits.Ecc.MulFixed.Theorems
+public import Zcash.Circuits.Ecc.AddTheorems
+
+@[expose] public section
 
 /-!
 # Sinsemilla commit domain

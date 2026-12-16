@@ -1,5 +1,9 @@
-import Zcash.Circuits.Action.Shape.Planner
-import Zcash.Circuits.Action.Shape.PlannerSort
+module
+
+public import Zcash.Circuits.Action.Shape.Planner
+public import Zcash.Circuits.Action.Shape.PlannerSort
+
+@[expose] public section
 
 namespace Zcash.Circuits.Action
 

@@ -1,9 +1,13 @@
-import Zcash.Circuits.NoteCommit.CanonicityTheorems
-import Zcash.Circuits.NoteCommit.DecomposeTheorems
-import Zcash.Circuits.Sinsemilla.CommitDomainTheorems
-import Zcash.Circuits.Specs.Bitrange
-import Zcash.Circuits.Specs.SinsemillaBreak
-import Zcash.Circuits.Utilities.RunningSum
+module
+
+public import Zcash.Circuits.NoteCommit.CanonicityTheorems
+public import Zcash.Circuits.NoteCommit.DecomposeTheorems
+public import Zcash.Circuits.Sinsemilla.CommitDomainTheorems
+public import Zcash.Circuits.Specs.Bitrange
+public import Zcash.Circuits.Specs.SinsemillaBreak
+public import Zcash.Circuits.Utilities.RunningSum
+
+@[expose] public section
 
 /-!
 # `gadgets::note_commit` synthesis-level entry
@@ -168,6 +172,7 @@ private theorem noteCommitChunks_segment_g (gdX gdY pkdX pkdY v rho psi : ℕ)
   chunksOf_eq_of_mod_eq
     (noteCommitChunks_segment_g_mod gdX gdY pkdX pkdY v rho psi hgdX hgdY hpkdX hpkdY hv hrho)
 
+set_option exponentiation.threshold 1080 in
 private theorem noteCommitChunks_segment_h_word (gdX gdY pkdX pkdY v rho psi : ℕ)
     (hgdX : gdX < 2 ^ 255) (hgdY : gdY < 2)
     (hpkdX : pkdX < 2 ^ 255) (hpkdY : pkdY < 2)
@@ -375,6 +380,7 @@ private theorem noteCommitChunks_eq_of_piece_digit_sums
       (List.range 25).map msC := by
     rw [← chunksOf_mod (pkdX / 16) 25]
     convert hChunksC_low using 2
+    simp [bitrange, K]
   have hChunksD := chunksOf_eq_map_of_cast_sum hmsD hD
     (lt_trans hDValueLt (by norm_num [K, CompElliptic.Fields.Pasta.PALLAS_BASE_CARD]))
     (lt_trans (sum_digits_lt hmsD 6) (by norm_num [K, CompElliptic.Fields.Pasta.PALLAS_BASE_CARD]))
@@ -388,6 +394,7 @@ private theorem noteCommitChunks_eq_of_piece_digit_sums
       (List.range 25).map msF := by
     rw [← chunksOf_mod (rho / 16) 25]
     convert hChunksF_low using 2
+    simp [bitrange, K]
   have hChunksG := chunksOf_eq_map_of_cast_sum hmsG hG
     (lt_trans hGValueLt (by norm_num [K, CompElliptic.Fields.Pasta.PALLAS_BASE_CARD]))
     (lt_trans (sum_digits_lt hmsG 25) (by norm_num [K, CompElliptic.Fields.Pasta.PALLAS_BASE_CARD]))

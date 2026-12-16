@@ -1,5 +1,9 @@
-import Zcash.Circuits.Ecc.MulFixed
-import Zcash.Circuits.Ecc.MulFixed.BaseFieldElemTheorems
+module
+
+public import Zcash.Circuits.Ecc.MulFixed
+public import Zcash.Circuits.Ecc.MulFixed.BaseFieldElemTheorems
+
+@[expose] public section
 
 /-!
 Fixed-base scalar multiplication by a full-width scalar: the windows are witnessed
@@ -193,19 +197,77 @@ theorem witnessScalarLoop_keygenRegistered
   exact ⟨fun _ => trivial, fun _ => trivial⟩
 
 @[keygen_norm, keygen_helper]
-theorem witnessScalarLoop_copyCellsAssignedFrom
+theorem witnessScalarLoop_consumedCellsAssignedFrom
     (cfg : Config)
     (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85)
-    (offset : ℕ) (self : RegionIndex) (available : List Cell) :
+    (offset : ℕ) (self : RegionIndex) (available : List Cell)
+    (hwin : ∀ w : Fin 85, ∀ c ∈ Witgen.valueBuilderReads (value := field) windows[w.val]!,
+      c.cell ∈ available) :
     ((witnessScalarLoop cfg windows offset).operations self)
-      |>.CopyCellsAssignedFrom self available := by
+      |>.AssignedFrom RegionOperation.Consumes self available := by
   unfold witnessScalarLoop
   simp only [RegionCircuit.operations_bind]
-  rw [RegionOperations.copyCellsAssignedFrom_append_iff]
-  constructor <;>
-    apply RegionCircuit.forRange'_copyCellsAssignedFrom_of_forall_copiedCells_eq_nil <;>
-    intro i <;>
-    simp only [circuit_norm, RegionOperation.copiedCells, List.Forall]
+  rw [RegionOperations.assignedFrom_append_iff]
+  constructor
+  · apply RegionCircuit.forRange'_assignedFrom_of_forall
+    intro i
+    keygen_registration
+  · apply RegionCircuit.forRange'_assignedFrom_of_forall
+    intro i
+    simp only [RegionCircuit.operations_bind, RegionCircuit.operations_pure,
+      operations_assignAdvice, List.append_nil, RegionOperations.assignedFrom_cons_iff,
+      RegionOperations.assignedFrom_nil_iff, RegionOperation.consumesFrom_consumes_iff,
+      RegionOperation.consumesFrom_copies_iff, RegionOperation.consumesFrom_reads_iff,
+      RegionOperation.copiedCells, List.not_mem_nil, false_implies, implies_true,
+      true_and, and_true]
+    refine ⟨Witgen.valueBuilderReads (value := field) windows[i.val]!,
+      witnessFunctionSupport_scalarBuilder windows[i.val]!, ?_⟩
+    intro c hc _
+    exact RegionOperations.mem_assignedCellsAfter_of_mem _ _ _ _ (hwin i c hc)
+
+theorem witnessScalarLoop_adviceWrites_mem
+    (cfg : Config)
+    (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85)
+    (offset : ℕ) (self : RegionIndex) (col : Column .advice) (row : ℕ)
+    (hmem : (col, row) ∈ ((witnessScalarLoop cfg windows offset).operations self).adviceWrites) :
+    col = cfg.superConfig.window := by
+  unfold witnessScalarLoop at hmem
+  simp only [RegionCircuit.operations_bind, RegionOperations.adviceWrites_append,
+    List.mem_append] at hmem
+  rcases hmem with h1 | h2
+  · rw [RegionCircuit.mem_forRange'_adviceWrites_iff] at h1
+    obtain ⟨i, hi⟩ := h1
+    simp [circuit_norm, RegionOperations.adviceWrites, RegionOperation.adviceWrites] at hi
+  · rw [RegionCircuit.mem_forRange'_adviceWrites_iff] at h2
+    obtain ⟨i, hi⟩ := h2
+    simp [circuit_norm, RegionOperations.adviceWrites, RegionOperation.adviceWrites] at hi
+    exact hi.1
+
+theorem witnessScalarLoop_adviceWritesConsistent
+    (cfg : Config)
+    (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85)
+    (offset : ℕ) (self : RegionIndex) :
+    ((witnessScalarLoop cfg windows offset).operations self).AdviceWritesConsistent self := by
+  apply RegionOperations.AdviceWritesDistinct.toConsistent
+  unfold witnessScalarLoop
+  simp only [RegionCircuit.operations_bind, RegionOperations.adviceWritesDistinct_append_iff]
+  have h1nil : ((RegionCircuit.forRange' offset 1 85 (fun _ row =>
+      (fullWidthGate cfg).enable row)).operations self).adviceWrites = [] := by
+    rw [List.eq_nil_iff_forall_not_mem]
+    rintro ⟨col, row⟩ hm
+    rw [RegionCircuit.mem_forRange'_adviceWrites_iff] at hm
+    obtain ⟨i, hi⟩ := hm
+    simp [circuit_norm, RegionOperations.adviceWrites, RegionOperation.adviceWrites] at hi
+  refine ⟨by simp [RegionOperations.AdviceWritesDistinct, h1nil], ?_, by simp [h1nil]⟩
+  apply RegionCircuit.forRange'_adviceWritesDistinct_of_disjoint
+  · intro i
+    simp [circuit_norm, RegionOperations.AdviceWritesDistinct, RegionOperations.adviceWrites,
+      RegionOperation.adviceWrites]
+  · intro i j hij
+    rw [List.disjoint_left]
+    rintro ⟨col, row⟩ hi hj
+    simp [circuit_norm, RegionOperations.adviceWrites, RegionOperation.adviceWrites] at hi hj
+    omega
 
 /-- Witnessing the scalar windows requests no deferred constant allocations. -/
 @[synthesis_summary_norm]
@@ -240,6 +302,36 @@ def yPWitH (B : FixedBaseData) (windows : Vector (Witgen.MOver Fp (AssignedCell 
 def uWitH (B : FixedBaseData) (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85) (w : ℕ) : WitgenIR Fp 1 :=
   .native fun env =>
     #v[((Vector.ofFn fun k : Fin 8 => B.u w k.val)[hintWindowVal env windows w]!)]
+
+@[witness_support]
+theorem witnessFunctionSupport_xPWitH (B : FixedBaseData)
+    (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85) (w : ℕ) :
+    WitnessFunctionSupport (Witgen.valueBuilderReads (value := field) windows[w]!)
+      (programFunction (xPWitH B windows w)) := by
+  intro left right agreement
+  have hev := Witgen.valueBuilderReads_eval (value := field) windows[w]! left right
+    agreement.cellValues agreement.indexed agreement.data agreement.hints
+  simp only [programFunction, xPWitH, Witgen.WitgenIROver.eval, hintWindowVal, hev]
+
+@[witness_support]
+theorem witnessFunctionSupport_yPWitH (B : FixedBaseData)
+    (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85) (w : ℕ) :
+    WitnessFunctionSupport (Witgen.valueBuilderReads (value := field) windows[w]!)
+      (programFunction (yPWitH B windows w)) := by
+  intro left right agreement
+  have hev := Witgen.valueBuilderReads_eval (value := field) windows[w]! left right
+    agreement.cellValues agreement.indexed agreement.data agreement.hints
+  simp only [programFunction, yPWitH, Witgen.WitgenIROver.eval, hintWindowVal, hev]
+
+@[witness_support]
+theorem witnessFunctionSupport_uWitH (B : FixedBaseData)
+    (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85) (w : ℕ) :
+    WitnessFunctionSupport (Witgen.valueBuilderReads (value := field) windows[w]!)
+      (programFunction (uWitH B windows w)) := by
+  intro left right agreement
+  have hev := Witgen.valueBuilderReads_eval (value := field) windows[w]! left right
+    agreement.cellValues agreement.indexed agreement.data agreement.hints
+  simp only [programFunction, uWitH, Witgen.WitgenIROver.eval, hintWindowVal, hev]
 
 /-- `process_window` over the window hints. -/
 def processWindowH (B : FixedBaseData) (cfg : Config) (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85)
@@ -285,13 +377,37 @@ theorem processWindowH_output_y_column (B : FixedBaseData) (cfg : Config)
   simp only [processWindowH, circuit_norm]
 
 @[keygen_norm, keygen_helper]
-theorem processWindowH_copyCellsAssignedFrom
+theorem processWindowH_consumedCellsAssignedFrom
     (B : FixedBaseData) (cfg : Config)
     (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85)
-    (w row : ℕ) (self : RegionIndex) (available : List Cell) :
+    (w row : ℕ) (self : RegionIndex) (available : List Cell)
+    (hwin : ∀ c ∈ Witgen.valueBuilderReads (value := field) windows[w]!, c.cell ∈ available) :
     ((processWindowH B cfg windows w row).operations self)
-      |>.CopyCellsAssignedFrom self available := by
-  simp only [processWindowH, circuit_norm, keygen_norm, keygen_spine]
+      |>.AssignedFrom RegionOperation.Consumes self available := by
+  unfold processWindowH
+  keygen_registration
+
+theorem processWindowH_adviceWrites
+    (B : FixedBaseData) (cfg : Config)
+    (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85)
+    (w row : ℕ) (self : RegionIndex) :
+    ((processWindowH B cfg windows w row).operations self).adviceWrites =
+      [(cfg.superConfig.addConfig.xP, row), (cfg.superConfig.addConfig.yP, row),
+        (cfg.superConfig.u, row)] := by
+  simp [processWindowH, circuit_norm, RegionOperations.adviceWrites, RegionOperation.adviceWrites]
+
+theorem processWindowH_adviceWritesConsistent
+    (B : FixedBaseData) (cfg : Config)
+    (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85)
+    (w row : ℕ) (self : RegionIndex)
+    (hdistinct : ColumnsDistinct
+      [cfg.superConfig.addConfig.xP, cfg.superConfig.addConfig.yP, cfg.superConfig.u]) :
+    ((processWindowH B cfg windows w row).operations self).AdviceWritesConsistent self := by
+  apply RegionOperations.AdviceWritesDistinct.toConsistent
+  rw [RegionOperations.AdviceWritesDistinct, processWindowH_adviceWrites]
+  simp only [ColumnsDistinct, List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+    List.nodup_nil, not_false_eq_true, and_true] at hdistinct
+  simp [List.nodup_cons, hdistinct]
 
 theorem processWindowH_output_cells_assigned
     (B : FixedBaseData) (cfg : Config)
@@ -443,15 +559,17 @@ theorem innerRegion_keygenRegistered
       (configured := configured.1) <;>
       keygen_registration
 
-theorem innerRegion_copyCellsAssignedFrom_and_outputAssigned
+theorem innerRegion_consumedCellsAssignedFrom_and_outputAssigned
     (B : FixedBaseData) (cfg : Config) (offset : ℕ)
     (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85)
     (self : RegionIndex)
     (configured : AddIncomplete.add.Configured
       cfg.superConfig.addIncompleteConfig)
-    (available : List Cell) :
+    (available : List Cell)
+    (hwin : ∀ w : ℕ, ∀ c ∈ Witgen.valueBuilderReads (value := field) windows[w]!,
+      c.cell ∈ available) :
     let inner := innerRegion B cfg offset windows
-    (inner.operations self).CopyCellsAssignedFrom self available ∧
+    (inner.operations self).AssignedFrom RegionOperation.Consumes self available ∧
       (inner.output self).acc.x.cell ∈
         (inner.operations self).assignedCellsAfter self available ∧
       (inner.output self).acc.y.cell ∈
@@ -463,44 +581,156 @@ theorem innerRegion_copyCellsAssignedFrom_and_outputAssigned
   let witnessOps := (witnessScalarLoop cfg windows offset).operations self
   let fixedOps :=
     (fixedConstantsLoop (fullWidthGate cfg) B cfg.superConfig offset 85).operations self
-  have hwitness := witnessScalarLoop_copyCellsAssignedFrom
-    cfg windows offset self available
-  have hfixed := MulFixed.fixedConstantsLoop_copyCellsAssignedFrom
+  have hwitness := witnessScalarLoop_consumedCellsAssignedFrom
+    cfg windows offset self available (fun w => hwin w.val)
+  have hfixed := MulFixed.fixedConstantsLoop_consumedCellsAssignedFrom
     (fullWidthGate cfg) B cfg.superConfig offset 85 self
       (witnessOps.assignedCellsAfter self available)
-  have hchain := MulFixed.windowChain_copyCellsAssignedFrom
+  have hchain := MulFixed.windowChain_consumedCellsAssignedFrom
     cfg.superConfig configured self (processWindowH B cfg windows)
-    (fun w row current => processWindowH_copyCellsAssignedFrom
-      B cfg windows w row self current)
+    ((witnessOps ++ fixedOps).assignedCellsAfter self available)
+    (fun w row avail havail => processWindowH_consumedCellsAssignedFrom
+      B cfg windows w row self avail
+      (fun c hc => havail _ (RegionOperations.mem_assignedCellsAfter_of_mem _ _ _ _ (hwin w c hc))))
     (fun w row current => processWindowH_output_cells_assigned
       B cfg windows w row self current)
     offset 85 (by norm_num)
-    ((witnessOps ++ fixedOps).assignedCellsAfter self available)
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · simp only [innerRegion, RegionCircuit.operations_bind,
       RegionCircuit.operations_pure, List.append_nil]
-    rw [RegionOperations.copyCellsAssignedFrom_append_iff]
+    rw [RegionOperations.assignedFrom_append_iff]
     refine ⟨hwitness, ?_⟩
-    rw [RegionOperations.copyCellsAssignedFrom_append_iff]
+    rw [RegionOperations.assignedFrom_append_iff]
     refine ⟨hfixed, ?_⟩
     simpa only [RegionOperations.assignedCellsAfter_append,
       witnessOps, fixedOps] using hchain.1
   · simpa only [innerRegion, RegionCircuit.operations_bind,
-      RegionCircuit.operations_pure, List.append_nil,
+      RegionCircuit.operations_pure, RegionCircuit.output_bind, RegionCircuit.output_pure, List.append_nil,
       RegionOperations.assignedCellsAfter_append, witnessOps, fixedOps]
       using hchain.2.1
   · simpa only [innerRegion, RegionCircuit.operations_bind,
-      RegionCircuit.operations_pure, List.append_nil,
+      RegionCircuit.operations_pure, RegionCircuit.output_bind, RegionCircuit.output_pure, List.append_nil,
       RegionOperations.assignedCellsAfter_append, witnessOps, fixedOps]
       using hchain.2.2.1
   · simpa only [innerRegion, RegionCircuit.operations_bind,
-      RegionCircuit.operations_pure, List.append_nil,
+      RegionCircuit.operations_pure, RegionCircuit.output_bind, RegionCircuit.output_pure, List.append_nil,
       RegionOperations.assignedCellsAfter_append, witnessOps, fixedOps]
       using hchain.2.2.2.1
   · simpa only [innerRegion, RegionCircuit.operations_bind,
-      RegionCircuit.operations_pure, List.append_nil,
+      RegionCircuit.operations_pure, RegionCircuit.output_bind, RegionCircuit.output_pure, List.append_nil,
       RegionOperations.assignedCellsAfter_append, witnessOps, fixedOps]
       using hchain.2.2.2.2
+
+/-- Advice-column preconditions for `FullWidth.innerRegion`. -/
+def innerAdviceColumnRequirements (cfg : Config) : Prop :=
+  cfg.superConfig.addConfig.xP = cfg.superConfig.addIncompleteConfig.xP ∧
+  cfg.superConfig.addConfig.yP = cfg.superConfig.addIncompleteConfig.yP ∧
+  ColumnsDistinct
+    [cfg.superConfig.window, cfg.superConfig.addIncompleteConfig.xP,
+      cfg.superConfig.addIncompleteConfig.yP, cfg.superConfig.addIncompleteConfig.xQR,
+      cfg.superConfig.addIncompleteConfig.yQR, cfg.superConfig.u]
+
+theorem innerRegion_adviceWritesConsistent
+    (B : FixedBaseData) (cfg : Config) (offset : ℕ)
+    (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85)
+    (self : RegionIndex)
+    (configured : AddIncomplete.add.Configured cfg.superConfig.addIncompleteConfig)
+    (hadvice : innerAdviceColumnRequirements cfg) :
+    ((innerRegion B cfg offset windows).operations self).AdviceWritesConsistent self := by
+  obtain ⟨hxP, hyP, hdist⟩ := hadvice
+  have hdist5 : ColumnsDistinct
+      [cfg.superConfig.addIncompleteConfig.xP, cfg.superConfig.addIncompleteConfig.yP,
+        cfg.superConfig.addIncompleteConfig.xQR, cfg.superConfig.addIncompleteConfig.yQR,
+        cfg.superConfig.u] := (List.nodup_cons.mp hdist).2
+  simp only [ColumnsDistinct, List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+    List.nodup_nil, not_false_eq_true, and_true] at hdist
+  obtain ⟨⟨hwx, hwy, hwxq, hwyq, hwu⟩, ⟨hxy, _, _, hxu⟩, ⟨_, _, hyu⟩, _, _⟩ := hdist
+  have hpwDist : ColumnsDistinct
+      [cfg.superConfig.addConfig.xP, cfg.superConfig.addConfig.yP, cfg.superConfig.u] := by
+    rw [hxP, hyP]
+    simp only [ColumnsDistinct, List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
+      List.nodup_nil, not_false_eq_true, and_true]
+    exact ⟨⟨hxy, hxu⟩, hyu⟩
+  have hchainCons :
+      ((windowChain cfg.superConfig (processWindowH B cfg windows) offset 85).operations self)
+        |>.AdviceWritesConsistent self := by
+    apply MulFixed.windowChain_adviceWritesConsistent cfg.superConfig configured self hdist5
+      (processWindowH B cfg windows)
+      (fun w row => processWindowH_adviceWritesConsistent B cfg windows w row self hpwDist)
+      (fun w row => by simp [processWindowH, circuit_norm, hxP, hyP])
+      (fun w row col r hm => by
+        rw [processWindowH_adviceWrites, hxP, hyP] at hm
+        simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hm
+        rcases hm with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> tauto)
+      offset 85 (by norm_num)
+  have hchainCol : ∀ col r,
+      (col, r) ∈ ((windowChain cfg.superConfig (processWindowH B cfg windows) offset 85).operations self).adviceWrites →
+      col ≠ cfg.superConfig.window := by
+    intro col r hm hcol
+    subst hcol
+    simp only [windowChain, RegionCircuit.operations_bind, RegionCircuit.operations_pure,
+      operations_cellAt, List.append_nil,
+      RegionOperations.adviceWrites_append, List.mem_append, processWindowH_adviceWrites,
+      hxP, hyP, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hm
+    rcases hm with (⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩) | (⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩) | hadd | hloop |
+        (⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩)
+    · exact hwx h
+    · exact hwy h
+    · exact hwu h
+    · exact hwx h
+    · exact hwy h
+    · exact hwu h
+    · rw [FormalRegionCircuit.call_operations] at hadd
+      simp only [AddIncomplete.add, circuit_norm, RegionOperations.adviceWrites,
+        RegionOperation.adviceWrites, List.flatMap_cons, List.flatMap_nil,
+        List.nil_append, List.append_nil, List.mem_cons, List.not_mem_nil, or_false,
+        Prod.mk.injEq] at hadd
+      rcases hadd with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩
+      · exact hwx h
+      · exact hwy h
+      · exact hwxq h
+      · exact hwyq h
+      · exact hwxq h
+      · exact hwyq h
+    · rw [RegionCircuit.mem_forRange'_adviceWrites_iff] at hloop
+      obtain ⟨i, hi⟩ := hloop
+      simp only [windowChainStep, RegionCircuit.operations_bind, RegionCircuit.operations_pure,
+        operations_cellAt, List.nil_append, List.append_nil,
+        RegionOperations.adviceWrites_append, List.mem_append, processWindowH_adviceWrites,
+        hxP, hyP, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hi
+      rcases hi with (⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩) | hadd
+      · exact hwx h
+      · exact hwy h
+      · exact hwu h
+      · rw [FormalRegionCircuit.call_operations] at hadd
+        simp only [AddIncomplete.add, circuit_norm, RegionOperations.adviceWrites,
+          RegionOperation.adviceWrites, List.flatMap_cons, List.flatMap_nil,
+          List.nil_append, List.append_nil, List.mem_cons, List.not_mem_nil, or_false,
+          Prod.mk.injEq] at hadd
+        rcases hadd with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩
+        · exact hwx h
+        · exact hwy h
+        · exact hwxq h
+        · exact hwyq h
+        · exact hwxq h
+        · exact hwyq h
+    · exact hwx h
+    · exact hwy h
+    · exact hwu h
+  simp only [innerRegion, RegionCircuit.operations_bind, RegionCircuit.operations_pure,
+    List.append_nil]
+  apply RegionOperations.adviceWritesConsistent_append_of_disjoint self
+    (witnessScalarLoop_adviceWritesConsistent cfg windows offset self)
+    (RegionOperations.adviceWritesConsistent_append_of_disjoint self
+      (MulFixed.fixedConstantsLoop_adviceWritesConsistent _ B cfg.superConfig offset 85 self)
+      hchainCons (by simp [MulFixed.fixedConstantsLoop_adviceWrites_eq_nil]))
+  rw [List.disjoint_left]
+  rintro ⟨col, r⟩ hl hr
+  have hw := witnessScalarLoop_adviceWrites_mem cfg windows offset self col r hl
+  have hr' := RegionOperations.mem_adviceWrites_of_mem_nonSelfCopy self hr
+  simp only [RegionOperations.adviceWrites_append, MulFixed.fixedConstantsLoop_adviceWrites_eq_nil,
+    List.nil_append] at hr'
+  exact hchainCol col r hr' hw
 
 /-- The two regions. Returns the result point `[scalar]B`. -/
 def synthesize (B : FixedBaseData) (cfg : Config) (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85) :
@@ -511,39 +741,45 @@ def synthesize (B : FixedBaseData) (cfg : Config) (windows : Vector (Witgen.MOve
   assignRegion "Full-width fixed-base mul (last window, complete addition)"
     (Add.add.call cfg.superConfig.addConfig 0 ⟨inn.mulB, inn.acc⟩)
 
-theorem synthesize_copyCellsAssignedFrom
+theorem synthesize_consumedCellsAssignedFrom
     (B : FixedBaseData) (cfg : Config)
     (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85)
     (i : RegionIndex)
     (configuredIncomplete : AddIncomplete.add.Configured
       cfg.superConfig.addIncompleteConfig)
-    (configuredAdd : Add.add.Configured cfg.superConfig.addConfig) :
-    ((synthesize B cfg windows).operations i).CopyCellsAssigned i [] := by
+    (configuredAdd : Add.add.Configured cfg.superConfig.addConfig)
+    (available : List Cell)
+    (hwin : ∀ w : ℕ, ∀ c ∈ Witgen.valueBuilderReads (value := field) windows[w]!,
+      c.cell ∈ available) :
+    ((synthesize B cfg windows).operations i).ConsumedCellsAssigned i available := by
   let innerBody := (innerRegion B cfg 0 windows).operations i
   let innerOutput := (innerRegion B cfg 0 windows).output i
-  let afterInner := innerBody.assignedCellsAfter i []
-  have hinner := innerRegion_copyCellsAssignedFrom_and_outputAssigned
-    B cfg 0 windows i configuredIncomplete []
+  let afterInner := innerBody.assignedCellsAfter i available
+  have hinner := innerRegion_consumedCellsAssignedFrom_and_outputAssigned
+    B cfg 0 windows i configuredIncomplete available hwin
   have hadd : ((Add.add.call cfg.superConfig.addConfig 0
       ⟨innerOutput.mulB, innerOutput.acc⟩).operations (i + 1))
-      |>.CopyCellsAssignedFrom (i + 1) afterInner := by
-    apply Add.add.call_copyCellsAssignedFrom cfg.superConfig.addConfig
+      |>.AssignedFrom RegionOperation.Consumes (i + 1) afterInner := by
+    apply Add.add.call_consumedCellsAssignedFrom cfg.superConfig.addConfig
       configuredAdd 0 ⟨innerOutput.mulB, innerOutput.acc⟩ (i + 1)
     intro cell hcell
-    rw [Add.add_inputCells] at hcell
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hcell
+    simp only [FormalRegionCircuit.Configured.inputCells, FormalRegionCircuit.Configured.readCells,
+      FormalRegionCircuit.Configured.readRelativeCellsAt, Add.add, Add.addElaborated,
+      FormalRegionCircuit.keygenRequirements, ElaboratedRegionCircuit.keygenRequirements,
+      KeygenRequirements.readRelativeCellsAt, List.map_nil, List.append_nil,
+      List.mem_cons, List.not_mem_nil, or_false] at hcell
     rcases hcell with rfl | rfl | rfl | rfl
     · exact hinner.2.2.2.1
     · exact hinner.2.2.2.2
     · exact hinner.2.1
     · exact hinner.2.2.1
   simp only [synthesize, Circuit.operations_bind, operations_assignRegion,
-    output_assignRegion, nextRegionIndex_assignRegion, List.singleton_append]
-  apply Operations.CopyCellsAssignedFrom.region
-  · exact hinner.1
-  apply Operations.CopyCellsAssignedFrom.region
-  · exact hadd
-  · exact .nil (i + 2) _
+    output_assignRegion, nextRegionIndex_assignRegion, List.singleton_append,
+    Operations.ConsumedCellsAssigned]
+  rw [Operations.assignedFrom_region_iff]
+  refine ⟨hinner.1, ?_⟩
+  rw [Operations.assignedFrom_region_iff]
+  exact ⟨hadd, .nil (i + 2) _⟩
 
 /-! ## The inner-region contract
 
@@ -666,12 +902,28 @@ instance innerElab (B : FixedBaseData)
       pure
       (fun config offset (_ : Var unit Fp) => innerRegion B config offset windows) where
   keygenRequirements :=
-    innerKeygenRequirements
+    { innerKeygenRequirements with
+      readCells _ _ _ :=
+        (windows.toList.flatMap (Witgen.valueBuilderReads (value := field))).map (·.cell) }
+  adviceColumnRequirements := innerAdviceColumnRequirements
   registered configInput counts configured offset input self :=
     innerRegion_keygenRegistered B configInput offset windows self configured
-  copyCellsAssigned configInput _ configured offset _ self :=
-    (innerRegion_copyCellsAssignedFrom_and_outputAssigned
-      B configInput offset windows self configured.1 []).1
+  consumedCellsAssigned configInput _ configured offset _ self := by
+    simp only [Configure.output_pure, RegionOperations.ConsumedCellsAssigned,
+      innerKeygenRequirements, KeygenRequirements.readRelativeCellsAt,
+      List.nil_append, List.map_nil, List.append_nil]
+    refine (innerRegion_consumedCellsAssignedFrom_and_outputAssigned
+      B configInput offset windows self configured.1 _ ?_).1
+    intro w c hc
+    by_cases hw : w < 85
+    · rw [getElem!_pos windows w hw] at hc
+      exact List.mem_map_of_mem (f := AssignedCell.cell)
+        (List.mem_flatMap.mpr ⟨windows[w], Vector.mem_toList_iff.mpr (Vector.getElem_mem _), hc⟩)
+    · rw [getElem!_neg windows w (by simpa using hw)] at hc
+      simp [default, Witgen.valueBuilderReads, Witgen.stepsReads, Witgen.fieldListReads,
+        Witgen.fieldReads, ProvableType.toElements, Pure.pure] at hc
+  adviceWritesConsistent configInput _ configured hadvice offset _ self :=
+    innerRegion_adviceWritesConsistent B configInput offset windows self configured.1 hadvice
   lookupActivationsWellFormed config offset _ region := by
     simp only [innerRegion, RegionCircuit.operations_bind,
       RegionCircuit.operations_pure,
@@ -848,12 +1100,11 @@ private theorem fw_completeness_chain (B : FixedBase) (cfg : Config) (offset : �
       obtain ⟨hx, hy, -⟩ := hPW ⟨w, by omega⟩
       rw [MulFixed.windowPoint_lower B.point (by omega) (hks_lt _)] at hx hy
       exact ⟨hx, hy⟩)
-    ⟨if_pos rfl, if_pos rfl⟩
+    ⟨ite_eq_left rfl, ite_eq_left rfl⟩
     (by
       intro j hj1 hj83 hAssumptions
       obtain ⟨hOnP, hOnQ, hne⟩ := hAssumptions
-      dsimp only at hOnP hOnQ hne ⊢
-      rw [if_neg (by omega : ¬j = 0), if_neg (by omega : ¬j = 0)]
+      rw [ite_eq_right (by omega : ¬j = 0), ite_eq_right (by omega : ¬j = 0)]
       rcases Nat.lt_or_ge j 2 with hj2 | hj2
       · have hj : j = 1 := by omega
         subst hj
@@ -861,11 +1112,11 @@ private theorem fw_completeness_chain (B : FixedBase) (cfg : Config) (offset : �
         exact hOut
       · have h := hLoopD ⟨j - 2, by omega⟩
         rw [show offset + 2 + (j - 2) = offset + j from by omega] at h
-        rw [if_neg (by omega : ¬j - 1 = 0), if_neg (by omega : ¬j - 1 = 0),
+        rw [ite_eq_right (by omega : ¬j - 1 = 0), ite_eq_right (by omega : ¬j - 1 = 0),
           show offset + (j - 1) + 1 = offset + j from by omega] at hOnQ
-        rw [if_neg (by omega : ¬j - 1 = 0),
+        rw [ite_eq_right (by omega : ¬j - 1 = 0),
           show offset + (j - 1) + 1 = offset + j from by omega] at hne
-        rw [if_neg (by omega : ¬j - 1 = 0), if_neg (by omega : ¬j - 1 = 0),
+        rw [ite_eq_right (by omega : ¬j - 1 = 0), ite_eq_right (by omega : ¬j - 1 = 0),
           show offset + (j - 1) + 1 = offset + j from by omega]
         obtain ⟨⟨-, hOut⟩, -⟩ := h ⟨hOnP, hOnQ, hne⟩
         exact hOut)
@@ -880,8 +1131,7 @@ private theorem fw_completeness_chain (B : FixedBase) (cfg : Config) (offset : �
             • B.point).y := by
     intro j hj1 hj83
     have h := hLadder j hj83
-    dsimp only at h
-    rw [if_neg (by omega : ¬j = 0), if_neg (by omega : ¬j = 0)] at h
+    rw [ite_eq_right (by omega : ¬j = 0), ite_eq_right (by omega : ¬j = 0)] at h
     exact h
   have hHonest : env.env.advice cfg.superConfig.addIncompleteConfig.xQR
         ((env.place self + (offset + 84) : ℕ) : ℤ)
@@ -1163,7 +1413,7 @@ private theorem fw_inner_soundness (B : FixedBase) (windows : Vector (Witgen.MOv
     intro w
     rw [hks_def]
     dsimp only
-    rw [dif_pos w.isLt]
+    rw [dite_eq_left w.isLt]
     exact hkf_eq w
   -- ── the per-row window points (the coords rows) ──
   have hWP : ∀ w : Fin 85,
@@ -1248,12 +1498,11 @@ private theorem fw_inner_soundness (B : FixedBase) (windows : Vector (Witgen.MOv
         obtain ⟨hx, hy⟩ := hWP ⟨w, by omega⟩
         rw [MulFixed.windowPoint_lower B.point (by omega) (hks_lt _)] at hx hy
         exact ⟨hx, hy⟩)
-      ⟨if_pos rfl, if_pos rfl⟩
+      ⟨ite_eq_left rfl, ite_eq_left rfl⟩
       (by
         intro j hj1 hj83 hAssumptions
         obtain ⟨hOnP, hOnQ, hne⟩ := hAssumptions
-        dsimp only at hOnP hOnQ hne ⊢
-        rw [if_neg (by omega : ¬j = 0), if_neg (by omega : ¬j = 0)]
+        rw [ite_eq_right (by omega : ¬j = 0), ite_eq_right (by omega : ¬j = 0)]
         rcases Nat.lt_or_ge j 2 with hj2 | hj2
         · -- j = 1: the explicit first chunk (window 1 + window 0)
           have hj : j = 1 := by omega
@@ -1263,17 +1512,16 @@ private theorem fw_inner_soundness (B : FixedBase) (windows : Vector (Witgen.MOv
         · -- j ≥ 2: loop chunk j − 2
           have h := hLoopS ⟨j - 2, by omega⟩
           rw [show offset + 2 + (j - 2) = offset + j from by omega] at h
-          rw [if_neg (by omega : ¬j - 1 = 0), if_neg (by omega : ¬j - 1 = 0),
+          rw [ite_eq_right (by omega : ¬j - 1 = 0), ite_eq_right (by omega : ¬j - 1 = 0),
             show offset + (j - 1) + 1 = offset + j from by omega] at hOnQ
-          rw [if_neg (by omega : ¬j - 1 = 0),
+          rw [ite_eq_right (by omega : ¬j - 1 = 0),
             show offset + (j - 1) + 1 = offset + j from by omega] at hne
-          rw [if_neg (by omega : ¬j - 1 = 0), if_neg (by omega : ¬j - 1 = 0),
+          rw [ite_eq_right (by omega : ¬j - 1 = 0), ite_eq_right (by omega : ¬j - 1 = 0),
             show offset + (j - 1) + 1 = offset + j from by omega]
           obtain ⟨-, hOut⟩ := h ⟨hOnP, hOnQ, hne⟩
           exact hOut)
     have hI83 := hLadder 83 (by norm_num)
-    dsimp only at hI83
-    rw [if_neg (by norm_num : ¬(83 : ℕ) = 0), if_neg (by norm_num : ¬(83 : ℕ) = 0),
+    rw [ite_eq_right (by norm_num : ¬(83 : ℕ) = 0), ite_eq_right (by norm_num : ¬(83 : ℕ) = 0),
       show offset + 83 + 1 = offset + 84 from by omega] at hI83
     rw [← hOax, ← hOay]
     rcases hP : Ecc.MulFixed.partialSum ks 83 • B.point with ⟨px, py⟩
@@ -1356,9 +1604,7 @@ private theorem fw_inner_completeness (B : FixedBase) (windows : Vector (Witgen.
         = hintWindowVal env windows t := by
       intro t ht
       rw [getElem!_pos _ t (by simpa using ht)]
-      simp only [windowCells, circuit_norm, Vector.getElem_ofFn, AssignedCell.eval,
-        AssignedCell.of_cell, Cell.of_regionIndex, Cell.of_rowOffset, Cell.of_column,
-        Environment.get_advice]
+      simp only [windowCells, circuit_norm, Vector.getElem_ofFn, AssignedCell.eval_of_advice]
       rw [hWin ⟨t, ht⟩]
       rw [ZMod.val_natCast, Nat.mod_eq_of_lt]
       exact lt_of_lt_of_le (Nat.mod_lt _ (by norm_num))
@@ -1376,32 +1622,30 @@ private theorem fw_inner_completeness (B : FixedBase) (windows : Vector (Witgen.
 /-! ## The gadget bundle (`FixedPoint::mul`)
 
 Extractor form: `Witness` carries the window cells and the scalar they encode; `Spec` is
-literally `output = s • B`. The scalar hint enters as a nat-valued witness-IR program, and
+literally `output = s • B`. The scalar hint enters as a limb-valued witness-IR program, and
 the 85 three-bit window programs are derived from it. -/
 
-/-- The 85 three-bit window programs derived from the scalar's Nat-hint program:
-window `w` reads `(scalar >>> 3w) &&& 7` as a field-valued witness program. The concrete
-85-entry vector stays irreducible so callers can share it without materializing every
-bind-program. -/
-irreducible_def scalarWindows (scalar : Var UnconstrainedNat Fp) :
+/-- The 85 three-bit window programs derived from the scalar's limb-valued program:
+window `w` reads bits `3w .. 3w+2` of the scalar's limbs as a field-valued witness program.
+The concrete 85-entry vector stays irreducible so callers can share it without materializing
+every bind-program. -/
+irreducible_def scalarWindows (scalar : Var (UnconstrainedLimbs 4) Fp) :
     Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85 :=
   Vector.ofFn fun w =>
     (do let n ← scalar
-        pure (.ofNat (.land (.shiftR n (.const (3 * w.val))) (.const 7))) :
+        pure (.ofU64 (n.window (3 * w.val) 3)) :
       Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp))
 
 /-- The derived window programs are 3-bit by construction. -/
-theorem scalarWindows_eval_lt (scalar : Var UnconstrainedNat Fp)
+theorem scalarWindows_eval_lt (scalar : Var (UnconstrainedLimbs 4) Fp)
     (env : Placed ProverEnvironment Fp) (w : Fin 85) :
     (Witgen.MOver.eval (value := field) env (scalarWindows scalar)[w.val]!).val < 8 := by
   rw [getElem!_pos _ w.val w.isLt]
   simp only [scalarWindows, Vector.getElem_ofFn]
   simp only [Witgen.MOver.eval, circuit_norm, Witgen.eval_field, Witgen.FExprOver.eval,
-    Witgen.NExprOver.eval, FiniteField.fromNat_F]
-  rw [ZMod.val_natCast, Nat.mod_eq_of_lt]
-  · exact Nat.lt_succ_of_le Nat.and_le_right
-  · exact lt_of_lt_of_le (Nat.lt_succ_of_le Nat.and_le_right)
-      (by norm_num [CompElliptic.Fields.Pasta.PALLAS_BASE_CARD])
+    Witgen.LimbsOver.toNat_eval_window _ _ _ (by norm_num : 3 ≤ 64), FiniteField.fromNat_F]
+  rw [ZMod.val_natCast]
+  exact lt_of_le_of_lt (Nat.mod_le _ _) (lt_of_lt_of_le (Nat.mod_lt _ (by norm_num)) (by norm_num))
 
 open CompElliptic.Fields.Pasta (Fq PALLAS_BASE_CARD) in
 /-- The scalar read off the 85 window cells (the constructive extractor). -/
@@ -1421,7 +1665,7 @@ def EnvAssumptions (cfg : Config) (_ : Placed Environment Fp) : Prop :=
   cfg.superConfig.addIncompleteConfig.yP = cfg.superConfig.addConfig.yP
 
 /-- The region count of `synthesize`: inner mul + complete addition. -/
-private theorem synthesize_regionCount (B : FixedBaseData) (cfg : Config)
+theorem synthesize_regionCount (B : FixedBaseData) (cfg : Config)
     (windows : Vector (Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) 85) (i : RegionIndex) :
     Operations.regionCount ((synthesize B cfg windows).operations i) = 2 := by
   simp only [synthesize, circuit_norm, operations_assignRegion, Operations.regionCount]
@@ -1454,9 +1698,9 @@ theorem synthesize_synthesisSummary_eq
 seal innerRegion in
 set_option linter.constructorNameAsVariable false in
 /-- `[s]B` for the full-width scalar encoded by the witnessed windows. The input is the scalar's
-nat-valued reading program; the window programs derive from it and are 3-bit by construction. -/
+limb-valued reading program; the window programs derive from it and are 3-bit by construction. -/
 def circuit (B : FixedBase) :
-    FormalCircuit Fp MulFixed.Config Config UnconstrainedNat Point where
+    FormalCircuit Fp MulFixed.Config Config (UnconstrainedLimbs 4) Point where
   name := "fixed-base mul (full width)"
 
   configure := configure
@@ -1475,7 +1719,13 @@ def circuit (B : FixedBase) :
           fixedColumns cfg _ := MulFixed.fixedColumns cfg
           permutationColumns cfg configured :=
             runningSumKeygenRequirements.permutationColumns cfg configured.1 ++
-              configured.2.1.permutationColumns }
+              configured.2.1.permutationColumns
+          readCells _ _ scalar :=
+            ((scalarWindows scalar).toList.flatMap
+              (Witgen.valueBuilderReads (value := field))).map (·.cell) }
+      adviceColumnRequirements cfg :=
+        innerAdviceColumnRequirements cfg ∧
+        Add.add.elaborated.adviceColumnRequirements cfg.superConfig.addConfig
       registered configInput counts configured scalar self := by
         rcases configured with
           ⟨configuredAddIncomplete, configuredAdd, fixedColumnsLawful⟩
@@ -1484,11 +1734,9 @@ def circuit (B : FixedBase) :
           { qMulFixedFull := { index := counts.numSelectors, simple := true },
             superConfig := configInput }
           0 (scalarWindows scalar) self ⟨configuredAddIncomplete, fixedColumnsLawful⟩
-        constructor
-        · exact RegionOperations.keygenRegistered_mono hinner
-            (by keygen_registration) (by keygen_registration)
-            (by keygen_registration) (by keygen_registration)
-        · keygen_registration
+        exact RegionOperations.keygenRegistered_mono hinner
+          (by keygen_registration) (by keygen_registration)
+          (by keygen_registration) (by keygen_registration)
       lookupSelectorsAnchoredBy_of_registered := by
         intro configInput counts hconfig _ _ anchor _ hregistered
         rcases hconfig with ⟨configuredIncomplete, configuredAdd, _⟩
@@ -1539,19 +1787,45 @@ def circuit (B : FixedBase) :
         constructor
         · simpa only [synthesize, Circuit.operations_bind, operations_assignRegion,
             List.forall_append, List.forall_cons, List.forall_nil, and_true,
-            windows] using And.intro hinner hadd
+            windows, cfg, Operation.FixedAssignmentsAgree, output_assignRegion,
+            nextRegionIndex_assignRegion] using And.intro hinner hadd
         · simp [synthesize, Circuit.operations_bind, operations_assignRegion,
             Operations.loadedTableColumns]
         · simp [synthesize, Circuit.operations_bind, operations_assignRegion,
             Operations.loadedTableColumns]
         · simp [synthesize, Circuit.operations_bind, operations_assignRegion,
             Operations.loadedTableColumns]
-      copyCellsAssigned := by
+      consumedCellsAssigned := by
         intro configInput counts hconfig scalar i
         rcases hconfig with ⟨configuredIncomplete, configuredAdd, _⟩
-        exact synthesize_copyCellsAssignedFrom B.toData
+        simp only [KeygenRequirements.readRelativeCellsAt, List.nil_append, List.map_nil,
+          List.append_nil]
+        apply synthesize_consumedCellsAssignedFrom B.toData
           ((configure configInput).output counts) (scalarWindows scalar) i
-          configuredIncomplete configuredAdd }
+          configuredIncomplete configuredAdd
+        intro w c hc
+        by_cases hw : w < 85
+        · rw [getElem!_pos (scalarWindows scalar) w hw] at hc
+          exact List.mem_map_of_mem (f := AssignedCell.cell)
+            (List.mem_flatMap.mpr
+              ⟨(scalarWindows scalar)[w], Vector.mem_toList_iff.mpr (Vector.getElem_mem _), hc⟩)
+        · rw [getElem!_neg (scalarWindows scalar) w (by simpa using hw)] at hc
+          simp [default, Witgen.valueBuilderReads, Witgen.stepsReads, Witgen.fieldListReads,
+            Witgen.fieldReads, ProvableType.toElements, Pure.pure] at hc
+      adviceWritesConsistent := by
+        intro configInput counts hconfig hadvice scalar i
+        rcases hconfig with ⟨configuredIncomplete, configuredAdd, _⟩
+        rcases hadvice with ⟨hinnerAdv, haddAdv⟩
+        simp only [synthesize, Circuit.operations_bind, operations_assignRegion,
+          output_assignRegion, nextRegionIndex_assignRegion, List.singleton_append,
+          Operations.adviceWritesConsistentFrom_region_cons,
+          Operations.adviceWritesConsistentFrom_nil, and_true]
+        exact ⟨innerRegion_adviceWritesConsistent B.toData
+            ((configure configInput).output counts) 0 (scalarWindows scalar) i
+            configuredIncomplete hinnerAdv,
+          Add.add.call_adviceWritesConsistent
+            ((configure configInput).output counts).superConfig.addConfig
+            configuredAdd haddAdv 0 _ (i + 1)⟩ }
 
   EnvAssumptions := EnvAssumptions
 
@@ -1621,9 +1895,8 @@ def circuit (B : FixedBase) :
       intro w hw
       have hwlt : w < 85 := Finset.mem_range.mp hw
       rw [getElem!_pos _ w (by simpa using hwlt)]
-      simp only [windowCells, circuit_norm, Vector.getElem_ofFn, AssignedCell.eval,
-        AssignedCell.of_cell, Cell.of_regionIndex, Cell.of_rowOffset, Cell.of_column,
-        Environment.get_advice, Nat.zero_add]
+      simp only [windowCells, circuit_norm, Vector.getElem_ofFn, AssignedCell.eval_of_advice,
+        Nat.zero_add]
       rw [hws ⟨w, hwlt⟩, ZMod.val_natCast,
         Nat.mod_eq_of_lt (lt_of_lt_of_le (hks_lt' w hwlt)
           (by norm_num [CompElliptic.Fields.Pasta.PALLAS_BASE_CARD]))]
@@ -1695,7 +1968,7 @@ def circuit (B : FixedBase) :
 
 @[synthesis_summary_norm]
 theorem circuit_synthesisSummary_eq
-    (B : FixedBase) (cfg : Config) (input : Var UnconstrainedNat Fp)
+    (B : FixedBase) (cfg : Config) (input : Var (UnconstrainedLimbs 4) Fp)
     (self : RegionIndex) :
     (circuit B).elaborated.synthesisSummary cfg input self =
       circuitSynthesisSummary cfg := rfl
@@ -1720,7 +1993,7 @@ theorem circuitSynthesisSummary_tableRowExtent_eq (config : Config) :
 /-- Full-width fixed-base multiplication requests no deferred constant allocations. -/
 @[synthesis_summary_norm]
 theorem circuit_synthesisSummary_constantSiteCount
-    (B : FixedBase) (config : Config) (input : Var UnconstrainedNat Fp)
+    (B : FixedBase) (config : Config) (input : Var (UnconstrainedLimbs 4) Fp)
     (region : RegionIndex) :
     ((circuit B).elaborated.synthesisSummary
       config input region).constantSiteCount = 0 := by
@@ -1729,7 +2002,7 @@ theorem circuit_synthesisSummary_constantSiteCount
 
 @[keygen_output_norm]
 theorem circuit_output_cells
-    (B : FixedBase) (config : Config) (input : Var UnconstrainedNat Fp)
+    (B : FixedBase) (config : Config) (input : Var (UnconstrainedLimbs 4) Fp)
     (self : RegionIndex) :
     (circuit B).output config input self =
       { x := .of (self + 1) 1 config.superConfig.addConfig.xQR,
@@ -1737,7 +2010,7 @@ theorem circuit_output_cells
   rfl
 
 @[circuit_norm]
-theorem circuit_regionCount (B : FixedBase) (input : Var UnconstrainedNat Fp) :
+theorem circuit_regionCount (B : FixedBase) (input : Var (UnconstrainedLimbs 4) Fp) :
     (circuit B).regionCount input = 2 := by
   rfl
 
@@ -1745,7 +2018,7 @@ theorem circuit_regionCount (B : FixedBase) (input : Var UnconstrainedNat Fp) :
 theorem circuit_inputCells_eq
     (B : FixedBase) {config : Config}
     (configured : (circuit B).Configured config)
-    (input : Var UnconstrainedNat Fp) :
+    (input : Var (UnconstrainedLimbs 4) Fp) :
     configured.inputCells input = [] := by
   rfl
 
@@ -1763,7 +2036,7 @@ theorem Configured.lookups_eq_nil
     Add.Configured.lookups_eq_nil hconfig.2.1]
 
 theorem circuit_call_output_cells_assigned
-    (B : FixedBase) (config : Config) (input : Var UnconstrainedNat Fp)
+    (B : FixedBase) (config : Config) (input : Var (UnconstrainedLimbs 4) Fp)
     (self : RegionIndex) :
     let output := (circuit B).output config input self
     output.x.cell ∈ Operations.assignedCellsFrom

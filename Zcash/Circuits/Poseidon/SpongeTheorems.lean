@@ -1,4 +1,8 @@
-import Zcash.Circuits.Poseidon.Pow5Theorems
+module
+
+public import Zcash.Circuits.Poseidon.Pow5Theorems
+
+@[expose] public section
 
 /-!
 # Orchard Poseidon sponge APIs

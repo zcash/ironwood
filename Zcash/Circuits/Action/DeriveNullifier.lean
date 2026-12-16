@@ -1,11 +1,15 @@
-import Clean.Halo2
-import Clean.Halo2.Subcircuit
-import Clean.Utils.Tactics.ProvableStructDeriving
-import Zcash.Circuits.Ecc.Basic
-import Zcash.Circuits.Ecc.Add
-import Zcash.Circuits.Ecc.MulFixed.BaseFieldElem
-import Zcash.Circuits.Poseidon.Hash
-import Zcash.Circuits.Utilities.AddChip
+module
+
+public import Clean.Halo2
+public import Clean.Halo2.Subcircuit
+public import Clean.Utils.Tactics.ProvableStructDeriving
+public import Zcash.Circuits.Ecc.Basic
+public import Zcash.Circuits.Ecc.Add
+public import Zcash.Circuits.Ecc.MulFixed.BaseFieldElem
+public import Zcash.Circuits.Poseidon.Hash
+public import Zcash.Circuits.Utilities.AddChip
+
+@[expose] public section
 
 /-!
 # Orchard-protocol nullifier derivation
@@ -47,17 +51,18 @@ theorem constantLength_value_two (a b : Fp) :
     Hash.ConstantLength.value #v[a, b]
       = Hash.HashPaddedBlock.value roundConstants (Hash.ConstantLength.capacity 2)
           { x0 := a, x1 := b } := by
-  simp [Hash.ConstantLength.value, Hash.HashPaddedBlock.value,
+  simp only [Hash.ConstantLength.value, Hash.HashPaddedBlock.value,
     Hash.ConstantLength.blockCount, Hash.ConstantLength.stepValueAt,
-    Hash.ConstantLength.absorbPermuteValue, Permute.concreteValue,
+    Hash.ConstantLength.absorbPermuteValue,
     Hash.ConstantLength.blockValue, Hash.ConstantLength.paddedWord,
     Fin.foldl_succ, Fin.foldl_zero]
+  rfl
 
 /-! ## Region counts -/
 
 /-- The region count of `derive_nullifier`: the Poseidon child's three regions, the
 add-chip region, the fixed-base mul's four regions, the final complete addition. -/
-private theorem deriveNullifier_regionCount (K : FixedBase)
+theorem deriveNullifier_regionCount (K : FixedBase)
     (pcfg : Poseidon.Config) (acfg : AddChip.Config)
     (bcfg : Ecc.MulFixed.BaseFieldElem.Config) (ecfg : Ecc.Add.Config)
     (input : Var Input Fp) (i : RegionIndex) :
@@ -158,6 +163,65 @@ def synthesize (K : FixedBase)
     { p := input.cm, q := product }
   pure nf.x
 
+private theorem synthesize_registered (K : FixedBase)
+    (cfg : Poseidon.Config × AddChip.Config × Ecc.MulFixed.BaseFieldElem.Config × Ecc.Add.Config)
+    (hconfig : (keygenRequirements K).configLawful cfg) (input : Var Input Fp) (self : RegionIndex) :
+    ((synthesize K cfg input).operations self).KeygenRegistered
+      ((keygenRequirements K).gates cfg hconfig)
+      ((keygenRequirements K).lookups cfg hconfig)
+      ((keygenRequirements K).fixedColumns cfg hconfig)
+      ((keygenRequirements K).permutationColumns cfg hconfig ++
+        (keygenRequirements K).inputPermutationColumns cfg hconfig input) := by
+  simp only [synthesize, Circuit.operations_bind, Circuit.operations_pure,
+    Operations.KeygenRegistered.append, circuit_norm]
+  exact ⟨by
+    apply (Poseidon.hash (Hash.ConstantLength.capacity 2))
+        |>.call_keygenRegistered cfg.1 hconfig.1 _ self <;>
+      keygen_registration,
+    by
+      apply AddChip.addFormal.call_keygenRegistered cfg.2.1
+          hconfig.2.1 _ (self + 3)
+      · intro gate h
+        simp only [keygenRequirements, List.mem_append]
+        exact Or.inl (Or.inl (Or.inr h))
+      · intro argument h
+        simp only [keygenRequirements, List.mem_append]
+        exact Or.inl (Or.inl (Or.inr h))
+      · intro column h
+        simp only [keygenRequirements, List.mem_append]
+        exact Or.inl (Or.inl (Or.inr h))
+      · keygen_registration
+      · keygen_registration,
+    by
+      apply (Ecc.MulFixed.BaseFieldElem.circuit K)
+          |>.call_keygenRegistered cfg.2.2.1 hconfig.2.2.1 _
+            (self + 4)
+      · intro gate h
+        simp only [keygenRequirements, List.mem_append]
+        exact Or.inl (Or.inr h)
+      · intro argument h
+        simp only [keygenRequirements, List.mem_append]
+        exact Or.inl (Or.inr h)
+      · intro column h
+        simp only [keygenRequirements, List.mem_append]
+        exact Or.inl (Or.inr h)
+      · keygen_registration
+      · keygen_registration,
+    by
+      apply Ecc.Add.addFormal.call_keygenRegistered cfg.2.2.2
+          hconfig.2.2.2 _ (self + 8)
+      · intro gate h
+        simp only [keygenRequirements, List.mem_append]
+        exact Or.inr h
+      · intro argument h
+        simp only [keygenRequirements, List.mem_append]
+        exact Or.inr h
+      · intro column h
+        simp only [keygenRequirements, List.mem_append]
+        exact Or.inr h
+      · keygen_registration
+      · keygen_registration⟩
+
 /-- Rust `gadget.rs::derive_nullifier`: the Poseidon hash of `(nk, rho)`, the add-chip
 sum with `psi`, the `scalar • NullifierK` base-field-element fixed-base mul, and the
 complete addition with `cm`. `Spec` is the contract: the nullifier is
@@ -178,25 +242,8 @@ def circuit (K : FixedBase) : FormalCircuit Fp
     { keygenRequirements := keygenRequirements K
       registered := by
         intro cfg counts hconfig input self
-        simp only [synthesize, Circuit.operations_bind, Circuit.operations_pure,
-          Operations.KeygenRegistered.append, circuit_norm]
-        exact ⟨by
-          apply (Poseidon.hash (Hash.ConstantLength.capacity 2))
-              |>.call_keygenRegistered cfg.1 hconfig.1 _ self <;>
-            keygen_registration,
-          by
-            apply AddChip.addFormal.call_keygenRegistered cfg.2.1
-                hconfig.2.1 _ (self + 3) <;>
-              keygen_registration,
-          by
-            apply (Ecc.MulFixed.BaseFieldElem.circuit K)
-                |>.call_keygenRegistered cfg.2.2.1 hconfig.2.2.1 _
-                  (self + 4) <;>
-              keygen_registration,
-          by
-            apply Ecc.Add.addFormal.call_keygenRegistered cfg.2.2.2
-                hconfig.2.2.2 _ (self + 8) <;>
-              keygen_registration⟩
+        simpa only [keygen_norm, keygen_spine] using
+          synthesize_registered K cfg hconfig input self
       lookupSelectorAssignmentsAgree_of_registered := by
         intro cfg counts hconfig input self program operations _hregistered
         simp only [operations, program, Configure.output_pure, synthesize,
@@ -227,7 +274,8 @@ def circuit (K : FixedBase) : FormalCircuit Fp
         · exact (Ecc.MulFixed.BaseFieldElem.circuit K)
             |>.call_lookupSelectorsAnchoredBy cfg.2.2.1 hconfig.2.2.1 _
               (self + 4) anchor (by
-                simpa only [Ecc.MulFixed.BaseFieldElem.circuit_lookupSelectorAnchorRequirements]
+                simpa only [Ecc.MulFixed.BaseFieldElem.circuit_lookupSelectorAnchorRequirements,
+                  Configure.output_pure]
                   using hanchor)
         · exact Ecc.Add.addFormal.call_lookupSelectorsAnchoredBy
             cfg.2.2.2 hconfig.2.2.2 _ (self + 8) anchor (by trivial)
@@ -250,61 +298,94 @@ def circuit (K : FixedBase) : FormalCircuit Fp
           · exact Ecc.Add.addFormal.call_fixedAssignmentsAgree
               cfg.2.2.2 hconfig.2.2.2 _ (self + 8)
         · simp only [synthesize, circuit_norm, synthesis_summary_norm]
-      copyCellsAssigned := by
+      adviceColumnRequirements cfg :=
+        (Poseidon.hash (Hash.ConstantLength.capacity 2)).elaborated.adviceColumnRequirements cfg.1 ∧
+        AddChip.addFormal.elaborated.adviceColumnRequirements cfg.2.1 ∧
+        (Ecc.MulFixed.BaseFieldElem.circuit K).elaborated.adviceColumnRequirements cfg.2.2.1 ∧
+        Ecc.Add.addFormal.elaborated.adviceColumnRequirements cfg.2.2.2
+      consumedCellsAssigned := by
         intro cfg counts hconfig input self
         simp only [synthesize, Circuit.operations_bind, Circuit.operations_pure,
-          List.append_nil, Configure.output_pure, circuit_norm]
-        apply Operations.CopyCellsAssignedFrom.append
+          List.append_nil, Configure.output_pure, circuit_norm, Operations.ConsumedCellsAssigned,
+          keygenRequirements, KeygenRequirements.readRelativeCellsAt, List.map_nil,
+          List.append_nil]
+        apply Operations.AssignedFrom.append
         · apply (Poseidon.hash (Hash.ConstantLength.capacity 2))
-            |>.call_copyCellsAssignedFrom cfg.1 hconfig.1 _ self
+            |>.call_consumedCellsAssignedFrom cfg.1 hconfig.1 _ self
           intro cell hcell
-          rw [Poseidon.hash_inputCells] at hcell
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hcell
-          rcases hcell with rfl | rfl
-          · simp only [keygenRequirements, List.mem_cons, true_or]
-          · simp only [keygenRequirements, List.mem_cons, true_or, or_true]
-        · apply Operations.CopyCellsAssignedFrom.append
+          simp only [FormalCircuit.Configured.inputCells, FormalCircuit.Configured.readCells,
+            FormalCircuit.Configured.readRelativeCellsAt, Poseidon.hash,
+            FormalCircuit.keygenRequirements, ElaboratedCircuit.keygenRequirements,
+            KeygenRequirements.readRelativeCellsAt, List.map_nil, List.append_nil,
+            List.mem_cons, List.not_mem_nil, or_false] at hcell
+          rcases hcell with rfl | rfl <;> simp
+        · apply Operations.AssignedFrom.append
           · simp only [circuit_norm]
-            apply AddChip.addFormal.call_copyCellsAssignedFrom
+            apply AddChip.addFormal.call_consumedCellsAssignedFrom
               cfg.2.1 hconfig.2.1 _ _
             intro cell hcell
-            rw [AddChip.addFormal_inputCells] at hcell
-            simp only [List.mem_cons, List.not_mem_nil, or_false] at hcell
-            simp only [keygenRequirements, List.mem_append, List.mem_cons,
-              List.not_mem_nil, or_false] at ⊢
+            simp only [FormalCircuit.Configured.inputCells, FormalCircuit.Configured.readCells,
+              FormalCircuit.Configured.readRelativeCellsAt, AddChip.addFormal,
+              FormalRegionCircuit.toFormal_keygenRequirements,
+              FormalRegionCircuit.keygenRequirements, AddChip.add,
+              ElaboratedRegionCircuit.keygenRequirements,
+              KeygenRequirements.readRelativeCellsAt, List.map_nil, List.append_nil,
+              List.mem_cons, List.not_mem_nil, or_false] at hcell
             rcases hcell with rfl | rfl
-            · exact Or.inr (Poseidon.hash_call_output_cell_assigned
-                (Hash.ConstantLength.capacity 2) cfg.1 _ self)
-            · exact Or.inl (Or.inr (Or.inr (Or.inl rfl)))
+            · simp only [List.mem_cons]
+              exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+                (Poseidon.hash_call_output_cell_assigned
+                  (Hash.ConstantLength.capacity 2) cfg.1 _ self)))))
+            · simp
           · simp only [circuit_norm, Nat.add_assoc]
-            apply Operations.CopyCellsAssignedFrom.append
+            apply Operations.AssignedFrom.append
             · apply (Ecc.MulFixed.BaseFieldElem.circuit K)
-                |>.call_copyCellsAssignedFrom cfg.2.2.1 hconfig.2.2.1 _ _
+                |>.call_consumedCellsAssignedFrom cfg.2.2.1 hconfig.2.2.1 _ _
               intro cell hcell
-              rw [Ecc.MulFixed.BaseFieldElem.circuit_inputCells_eq] at hcell
-              simp only [List.mem_singleton] at hcell
+              simp only [FormalCircuit.Configured.inputCells, FormalCircuit.Configured.readCells,
+                FormalCircuit.Configured.readRelativeCellsAt, Ecc.MulFixed.BaseFieldElem.circuit,
+                Ecc.MulFixed.BaseFieldElem.keygenRequirements,
+                FormalCircuit.keygenRequirements, ElaboratedCircuit.keygenRequirements,
+                KeygenRequirements.readRelativeCellsAt, List.map_nil, List.append_nil,
+                List.mem_singleton] at hcell
               subst cell
-              simp only [keygenRequirements, List.mem_append, List.mem_cons,
-                List.not_mem_nil, or_false] at ⊢
-              exact Or.inr (Or.inr
-                (AddChip.addFormal_call_output_cell_assigned cfg.2.1 _ _))
+              simp only [List.mem_cons, List.mem_append]
+              exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+                (AddChip.addFormal_call_output_cell_assigned cfg.2.1 _ (self + 3)))))))
             · simp only [circuit_norm, Nat.add_assoc]
-              apply Ecc.Add.addFormal.call_copyCellsAssignedFrom
+              apply Ecc.Add.addFormal.call_consumedCellsAssignedFrom
                 cfg.2.2.2 hconfig.2.2.2 _ _
               intro cell hcell
-              rw [Ecc.Add.addFormal_inputCells] at hcell
-              simp only [List.mem_cons, List.not_mem_nil, or_false] at hcell
-              simp only [keygenRequirements, List.mem_append, List.mem_cons,
-                List.not_mem_nil, or_false] at ⊢
+              simp only [FormalCircuit.Configured.inputCells, FormalCircuit.Configured.readCells,
+                FormalCircuit.Configured.readRelativeCellsAt, Ecc.Add.addFormal,
+                FormalRegionCircuit.toFormal, Ecc.Add.add, Ecc.Add.addElaborated,
+                FormalCircuit.keygenRequirements, ElaboratedCircuit.keygenRequirements,
+                ElaboratedRegionCircuit.keygenRequirements,
+                KeygenRequirements.readRelativeCellsAt, List.map_nil, List.append_nil,
+                List.mem_cons, List.not_mem_nil, or_false] at hcell
               rcases hcell with rfl | rfl | rfl | rfl
-              · exact Or.inl (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
-              · exact Or.inl (Or.inr (Or.inr (Or.inr (Or.inr rfl))))
-              · exact Or.inr (Or.inr (Or.inr
+              · simp
+              · simp
+              · simp only [List.mem_cons, List.mem_append]
+                exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
                   (Ecc.MulFixed.BaseFieldElem.circuit_call_output_cells_assigned
-                    K cfg.2.2.1 _ _).1))
-              · exact Or.inr (Or.inr (Or.inr
+                    K cfg.2.2.1 _ (self + 4)).1))))))
+              · simp only [List.mem_cons, List.mem_append]
+                exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
                   (Ecc.MulFixed.BaseFieldElem.circuit_call_output_cells_assigned
-                    K cfg.2.2.1 _ _).2))
+                    K cfg.2.2.1 _ (self + 4)).2))))))
+      adviceWritesConsistent := by
+        intro cfg _ hconfig hadvice input self
+        rcases hadvice with ⟨hposAdv, haddChipAdv, hbfeAdv, haddAdv⟩
+        simp only [synthesize, Configure.output_pure, Circuit.operations_bind,
+          Circuit.operations_pure, Operations.adviceWritesConsistentFrom_append,
+          circuit_norm, Nat.add_assoc, Nat.reduceAdd]
+        exact ⟨(Poseidon.hash (Hash.ConstantLength.capacity 2)).call_adviceWritesConsistent
+            cfg.1 hconfig.1 hposAdv _ self,
+          AddChip.addFormal.call_adviceWritesConsistent cfg.2.1 hconfig.2.1 haddChipAdv _ (self + 3),
+          (Ecc.MulFixed.BaseFieldElem.circuit K).call_adviceWritesConsistent
+            cfg.2.2.1 hconfig.2.2.1 hbfeAdv _ (self + 4),
+          Ecc.Add.addFormal.call_adviceWritesConsistent cfg.2.2.2 hconfig.2.2.2 haddAdv _ (self + 8)⟩
       lookupActivationsWellFormed := by
         intro cfg input self
         simp only [synthesize, Circuit.operations_bind, Circuit.operations_pure,

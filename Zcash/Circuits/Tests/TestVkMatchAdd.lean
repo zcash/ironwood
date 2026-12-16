@@ -1,7 +1,17 @@
-import Clean.Halo2.Keygen
-import Zcash.Circuits.Fixtures.AddPost
-import Zcash.Circuits.Fixtures.AddSelMap
-import Zcash.Circuits.Ecc.Add
+module
+
+public import Clean.Halo2.Keygen
+public import Zcash.Circuits.Fixtures.AddPost
+public import Zcash.Circuits.Fixtures.AddSelMap
+public import Zcash.Circuits.Ecc.Add
+
+-- `#guard` below executes compiled code from these modules.
+public meta import Clean.Halo2.Keygen
+public meta import Zcash.Circuits.Fixtures.AddPost
+public meta import Zcash.Circuits.Fixtures.AddSelMap
+public meta import Zcash.Circuits.Ecc.Add
+
+@[expose] public section
 
 /-!
 # VK-match test: the complete-addition (`add::Config`) gadget

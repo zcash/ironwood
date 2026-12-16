@@ -1,18 +1,20 @@
-import Clean.Circuit
-import CompElliptic.CurveForms.ShortWeierstrass
-import Zcash.Circuits.Specs.Pallas
+module
+
+public import Clean.Circuit
+public import CompElliptic.CurveForms.ShortWeierstrass
+public import Zcash.Circuits.Specs.Pallas
 import Clean.Utils.Tactics
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-
 Some definitions useful for circuits involving points
 -/
 namespace Zcash.Circuits
-
-open Clean
 
 variable {F : Type} [FiniteField F]
 

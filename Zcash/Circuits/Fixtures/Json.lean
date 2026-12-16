@@ -1,6 +1,10 @@
-import Lean.Data.Json
-import Zcash.Circuits.Fixtures.FixtureTypes
-import Zcash.Circuits.Fixtures.Stamp
+module
+
+public import Lean.Data.Json
+public import Zcash.Circuits.Fixtures.FixtureTypes
+public import Zcash.Circuits.Fixtures.Stamp
+
+@[expose] public section
 
 /-!
 # JSON codecs and the loader for VK fixtures

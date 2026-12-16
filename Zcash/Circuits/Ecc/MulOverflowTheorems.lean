@@ -1,5 +1,9 @@
-import Zcash.Circuits.Ecc.Defs
-import Zcash.Circuits.Utilities.RunningSum
+module
+
+public import Zcash.Circuits.Ecc.Defs
+public import Zcash.Circuits.Utilities.RunningSum
+
+@[expose] public section
 
 /-!
 Reference: `halo2_gadgets/src/ecc/chip/mul/overflow.rs`.

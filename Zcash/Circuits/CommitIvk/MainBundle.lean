@@ -1,4 +1,8 @@
-import Zcash.Circuits.CommitIvk.Main
+module
+
+public import Zcash.Circuits.CommitIvk.Main
+
+@[expose] public section
 
 /-!
 # CommitIvk bundle proofs (soundness / completeness / the `circuit` def)
@@ -17,7 +21,7 @@ open Specs (bitrange)
 open Specs.Sinsemilla (Generators hashToPoint HashGuarded
   commitIvkChunks chunksOf_mem_lt)
 open CompElliptic.Fields.Pasta (Fq)
-open NoteCommit.Main (brWit currentRegion)
+open NoteCommit.Main (brWit brSupported currentRegion)
 open CompElliptic.Fields.Pasta (PALLAS_BASE_CARD)
 
 /-! ## Child contract bridges — the contract projections come from the generated home
@@ -31,42 +35,53 @@ private theorem short_output (b : ℕ) (cfg : LookupRangeCheck.Config 10)
 
 /-! ## Value-level infrastructure -/
 
-/-- The hash child's extracted running sums are the `bits`-column reads. -/
-private theorem hashExtract_zs (G : Generators) (Q : Point Fp) (hQ : Q.OnCurve)
-    (cfg : Sinsemilla.HashPiece.Config)
-    (inp : Var (Sinsemilla.Chain.Inputs ns.length) Fp) (iH : RegionIndex)
-    (place : RegionIndex → ℕ) (env : Environment Fp) :
-    ((Sinsemilla.HashToPoint.hashCircuit G ns Q hQ ns_ne_nil).extract cfg inp iH
-        (⟨place, env⟩ : Placed Environment Fp)).zs
-      = Sinsemilla.Chain.zsFam
-          (fun r => env.advice cfg.bits ((place iH + r : ℕ) : ℤ)) ns 0 := by
-  show (eval (⟨place, env⟩ : Placed Environment Fp)
-    (Sinsemilla.Chain.zsCellsVal cfg iH ns 0)
-    : Sinsemilla.HVec (Sinsemilla.Chain.zLengths ns) Fp) = _
-  exact Sinsemilla.Chain.eval_zsCellsVal cfg iH _ ns 0
+private theorem zs_get_zero (f : ℕ → Fp) (n : ℕ) (rest : List ℕ) (base : ℕ) :
+    Sinsemilla.HVec.get (Sinsemilla.Chain.zLengths (n :: rest))
+      (Sinsemilla.Chain.zsFam f (n :: rest) base) ⟨0, by simp [Sinsemilla.Chain.zLengths]⟩
+      = Vector.ofFn (fun r : Fin (n + 1) => f (base + r.val)) :=
+  Sinsemilla.Chain.zsFam_head f n rest base
+
+private theorem zs_get_succ (f : ℕ → Fp) (n : ℕ) (rest : List ℕ) (base : ℕ)
+    (i : ℕ) (hi : i < rest.length) :
+    Sinsemilla.HVec.get (Sinsemilla.Chain.zLengths (n :: rest))
+      (Sinsemilla.Chain.zsFam f (n :: rest) base)
+      ⟨i + 1, by simpa [Sinsemilla.Chain.zLengths] using Nat.succ_lt_succ hi⟩
+      = Sinsemilla.HVec.get (Sinsemilla.Chain.zLengths rest)
+          (Sinsemilla.Chain.zsFam f rest (base + (n + 1)))
+          ⟨i, by simpa [Sinsemilla.Chain.zLengths] using hi⟩ := by
+  exact congrArg (fun value => Sinsemilla.HVec.get (Sinsemilla.Chain.zLengths rest)
+    value ⟨i, by simpa [Sinsemilla.Chain.zLengths] using hi⟩)
+    (Sinsemilla.Chain.zsFam_tail f n rest base)
 
 /-- The two hash running-sum reads the composite copies, at the concrete `ns` layout
 (piece row starts `[0, 25, 26, 50]`). -/
 private theorem zs_get_z13a (f : ℕ → Fp) :
     (Sinsemilla.HVec.get (Sinsemilla.Chain.zLengths ns)
       (Sinsemilla.Chain.zsFam f ns 0) ⟨0, by decide⟩)[13]'(by decide) = f 13 := by
-  simp only [ns, Sinsemilla.Chain.zLengths,
-    List.map_cons, List.map_nil,
-    Sinsemilla.Chain.zsFam, Sinsemilla.HVec.get,
-        Nat.reduceAdd, Nat.zero_add]
-  exact (congrArg (fun v => v[13]'(by norm_num))
-    (Sinsemilla.HVec.head_cons _ _)).trans (by simp)
+  unfold ns
+  rw [zs_get_zero f 24 [0, 23, 0] 0]
+  dsimp only [GetElem.getElem, Fin.instGetElemFinVal, List.instGetElemNatLtLength,
+    List.get, Fin.cast, Vector.get, Vector.instGetElemNatLt,
+    Sinsemilla.Chain.zLengths, List.map_cons, List.map_nil,
+    List.getElem_cons_zero, List.getElem_cons_succ, Nat.reduceAdd]
+  simpa only [Nat.reduceAdd, GetElem.getElem, Vector.instGetElemNatLt,
+    Vector.get, Fin.cast] using
+    (Vector.getElem_ofFn (f := fun r : Fin 25 => f (0 + r.val)) (i := 13) (by decide))
 
 private theorem zs_get_z13c (f : ℕ → Fp) :
     (Sinsemilla.HVec.get (Sinsemilla.Chain.zLengths ns)
       (Sinsemilla.Chain.zsFam f ns 0) ⟨2, by decide⟩)[13]'(by decide) = f 39 := by
-  simp only [ns, Sinsemilla.Chain.zLengths,
-    List.map_cons, List.map_nil,
-    Sinsemilla.Chain.zsFam, Sinsemilla.HVec.get,
-    Sinsemilla.HVec.tail_cons,
-    Nat.reduceAdd, Nat.zero_add]
-  exact (congrArg (fun v => v[13]'(by norm_num))
-    (Sinsemilla.HVec.head_cons _ _)).trans (by simp)
+  unfold ns
+  rw [zs_get_succ f 24 [0, 23, 0] 0 1 (by decide)]
+  rw [zs_get_succ f 0 [23, 0] 25 0 (by decide)]
+  rw [zs_get_zero f 23 [0] 26]
+  dsimp only [GetElem.getElem, Fin.instGetElemFinVal, List.instGetElemNatLtLength,
+    List.get, Fin.cast, Vector.get, Vector.instGetElemNatLt,
+    Sinsemilla.Chain.zLengths, List.map_cons, List.map_nil,
+    List.getElem_cons_zero, List.getElem_cons_succ, Nat.reduceAdd]
+  simpa only [Nat.reduceAdd, GetElem.getElem, Vector.instGetElemNatLt,
+    Vector.get, Fin.cast] using
+    (Vector.getElem_ofFn (f := fun r : Fin 24 => f (26 + r.val)) (i := 13) (by decide))
 
 private theorem prefixRows_ns_2 : Sinsemilla.Chain.prefixRows ns 2 = 26 := rfl
 
@@ -122,7 +137,7 @@ theorem soundness (G : Generators) (R : FixedBase) (Q : Point Fp)
   clear hCm
   simp only [circuit_norm] at hCmS
   obtain ⟨chunks, hPC, hZs, hContract⟩ := hCmS
-  rw [hashExtract_zs] at hZs
+  rw [Sinsemilla.Chain.eval_zsCellsVal] at hZs
   -- the two hash running-sum value facts
   have hz13a := NoteCommit.zsFacts_cell ns _ chunks _
     ⟨0, by decide⟩ hPC hZs (by decide) (r := 13) (by decide)
@@ -264,7 +279,7 @@ private theorem short_extract_eq' (b : ℕ) (cfg : LookupRangeCheck.Config 10)
   simp only [circuit_norm, Nat.add_zero]
 
 private theorem pieces_eval_eq (place : RegionIndex → ℕ) (env : ProverEnvironment Fp)
-    (c₀ c₁ c₂ c₃ : AssignedCell Fp) (r : Var UnconstrainedNat Fp) :
+    (c₀ c₁ c₂ c₃ : AssignedCell Fp) (r : Var (UnconstrainedLimbs 4) Fp) :
     (eval (⟨place, env⟩ : Placed ProverEnvironment Fp)
       ((⟨#v[c₀, c₁, c₂, c₃], r⟩
         : Var (Sinsemilla.CommitDomain.Input ns.length) Fp).pieces)
@@ -277,7 +292,7 @@ private theorem pieces_eval_eq (place : RegionIndex → ℕ) (env : ProverEnviro
 
 /-- Environment-side sibling of `pieces_eval_eq`. -/
 private theorem pieces_eval_eq_env (place : RegionIndex → ℕ) (env : Environment Fp)
-    (c₀ c₁ c₂ c₃ : AssignedCell Fp) (r : Var UnconstrainedNat Fp) :
+    (c₀ c₁ c₂ c₃ : AssignedCell Fp) (r : Var (UnconstrainedLimbs 4) Fp) :
     (eval (⟨place, env⟩ : Placed Environment Fp)
       ((⟨#v[c₀, c₁, c₂, c₃], r⟩
         : Var (Sinsemilla.CommitDomain.Input ns.length) Fp).pieces)
@@ -312,9 +327,9 @@ private theorem commit_derived_spec (G : Generators) (R : FixedBase)
         (eval (⟨place, env.toEnvironment⟩ : Placed Environment Fp) inp.pieces
           : Value (fields ns.length) Fp) chunks ∧
       Sinsemilla.Chain.ZsFacts ns chunks
-        ((Sinsemilla.HashToPoint.hashCircuit G ns Q hQ ns_ne_nil).extract c.2.1
-          { pieces := inp.pieces } (i + 2)
-          (⟨place, env.toEnvironment⟩ : Placed Environment Fp)).zs ∧
+        (eval (⟨place, env.toEnvironment⟩ : Placed Environment Fp)
+          (Sinsemilla.Chain.zsCellsVal c.2.1 (i + 2) ns 0)
+          : Sinsemilla.HVec (Sinsemilla.Chain.zLengths ns) Fp) ∧
       ∀ B, hashToPoint G.S Q chunks = some B →
         (eval (⟨place, env.toEnvironment⟩ : Placed Environment Fp)
           ((Sinsemilla.CommitDomain.commit G ns R Q hQ ns_ne_nil).output
@@ -351,16 +366,16 @@ private theorem commit_derived_spec (G : Generators) (R : FixedBase)
 
 /-- The `b_1`/`d_1` cells witnessed inside the canonicity gate region read the
 caller's bit programs (two-level witness projection). -/
-private theorem canon_bit_witness (wb1 wd1 : WitgenIR Fp 1)
+private theorem canon_bit_witness (wb1 wd1 : SupportedProgram Fp)
     (c : CommitIvk.Config × LookupRangeCheck.Config 10)
     (inp : Var Canonicity.Inputs Fp) (i : RegionIndex)
     (place : RegionIndex → ℕ) (env : ProverEnvironment Fp)
     (h : ExtendsWitnesses place env
       (((Canonicity.circuit wb1 wd1).call c inp).operations i) i) :
     env.advice (c.1.advices 4) ((place (i + 2) : ℕ) : ℤ)
-      = ((wb1.eval (⟨place, env⟩ : Placed ProverEnvironment Fp))[0]'(by norm_num)) ∧
+      = ((wb1.program.eval (⟨place, env⟩ : Placed ProverEnvironment Fp))[0]'(by norm_num)) ∧
     env.advice (c.1.advices 4) ((place (i + 2) + 1 : ℕ) : ℤ)
-      = ((wd1.eval (⟨place, env⟩ : Placed ProverEnvironment Fp))[0]'(by norm_num)) := by
+      = ((wd1.program.eval (⟨place, env⟩ : Placed ProverEnvironment Fp))[0]'(by norm_num)) := by
   rw [show ExtendsWitnesses place env
         (((Canonicity.circuit wb1 wd1).call c inp).operations i) i
       = ExtendsWitnesses place env
@@ -373,8 +388,6 @@ private theorem canon_bit_witness (wb1 wd1 : WitgenIR Fp 1)
   have hg := h.2.2
   rw [FormalRegionCircuit.toFormal_call_extendsWitnesses] at hg
   simp only [CommitIvk.bundle, circuit_norm] at hg
-  try simp only [Nat.add_assoc, Nat.reduceAdd] at hg
-  try simp only [Nat.add_assoc, Nat.reduceAdd]
   exact ⟨hg.2.2.2.2.1, hg.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
 
 /-- Build direction for stage 1: the three short-check chunks give the stage. -/
@@ -477,7 +490,7 @@ theorem completeness (G : Generators) (R : FixedBase) (Q : Point Fp)
     (by rw [Sinsemilla.CommitDomain.commit_envAssumptions_eq]; exact ⟨hTableG, hMulE⟩)
     hPB2 hHon2
   obtain ⟨chunks, hPC, hZs, hContract⟩ := hCmS
-  rw [hashExtract_zs] at hZs
+  rw [Sinsemilla.Chain.eval_zsCellsVal] at hZs
   rw [pieces_eval_eq_env] at hPC
   try simp only [circuit_norm, Nat.add_zero] at hPC
   have hz13a := NoteCommit.zsFacts_cell ns _ chunks _
@@ -492,9 +505,9 @@ theorem completeness (G : Generators) (R : FixedBase) (Q : Point Fp)
   have hpieceC := NoteCommit.pieceChunks_val_lt ns _ chunks
     ⟨2, by decide⟩ hPC (by decide)
   -- the b1/d1 gate-internal witnesses
-  have hbits := canon_bit_witness (brWit input_var_ak 254 1) (brWit input_var_nk 254 1)
+  have hbits := canon_bit_witness (brSupported input_var_ak 254 1) (brSupported input_var_nk 254 1)
     (cfg.gate, cfg.lookupConfig) _ (i₀ + 11) place env hWCan
-  simp only [circuit_norm, readCell, Nat.add_assoc, Nat.reduceAdd] at hbits
+  simp only [brSupported, circuit_norm, readCell, Nat.add_assoc, Nat.reduceAdd] at hbits
   have hwb1 := hbits.1
   have hwd1 := hbits.2
   -- ── assemble ──
@@ -563,7 +576,7 @@ theorem completeness (G : Generators) (R : FixedBase) (Q : Point Fp)
                with_unfolding_all exact hHonest]
              exact hB0)⟩
   · exact Halo2.SubcircuitRw.layouter_completeness_leaf
-      (Canonicity.circuit (brWit input_var_ak 254 1) (brWit input_var_nk 254 1))
+      (Canonicity.circuit (brSupported input_var_ak 254 1) (brSupported input_var_nk 254 1))
       (cfg.gate, cfg.lookupConfig) (i₀ + 11) place env _ hWCan
       ⟨(by rw [Canonicity.circuit_envAssumptions_eq]; exact ⟨hTableL, hDistinct⟩),
        (by rw [Canonicity.circuit_assumptions_eq]

@@ -1,7 +1,11 @@
-import Zcash.Circuits.Ecc.Basic
-import Zcash.Common.Expr
-import Clean.Halo2.Keygen
-import Clean.Halo2.Keygen.Layout
+module
+
+public import Zcash.Circuits.Ecc.Basic
+public import Zcash.Common.Expr
+public import Clean.Halo2.Keygen
+public import Clean.Halo2.Keygen.Layout
+
+@[expose] public section
 
 /-!
 # VK-matching fixture types

@@ -1,8 +1,19 @@
-import Zcash.Circuits.Fixtures.Layout
-import Zcash.Circuits.Fixtures.AddLayout
-import Zcash.Circuits.Fixtures.AddSelMap
-import Zcash.Circuits.Fixtures.AddPost
-import Zcash.Circuits.Tests.TestVkMatchAdd
+module
+
+public import Zcash.Circuits.Fixtures.Layout
+public import Zcash.Circuits.Fixtures.AddLayout
+public import Zcash.Circuits.Fixtures.AddSelMap
+public import Zcash.Circuits.Fixtures.AddPost
+public import Zcash.Circuits.Tests.TestVkMatchAdd
+
+-- `#guard` below executes compiled code from these modules.
+public meta import Zcash.Circuits.Fixtures.Layout
+public meta import Zcash.Circuits.Fixtures.AddLayout
+public meta import Zcash.Circuits.Fixtures.AddSelMap
+public meta import Zcash.Circuits.Fixtures.AddPost
+public meta import Zcash.Circuits.Tests.TestVkMatchAdd
+
+@[expose] public section
 
 /-!
 # VK-layout test: the complete-addition gadget — σ + fixed values

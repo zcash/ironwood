@@ -1,8 +1,12 @@
-import Clean.Circuit
-import Clean.Gadgets.Boolean
-import Zcash.Circuits.NoteCommit.CanonicityTheorems
+module
+
+public import Clean.Circuit
+public import Clean.Gadgets.Boolean
+public import Zcash.Circuits.NoteCommit.CanonicityTheorems
 import Clean.Utils.Tactics
-import Clean.Utils.Tactics.ProvableStructDeriving
+public import Clean.Utils.Tactics.ProvableStructDeriving
+
+@[expose] public section
 
 /-!
 # NoteCommit message-piece decomposition gates
@@ -12,8 +16,6 @@ weighted sum of its sub-pieces (`orchard note_commit.rs` `Decompose*`).
 -/
 
 namespace Zcash.Circuits.NoteCommit
-
-open Clean
 
 namespace DecomposeB.Gate
 

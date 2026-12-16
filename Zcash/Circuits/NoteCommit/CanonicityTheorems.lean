@@ -1,16 +1,20 @@
-import Clean.Circuit
-import Clean.Gadgets.Boolean
-import Zcash.Circuits.Ecc.Defs
-import Zcash.Circuits.Ecc.DoubleAndAdd
-import Zcash.Circuits.Ecc.AddTheorems
-import Zcash.Circuits.Ecc.AddIncompleteTheorems
-import Zcash.Circuits.Ecc.MulAssignTheorems
-import Zcash.Circuits.Ecc.MulFixed.Theorems
-import Zcash.Circuits.Ecc.MulFixed.BaseFieldElemTheorems
-import Zcash.Circuits.Ecc.MulFixed.ShortTheorems
-import Zcash.Circuits.Specs.Bitrange
+module
+
+public import Clean.Circuit
+public import Clean.Gadgets.Boolean
+public import Zcash.Circuits.Ecc.Defs
+public import Zcash.Circuits.Ecc.DoubleAndAdd
+public import Zcash.Circuits.Ecc.AddTheorems
+public import Zcash.Circuits.Ecc.AddIncompleteTheorems
+public import Zcash.Circuits.Ecc.MulAssignTheorems
+public import Zcash.Circuits.Ecc.MulFixed.Theorems
+public import Zcash.Circuits.Ecc.MulFixed.BaseFieldElemTheorems
+public import Zcash.Circuits.Ecc.MulFixed.ShortTheorems
+public import Zcash.Circuits.Specs.Bitrange
 import Clean.Utils.Tactics
-import Clean.Utils.Tactics.ProvableStructDeriving
+public import Clean.Utils.Tactics.ProvableStructDeriving
+
+@[expose] public section
 
 /-!
 # NoteCommit canonicity theorems
@@ -21,8 +25,6 @@ reference to any particular circuit cell.
 -/
 
 namespace Zcash.Circuits.NoteCommit
-
-open Clean
 
 variable {F : Type} [FiniteField F]
 
@@ -131,7 +133,7 @@ theorem canonical_top_decomp {x lo top : Fp}
     (hcanon : top = 1 → lo.val < tPNat) :
     x.val = lo.val + top.val * 2 ^ 254 ∧
       lo.val = bitrange x.val 0 254 ∧ top.val = bitrange x.val 254 1 := by
-  haveI : Fact (1 < PALLAS_BASE_CARD) := ⟨by norm_num [PALLAS_BASE_CARD]⟩
+  have : Fact (1 < PALLAS_BASE_CARD) := ⟨by norm_num [PALLAS_BASE_CARD]⟩
   have hp := pallasBaseCard_eq
   have htv : top.val < 2 := by rcases htop with h | h <;> subst h <;> simp [ZMod.val_one]
   have hwrap : lo.val + top.val * 2 ^ 254 < PALLAS_BASE_CARD := by

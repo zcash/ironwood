@@ -1,5 +1,9 @@
-import Zcash.Circuits.Fixtures.FixtureTypes
-import Clean.Halo2.Keygen.Layout
+module
+
+public import Zcash.Circuits.Fixtures.FixtureTypes
+public import Clean.Halo2.Keygen.Layout
+
+@[expose] public section
 
 /-!
 # Fixture-side layout glue

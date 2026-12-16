@@ -1,11 +1,15 @@
-import Zcash.Circuits.Ecc.MulFixed.Certs.NullifierK
-import Zcash.Circuits.Ecc.MulFixed.Certs.ValueCommitR
-import Zcash.Circuits.Ecc.MulFixed.Certs.SpendAuthG
-import Zcash.Circuits.Ecc.MulFixed.Certs.CommitIvkR
-import Zcash.Circuits.Ecc.MulFixed.Certs.NoteCommitR
-import Zcash.Circuits.Ecc.MulFixed.Certs.ValueCommitV
-import Zcash.Circuits.Specs.SinsemillaGenerators
-import Zcash.Circuits.Action.Bundle
+module
+
+public import Zcash.Circuits.Ecc.MulFixed.Certs.NullifierK
+public import Zcash.Circuits.Ecc.MulFixed.Certs.ValueCommitR
+public import Zcash.Circuits.Ecc.MulFixed.Certs.SpendAuthG
+public import Zcash.Circuits.Ecc.MulFixed.Certs.CommitIvkR
+public import Zcash.Circuits.Ecc.MulFixed.Certs.NoteCommitR
+public import Zcash.Circuits.Ecc.MulFixed.Certs.ValueCommitV
+public import Zcash.Circuits.Specs.SinsemillaGenerators
+public import Zcash.Circuits.Action.Bundle
+
+@[expose] public section
 
 /-!
 # The real Orchard `Bases`

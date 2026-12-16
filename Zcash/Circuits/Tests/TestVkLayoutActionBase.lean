@@ -1,4 +1,9 @@
-import Zcash.Circuits.Tests.TestVkLayoutAction
+module
+
+public import Zcash.Circuits.Tests.TestVkLayoutAction
+public meta import Zcash.Circuits.Tests.TestVkLayoutAction
+
+@[expose] public section
 
 /-!
 # VK-layout test: the pre-NU6.3 (fixed post-NU6.2) Action circuit

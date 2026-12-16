@@ -1,4 +1,8 @@
-import Zcash.Circuits.Specs.Pallas
+module
+
+public import Zcash.Circuits.Specs.Pallas
+
+@[expose] public section
 
 /-!
 # Orchard protocol types

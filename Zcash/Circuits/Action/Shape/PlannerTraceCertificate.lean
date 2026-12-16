@@ -1,5 +1,9 @@
-import Zcash.Circuits.Action.Shape.PlannerTraceData
-import Clean.Halo2.Keygen.FloorPlanner.V1Evaluation
+module
+
+public import Zcash.Circuits.Action.Shape.PlannerTraceData
+public import Clean.Halo2.Keygen.FloorPlanner.V1Evaluation
+
+@[expose] public section
 
 namespace Zcash.Circuits.Action
 

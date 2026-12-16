@@ -1,5 +1,9 @@
-import Clean.Circuit
-import Zcash.Circuits.Poseidon.Constants
+module
+
+public import Clean.Circuit
+public import Zcash.Circuits.Poseidon.Constants
+
+@[expose] public section
 
 /-!
 # Orchard Poseidon Pow5 gates and chip entry points
