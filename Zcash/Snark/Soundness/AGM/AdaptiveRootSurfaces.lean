@@ -20,8 +20,6 @@ open scoped ENNReal
 
 set_option maxRecDepth 10000
 
-local instance vestaInhabitedAdaptiveRootSurfaces : Inhabited VestaG := ⟨0⟩
-
 variable {shape : Shape}
 
 /-- A well-formed ordinary proof decoded from one exact deployed pre-IPA squeeze point. -/

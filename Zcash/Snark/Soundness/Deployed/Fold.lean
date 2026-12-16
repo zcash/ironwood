@@ -61,7 +61,9 @@ theorem getD_map_mul (l : List F) (c : F) (j : ℕ) :
 theorem sFun_getD (u : List F) (init : F) (i : Fin (2 ^ u.length)) :
     sFun u init i = (computeS u init).getD i.val 0 := by
   induction u with
-  | nil => simp [sFun, computeS]
+  | nil =>
+    have hi : (i : ℕ) = 0 := Nat.lt_one_iff.mp i.isLt
+    simp [sFun, computeS, hi]
   | cons uⱼ rest ih =>
     have hlen : (computeS rest init).length = 2 ^ rest.length := computeS_length rest init
     rw [computeS_cons, sFun]
@@ -108,7 +110,9 @@ generator fold. -/
 theorem commitGen_sFun_foldAll (u : List F) (init : F) (g : Fin (2 ^ u.length) → G) :
     commitGen g (sFun u init) = init • foldAll u g 0 := by
   induction u with
-  | nil => simp [sFun, foldAll, commitGen]
+  | nil =>
+    simp only [sFun, foldAll, commitGen, List.length_nil]
+    exact Fin.sum_univ_one _
   | cons uⱼ rest ih => rw [sFun_fold, ih, foldAll]
 
 /-- The deployed `g`-scalars are `[-c] G'₀` (faithful to halo2 `Guard::use_challenges` +

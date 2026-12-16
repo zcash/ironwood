@@ -26,8 +26,6 @@ open Zcash.Arithmetic (Msm Msm.zero)
 
 open scoped ENNReal
 
-local instance : Inhabited VestaG := ⟨0⟩
-
 /-! ## Minimal deployed transcript interface -/
 
 /-- A deployed proof string together with the reader's shape checks. -/
@@ -575,7 +573,7 @@ theorem multiopenCommitment_eq_eval
 attribute [local irreducible] multiopenMsm
 
 /-- Evaluating against the reconstructed URS is invariant under structure eta. -/
-private theorem eval_urs_eta (m : Msm shape.k Fp VestaG) :
+theorem eval_urs_eta (m : Msm shape.k Fp VestaG) :
     m.eval (⟨shape.k, (ursOfAugmentedBasis shape.k basis).g,
         (ursOfAugmentedBasis shape.k basis).w,
         (ursOfAugmentedBasis shape.k basis).u⟩ : URS VestaG)
@@ -598,7 +596,7 @@ structure RepresentedMultiopen
     = reps.map (fun t => (t.1, t.2.point))
 
 /-- Rebuild a scalar–point list from lookups into a covering list of represented points. -/
-private theorem list_eq_map_pmap_lookup {β : Type*} (point : β → VestaG)
+theorem list_eq_map_pmap_lookup {β : Type*} (point : β → VestaG)
     (L : List β) : (l : List (Fp × VestaG)) →
     (H : ∀ pr ∈ l, (L.find? (fun ap => point ap = pr.2)).isSome) →
     l = (l.pmap (fun pr h => (pr.1, (L.find? (fun ap => point ap = pr.2)).get h)) H).map

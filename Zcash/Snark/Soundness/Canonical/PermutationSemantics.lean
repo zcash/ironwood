@@ -486,7 +486,7 @@ def ResolverPermutationCycle.ofKeygenColumns
         (fullSigma (widenPermutationChunkCell hactive source)).1
         (fullSigma (widenPermutationChunkCell hactive source)).2.1
         (fullSigma (widenPermutationChunkCell hactive source)).2.2 := by
-          simpa [source] using heval
+          simpa [source, widenPermutationChunkCell] using heval
     _ = chunkRowName vk.omega vk.delta vk.chunkLen
         (widenPermutationChunkCell hactive (sigma source)).1
         (widenPermutationChunkCell hactive (sigma source)).2.1

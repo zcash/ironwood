@@ -93,8 +93,6 @@ open Zcash.Arithmetic (scalarFieldOrder)
 open Classical MeasureTheory
 open scoped ENNReal
 
-local instance vestaInhabitedStraightLineActionBudgets : Inhabited VestaG := ⟨0⟩
-
 variable (pp : ProofParams)
   (family : ComputedStraightLineDeployedFSFamily (actionCircuit.shape.withProofParams pp))
   [∀ basis, VerifyingKey.FieldSupport (family.vk basis)]
@@ -398,13 +396,13 @@ theorem actionXYFailureEvent_subset
   · have hin := not_not.mp hx
     rw [hmodelX basis O h, hy basis O, hvanishing basis O h, hprojX] at hin
     exact Set.mem_union_left _ (Finset.mem_coe.mpr (by
-      simpa only [actionCircuit.toVerifierKey_n] using hin))
+      exact hin))
   · rw [not_forall] at hy'
     obtain ⟨j, hj⟩ := hy'
     have hin := not_not.mp hj
     rw [hmodelY basis O h, hprojY] at hin
     exact Set.mem_union_right _ (Set.mem_iUnion.mpr ⟨j, Finset.mem_coe.mpr (by
-      simpa only [actionCircuit.toVerifierKey_n] using hin)⟩)
+      exact hin)⟩)
 
 /-- Probability bound for the fused `x`/`y` failure event: each half pays its own state-surface
 price. -/
@@ -505,8 +503,7 @@ theorem actionBetaBadSets_probability_bound
       (allResolverPermutationBetaBadSet_measure_le pp.numProofs (vkAt basis) poly
         (actionCircuit.usableRowsAt actionCircuit.domainExponent))
       (by
-        simpa only [TopLevelCircuit.lookupCount] using
-          allResolverLookupBetaBadSet_measure_le pp.numProofs (vkAt basis)
+        exact allResolverLookupBetaBadSet_measure_le pp.numProofs (vkAt basis)
             (semanticChRecord theta 0
               (k := actionCircuit.domainExponent)) poly
             (actionCircuit.n - actionCircuit.blindingFactors - 2)))
@@ -538,8 +535,7 @@ theorem actionGammaBadSets_probability_bound
         (semanticChRecord theta beta (k := actionCircuit.domainExponent)) poly
         (actionCircuit.usableRowsAt actionCircuit.domainExponent))
       (by
-        simpa only [TopLevelCircuit.lookupCount] using
-          allResolverLookupGammaBadSet_measure_le pp.numProofs (vkAt basis)
+        exact allResolverLookupGammaBadSet_measure_le pp.numProofs (vkAt basis)
             (semanticChRecord theta beta
               (k := actionCircuit.domainExponent))
             poly (actionCircuit.n - actionCircuit.blindingFactors - 2)))

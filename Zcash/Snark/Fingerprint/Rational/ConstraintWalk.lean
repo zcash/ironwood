@@ -5,6 +5,7 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Set
+public import Mathlib.Algebra.MvPolynomial.CommRing
 public import Zcash.Snark.Fingerprint.Rational.Representation
 public import Zcash.Snark.Soundness.Pricing.DegreeWalk
 

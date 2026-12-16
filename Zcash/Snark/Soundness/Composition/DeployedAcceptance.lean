@@ -14,8 +14,6 @@ algebraic bound.
 
 namespace Zcash.Snark
 
-local instance vestaInhabitedDeployedAcceptance : Inhabited VestaG := ⟨0⟩
-
 /-- The Fiat--Shamir acceptance predicate strengthened to the actual deployed verifier decision. -/
 def fullAlgebraicAcceptDeployed {shape : Shape}
     (basis : AugmentedIndex (2 ^ shape.k) → VestaG)

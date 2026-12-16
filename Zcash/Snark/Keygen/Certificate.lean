@@ -69,31 +69,31 @@ def actionProofParams : ProofParams := actionProofParamsFor 1
 /-- The MONOMIAL URS as canonical-`ℕ` triples — THE shared basis of every MSM in the bundle
 (all 44 columns and the 10 Lagrange-prefix generators). Nullary, so the coordinate conversion
 runs once on the main evaluation thread (all uses are single-threaded). -/
-private def monomialBasis : List P3 :=
+def monomialBasis : List P3 :=
   (List.ofFn capturedURS.g).map fun g => ofPVes (ofAffine g)
 
 /-- The per-column committer: the column's scalar inverse DFT (`bestFftG` at `Fp`,
 GMP-backed), then one scatter Pippenger on the `Nat` kernel against the shared monomial
 basis. -/
-private def commitProj : List Fp → G :=
+def commitProj : List Fp → G :=
   commitInvDftNatWith Fast.Msm.defaultWindow capturedURS.k capturedURS.w monomialBasis
 
 /-- The derived Lagrange URS prefix the bundle cross-checks: one monomial MSM per generator
 of the closed coefficient row `n⁻¹·ω^(−j·t)`. -/
-private def lagrangeBasis : List G :=
+def lagrangeUrsPrefix : List G :=
   List.ofFn fun j : Fin capturedUrsGLagrange.length =>
     commitNatPre Fast.Msm.defaultWindow 0 monomialBasis
       (lagrangeRow capturedURS.k (j : ℕ))
 
 /-- The shared pinned view used by the native certificate bundle. -/
-private def actionPinned : PinnedConstraintSystem Fp :=
+def actionPinned : PinnedConstraintSystem Fp :=
   actionCircuit.pinnedCS
 
 /--
 The certificate's evaluation-shared spelling of the Action permutation chunks.
 The theorem immediately below identifies it with the public verifier-CS view.
 -/
-private def actionPermutationChunks :
+def actionPermutationChunks :
     List (List (ColumnRef × ℕ)) :=
   let reference : AnyColumn → ColumnRef := fun column =>
     match column.kind with
@@ -205,7 +205,7 @@ URS 10-generator prefix; the 29 fixed-column and 15 permutation commitments; the
 domain/permutation scalars; the gates; the three query layouts; the permutation
 chunks; and the two lookup-expression families. -/
 theorem certificate :
-    (lagrangeBasis.take capturedUrsGLagrange.length,
+    (lagrangeUrsPrefix.take capturedUrsGLagrange.length,
       fixedCommitmentsSeqWith commitProj
         actionCircuit.fixedRows,
       permutationCommitmentsSeqWith commitProj
@@ -303,7 +303,7 @@ theorem derivedUrsGLagrange_prefix_eq :
   have h := certificate
   simp only [Prod.mk.injEq] at h
   have h1 := h.1
-  simp only [lagrangeBasis, monomialBasis] at h1
+  simp only [lagrangeUrsPrefix, monomialBasis] at h1
   rw [List.take_of_length_le (by simp)] at h1
   rw [take_derivedUrsGLagrange_natPre Fast.Msm.defaultWindow (by decide) capturedURS
     (by decide) capturedUrsGLagrange.length (by decide)]
@@ -374,14 +374,15 @@ theorem vk_eq_toVerifierKey :
       derivedFixedCommitments_eq]
     simp only [Fixture.vk]
   · intro column
-    rw [actionCircuit.toVerifierKey_permutationCommonCommitment,
+    rw [actionCircuit.toVerifierKey_permutationCommonCommitment capturedURS column,
       derivedPermutationCommonCommitments_eq]
     simp only [Fixture.vk, Fin.val_cast]
   · rw [actionCircuit.toVerifierKey_permutationChunks,
       ← actionPermutationChunks_eq_verifierCS]
     exact hpch
   · intro lookup
-    rw [actionCircuit.toVerifierKey_lookupInputExprs]
+    rw [actionCircuit.toVerifierKey_lookupInputExprs capturedURS lookup,
+      actionCircuit.verifierCS_lookupInputExprs lookup]
     have hlookup := congrFun (List.ofFn_inj.mp hli)
       (Fin.cast
         (congrArg CircuitShape.numLookups actionCircuitShape_eq_fixtureCircuitShape)
@@ -389,7 +390,8 @@ theorem vk_eq_toVerifierKey :
     simpa only [actionCircuit.verifierCS_lookupInputExprs,
       actionPinned, Fin.val_cast] using hlookup
   · intro lookup
-    rw [actionCircuit.toVerifierKey_lookupTableExprs]
+    rw [actionCircuit.toVerifierKey_lookupTableExprs capturedURS lookup,
+      actionCircuit.verifierCS_lookupTableExprs lookup]
     have hlookup := congrFun (List.ofFn_inj.mp hlt)
       (Fin.cast
         (congrArg CircuitShape.numLookups actionCircuitShape_eq_fixtureCircuitShape)

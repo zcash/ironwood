@@ -22,8 +22,6 @@ namespace Zcash.Snark
 
 open Zcash.Arithmetic (Msm)
 
-local instance vestaInhabitedZeroFamily : Inhabited VestaG := ⟨0⟩
-
 variable {shape : Shape}
 
 section Points

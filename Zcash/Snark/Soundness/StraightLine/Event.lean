@@ -18,8 +18,6 @@ namespace Zcash.Snark
 open Halo2 CompPoly.CPolynomial Keygen
 open Zcash.Arithmetic (scalarFieldOrder)
 
-local instance topLevelStraightLineEventInhabitedVesta : Inhabited VestaG := ⟨0⟩
-
 /-- The canonical constraint model accepted at a straight-line run's own decode. -/
 abbrev topLevelRunModel
     {Config : Type} {PublicInput : TypeMap}

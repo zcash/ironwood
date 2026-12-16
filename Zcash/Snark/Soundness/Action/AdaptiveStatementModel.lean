@@ -53,8 +53,6 @@ open Halo2 Keygen
 open Zcash.Circuits
 open Zcash.Circuits.Action
 
-local instance adaptiveStatementVestaInhabited : Inhabited VestaG := ⟨0⟩
-
 /-- The Action verifier shape used by an adaptive-statement experiment. -/
 abbrev AdaptiveActionStatementShape (pp : ProofParams) : Shape :=
   actionCircuit.shape.withProofParams pp

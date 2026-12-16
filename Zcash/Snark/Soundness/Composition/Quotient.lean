@@ -46,7 +46,7 @@ def preXQuotient (n : ℕ) (hp : Fin d → CPoly) : CPoly :=
 set — its evaluation at `x` is the pre-`x` quotient's. -/
 theorem reassembledQuotient_eval_eq_preXQuotient_eval (n : ℕ) (hp : Fin d → CPoly) (x : Fp) :
     (reassembledQuotient (x ^ n) hp).eval x = (preXQuotient n hp).eval x := by
-  rw [reassembledQuotient, preXQuotient, eval_finsetSum, eval_finsetSum]
+  rw [reassembledQuotient, preXQuotient, eval_sum, eval_sum]
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [eval_mul, eval_mul, eval_C, eval_pow,
     eval_X, ← pow_mul]
@@ -112,7 +112,7 @@ theorem coeffsToPoly_scaledSum {k : ℕ} (xn : Fp) (hp : Fin d → Fin (2 ^ k) �
 variable {G : Type*} [AddCommGroup G] [Module Fp G]
 
 /-- `commit` over an `(xⁿ)ⁱ`-scaled finite sum distributes: `⟨Σᵢ cᵢ•aᵢ, G⟩ = Σᵢ cᵢ•⟨aᵢ, G⟩`. -/
-private theorem commit_scaledSum (urs : URS G) (xn : Fp) (hp : Fin d → Fin (2 ^ urs.k) → Fp) :
+theorem commit_scaledSum (urs : URS G) (xn : Fp) (hp : Fin d → Fin (2 ^ urs.k) → Fp) :
     commit urs (∑ i : Fin d, xn ^ (i : ℕ) • hp i)
       = ∑ i : Fin d, xn ^ (i : ℕ) • commit urs (hp i) := by
   induction (Finset.univ : Finset (Fin d)) using Finset.induction with

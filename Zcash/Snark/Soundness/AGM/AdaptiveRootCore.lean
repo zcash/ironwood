@@ -19,8 +19,6 @@ open scoped ENNReal
 
 set_option maxRecDepth 10000
 
-local instance vestaInhabitedAdaptiveRootCore : Inhabited VestaG := ⟨0⟩
-
 variable {shape : Shape}
 
 /-- Extend the answers at strictly earlier deployed prefixes by zero.  A surface at index `n`
@@ -139,7 +137,7 @@ theorem adaptiveRootSurfaceAt_measure_le
     by_cases hm : AdaptiveMembersCovered vk instanceCommitment ps
         (adaptiveRootMemberSource 5 ps source)
     · rw [adaptiveRootSurfaceAt, dite_eq_left hm]
-      simpa [adaptiveRootEventIndex, deployedRootEventBudget] using
+      simpa [adaptiveRootEventIndex, deployedRootEventBudget, uniformChallenge] using
         adaptiveX1AllRootSet_measure_le vk instanceCommitment ps
           (adaptiveRootMemberSource 5 ps source) hm (adaptiveEarlierRecord 5 earlier)
     · rw [adaptiveRootSurfaceAt, dite_eq_right hm]
@@ -150,7 +148,7 @@ theorem adaptiveRootSurfaceAt_measure_le
     by_cases hm : AdaptiveMembersCovered vk instanceCommitment ps
         (adaptiveRootMemberSource 6 ps source)
     · rw [adaptiveRootSurfaceAt, dite_eq_left hm]
-      simpa [adaptiveRootEventIndex, deployedRootEventBudget] using
+      simpa [adaptiveRootEventIndex, deployedRootEventBudget, uniformChallenge] using
         adaptiveX2RootSet_measure_le vk instanceCommitment ps
           (adaptiveRootMemberSource 6 ps source) hm (adaptiveEarlierRecord 6 earlier)
     · rw [adaptiveRootSurfaceAt, dite_eq_right hm]

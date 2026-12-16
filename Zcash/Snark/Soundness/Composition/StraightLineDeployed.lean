@@ -19,8 +19,6 @@ namespace Zcash.Snark
 open Classical
 open scoped ENNReal
 
-local instance vestaInhabitedStraightLineDeployed : Inhabited VestaG := ⟨0⟩
-
 variable {shape : Shape}
 
 /-- A deployed online-AGM family carrying the existing six-root multiopen chronology, the staged
@@ -157,7 +155,7 @@ theorem straightLineShiftedValue_of_accept_not_attack
   · simpa [StraightLineShiftedValue, wrappedPreIpaRecord, wrappedAdversary_run_fst,
       wrappedPreIpaReads_run, chRecord] using hz
   · simpa [StraightLineShiftedValue, wrappedPreIpaRecord, wrappedAdversary_run_fst,
-      wrappedPreIpaReads_run, commitGen, innerProduct] using heq
+      wrappedPreIpaReads_run, commitGen, innerProduct, runProof, runReads, chRecord] using heq
 
 /-- Avoiding the existing six multiopen root sets turns the straight-line shifted value into the
 complete deployed member decode. -/
@@ -188,7 +186,7 @@ theorem straightLineRootDecoded_of_shiftedValue
           multiopenValue (family.vk basis) (family.instanceCommitment basis)
             pnu.1.proof.1 ch)
         (commitGen (evalVector shape.k ch.x3) pnu.1.s)) := by
-    simpa [deployedRootBad, hout, pnu, nu, ch, wrappedPreIpaRecord] using hgood.xi
+    simpa [deployedRootBad, hout, pnu, nu, ch, wrappedPreIpaRecord, chRecord] using hgood.xi
   have hgoodZ : ch.z ∉ szBadSet
       (ipaShiftZPolynomial
         (commitGen (evalVector shape.k ch.x3) (pnu.1.aMulti nu) -
@@ -196,7 +194,7 @@ theorem straightLineRootDecoded_of_shiftedValue
             pnu.1.proof.1 ch)
         (pnu.1.multiU nu) pnu.1.sU
         (commitGen (evalVector shape.k ch.x3) pnu.1.s) ch.xi) := by
-    simpa [deployedRootBad, hout, pnu, nu, ch, wrappedPreIpaRecord] using hgood.z
+    simpa [deployedRootBad, hout, pnu, nu, ch, wrappedPreIpaRecord, chRecord] using hgood.z
   have hvalue : commitGen (evalVector shape.k ch.x3) (pnu.1.aMulti nu) =
       multiopenValue (family.vk basis) (family.instanceCommitment basis)
         pnu.1.proof.1 ch :=
@@ -204,19 +202,19 @@ theorem straightLineRootDecoded_of_shiftedValue
   have hgood4 : ch.x4 ∉ deployedX4RootSet
       (ursOfAugmentedBasis shape.k basis) rfl (family.vk basis)
         (family.instanceCommitment basis) pnu.1.proof.1 ch witness.batches := by
-    simpa [deployedRootBad, hout, pnu, nu, ch, wrappedPreIpaRecord] using hgood.x4
+    simpa [deployedRootBad, hout, pnu, nu, ch, wrappedPreIpaRecord, chRecord] using hgood.x4
   have hgood3 : ch.x3 ∉ deployedX3RootSet
       (ursOfAugmentedBasis shape.k basis) rfl (family.vk basis)
         (family.instanceCommitment basis) pnu.1.proof.1 ch witness.batches := by
-    simpa [deployedRootBad, hout, pnu, nu, ch, wrappedPreIpaRecord] using hgood.x3
+    simpa [deployedRootBad, hout, pnu, nu, ch, wrappedPreIpaRecord, chRecord] using hgood.x3
   have hgood2 : ch.x2 ∉ deployedX2RootSet
       (ursOfAugmentedBasis shape.k basis) rfl (family.vk basis)
         (family.instanceCommitment basis) pnu.1.proof.1 ch witness.batches := by
-    simpa [deployedRootBad, hout, pnu, nu, ch, wrappedPreIpaRecord] using hgood.x2
+    simpa [deployedRootBad, hout, pnu, nu, ch, wrappedPreIpaRecord, chRecord] using hgood.x2
   have hgood1All : ch.x1 ∉ deployedX1AllRootSet
       (ursOfAugmentedBasis shape.k basis) rfl (family.vk basis)
         (family.instanceCommitment basis) pnu.1.proof.1 ch witness.batches := by
-    simpa [deployedRootBad, hout, pnu, nu, ch, wrappedPreIpaRecord] using hgood.x1
+    simpa [deployedRootBad, hout, pnu, nu, ch, wrappedPreIpaRecord, chRecord] using hgood.x1
   have hgood1 := not_mem_deployedX1RootSet_of_not_mem_all
     (ursOfAugmentedBasis shape.k basis) rfl (family.vk basis)
       (family.instanceCommitment basis) pnu.1.proof.1 ch witness.batches hgood1All

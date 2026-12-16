@@ -21,8 +21,6 @@ open Halo2 Keygen
 open Zcash.Circuits
 open Zcash.Circuits.Action
 
-local instance byteAcceptanceVestaInhabited : Inhabited VestaG := ⟨0⟩
-
 /-- The exact Action public-instance columns selected by an adaptive-statement output. -/
 def adaptiveActionStatementRawInstances (pp : ProofParams)
     (inputs : Fin pp.numProofs → PublicInputs Fp) :

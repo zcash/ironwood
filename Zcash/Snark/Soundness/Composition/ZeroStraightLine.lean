@@ -32,8 +32,6 @@ open Zcash.Common
 open CompPoly.CPolynomial
 open scoped ENNReal
 
-local instance vestaInhabitedZeroStraightLine : Inhabited VestaG := ⟨0⟩
-
 variable {shape : Shape}
 
 section ConstraintX

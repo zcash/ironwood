@@ -271,8 +271,14 @@ theorem deriveChallenges_ipaRound_eq {shape : Shape} [Zero F] (fs : FiatShamir F
     (init : List (TranscriptElt F G)) (ps : ProofString shape F G) (j : Fin shape.k) :
     (deriveChallenges fs init ps).ipaRound j
       = fs.squeeze (roundTranscriptFin (preIpaTranscript init ps) ps.ipaRounds j) := by
-  simp only [deriveChallenges, preIpaTranscript, roundTranscriptFin]
-  rw [ipaFold_challenges, List.nil_append, List.getD_eq_getElem?_getD, List.getElem?_map,
+  have h : (deriveChallenges fs init ps).ipaRound j
+      = ((List.finRange shape.k).foldl (fun (st : List (TranscriptElt F G) × List F) i =>
+          (st.1 ++ [TranscriptElt.point (ps.ipaRounds i).1, TranscriptElt.point (ps.ipaRounds i).2,
+              TranscriptElt.challenge],
+            st.2 ++ [fs.squeeze (st.1 ++ [TranscriptElt.point (ps.ipaRounds i).1,
+              TranscriptElt.point (ps.ipaRounds i).2, TranscriptElt.challenge])]))
+          (preIpaTranscript init ps, [])).2.getD j.val 0 := rfl
+  rw [h, ipaFold_challenges, List.nil_append, List.getD_eq_getElem?_getD, List.getElem?_map,
     List.getElem?_range (by simp)]
   rfl
 
@@ -365,8 +371,10 @@ so the multiopen squeezes sit strictly inside it. -/
 theorem preIpaTranscript_length_eq_preX4 {shape : Shape} (init : List (TranscriptElt F G))
     (ps : ProofString shape F G) :
     (preIpaTranscript init ps).length = (preX4Transcript init ps).length + 3 := by
-  simp only [preIpaTranscript, preX4Transcript, List.length_append, List.length_cons,
-    List.length_nil]
+  have h : preIpaTranscript init ps = preX4Transcript init ps
+      ++ [TranscriptElt.point ps.ipaS] ++ [.challenge] ++ [.challenge] := rfl
+  rw [h]
+  simp
 
 /-! ## Sealing the compression squeeze points `x₁`/`x₂`
 

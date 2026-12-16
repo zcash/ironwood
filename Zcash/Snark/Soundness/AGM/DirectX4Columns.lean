@@ -26,8 +26,6 @@ open scoped BigOperators
 
 variable {shape : Shape} {basis : AugmentedIndex (2 ^ shape.k) → VestaG}
 
-local instance vestaInhabitedDirectX4 : Inhabited VestaG := ⟨0⟩
-
 
 /-- The set index whose compressed aggregate is `x₄` batch column `j`: the batch reads the pair
 list in reverse. -/
@@ -100,7 +98,7 @@ def deployedX4ColumnRepresentationsOfCovered
           (chRecord nu (fun _ => 0))
           (x4ColumnSetIndex vk instanceCommitment p.proof.1
             (chRecord nu (fun _ => 0)) (j : ℕ))).length,
-        (chRecord nu (fun _ => 0)).x1 ^ (m : ℕ) •
+        (chRecord nu (fun _ => 0) : Challenges shape.k Fp).x1 ^ (m : ℕ) •
         (deployedMemberRepresentationsOfCovered p fixed hcovered nu
           (x4ColumnSetIndex vk instanceCommitment p.proof.1 (chRecord nu (fun _ => 0)) (j : ℕ))
           (by unfold x4ColumnSetIndex; omega)).coeffs m
@@ -112,7 +110,7 @@ def deployedX4ColumnRepresentationsOfCovered
           (chRecord nu (fun _ => 0))
           (x4ColumnSetIndex vk instanceCommitment p.proof.1
             (chRecord nu (fun _ => 0)) (j : ℕ))).length,
-        (chRecord nu (fun _ => 0)).x1 ^ (m : ℕ) *
+        (chRecord nu (fun _ => 0) : Challenges shape.k Fp).x1 ^ (m : ℕ) *
         (deployedMemberRepresentationsOfCovered p fixed hcovered nu
           (x4ColumnSetIndex vk instanceCommitment p.proof.1 (chRecord nu (fun _ => 0)) (j : ℕ))
           (by unfold x4ColumnSetIndex; omega)).uComp m
@@ -124,7 +122,7 @@ def deployedX4ColumnRepresentationsOfCovered
           (chRecord nu (fun _ => 0))
           (x4ColumnSetIndex vk instanceCommitment p.proof.1
             (chRecord nu (fun _ => 0)) (j : ℕ))).length,
-        (chRecord nu (fun _ => 0)).x1 ^ (m : ℕ) *
+        (chRecord nu (fun _ => 0) : Challenges shape.k Fp).x1 ^ (m : ℕ) *
         (deployedMemberRepresentationsOfCovered p fixed hcovered nu
           (x4ColumnSetIndex vk instanceCommitment p.proof.1 (chRecord nu (fun _ => 0)) (j : ℕ))
           (by unfold x4ColumnSetIndex; omega)).wComp m

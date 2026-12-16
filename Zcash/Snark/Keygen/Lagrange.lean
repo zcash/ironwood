@@ -41,7 +41,7 @@ node count and agree on every node. -/
 theorem rowPolynomial_single_eq_closed (k : ℕ) (hk : k ≤ 32) (i : Fin (2 ^ k)) :
     rowPolynomial (omegaOf k) (Pi.single i (1 : Fp)) = lagrangeBasisClosed k i := by
   classical
-  apply CompPoly.CPolynomial.toPoly_injective
+  apply CompPoly.CPolynomial.eq_of_toPoly_eq
   symm
   rw [toPoly_rowPolynomial]
   apply Lagrange.eq_interpolate_of_eval_eq _ (omegaOf_powers_injective k hk).injOn

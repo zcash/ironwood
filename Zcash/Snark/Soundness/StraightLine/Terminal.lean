@@ -24,8 +24,6 @@ open Zcash.Arithmetic (scalarFieldOrder)
 variable {G : Type} [AddCommGroup G] [Module Fp G]
   [DecidableEq G] [Inhabited G]
 
-local instance topLevelStraightLineInhabitedVesta : Inhabited VestaG := ⟨0⟩
-
 /-- Check every potentially nonzero fold-split witness by direct evaluation. -/
 def foldSplitAvoidance?
     (cs : List CPoly) (n : Nat) (hn : n ≠ 0) (y : Fp) :

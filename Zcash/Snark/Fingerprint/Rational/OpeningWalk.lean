@@ -5,6 +5,7 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Set
+public import Mathlib.Algebra.MvPolynomial.CommRing
 public import Zcash.Snark.Fingerprint.Rational.ConstraintWalk
 public import Zcash.Snark.Fingerprint.Rational.GroupingTable
 
@@ -173,7 +174,7 @@ theorem columnQueries_map_eval {k : ℕ} (omega x : Fp) (commitment : ℕ → G)
       = evals.take layout.length := by
   rw [columnQueries, List.map_map]
   have h := zip_map_snd (γ := Fp) id layout evals
-  simpa using h
+  simpa [Function.comp_def] using h
 
 /-- `permutationCommonQueries` evaluations: the common evaluations, in order. -/
 theorem permutationCommonQueries_map_eval {k : ℕ} (x : Fp) (mkId : ℕ → CommitmentId)
@@ -182,7 +183,7 @@ theorem permutationCommonQueries_map_eval {k : ℕ} (x : Fp) (mkId : ℕ → Com
       = commsEvals.map (·.2) := by
   rw [permutationCommonQueries, List.map_map]
   have h := zip_map_fst (fun ce : G × Fp => ce.2) commsEvals (List.range commsEvals.length)
-  simpa using h
+  simpa [Function.comp_def] using h
 
 /-- `lookupQueries` evaluations: the five claimed evaluations per lookup, in query order. -/
 theorem lookupQueries_map_eval {k : ℕ} (x xInv xNext : Fp)
@@ -201,36 +202,11 @@ theorem lookupQueries_map_eval {k : ℕ} (x xInv xNext : Fp)
 
 variable (pt : Point shape) (base : ProofString shape Fp G)
 
-/-- The permutation-set pair list every `permutationQueries` call receives at a sample point
-(the private `QueryTable` abbreviation, restated). -/
-private abbrev permSetsO (p' : Fin shape.numProofs) (cs : Fin shape.numPermutationSets → G) :
-    List (G × PermSetEval Fp) :=
-  List.ofFn (fun s => (cs s, (Point.toProofString pt base).permutationSetEvals p' s))
-
-/-- On sample points, every non-last permutation set carries a `some` last evaluation. -/
-private theorem permSetsO_lastEval_isSome (p' : Fin shape.numProofs)
-    (cs : Fin shape.numPermutationSets → G) :
-    ∀ e ∈ ((permSetsO pt base p' cs).zip
-        (List.range (permSetsO pt base p' cs).length)).reverse.drop 1,
-      (e.1.2.lastEval).isSome := by
-  intro e he
-  obtain ⟨i, hi, hei⟩ := List.mem_iff_getElem.mp he
-  have hlen : ((permSetsO pt base p' cs).zip
-      (List.range (permSetsO pt base p' cs).length)).length = shape.numPermutationSets := by
-    simp
-  have hi' : i < shape.numPermutationSets - 1 := by
-    simpa [hlen] using hi
-  rw [List.getElem_drop, List.getElem_reverse] at hei
-  subst hei
-  simp only [List.getElem_zip, List.getElem_ofFn, List.getElem_range, hlen]
-  rw [toProofString_permLastEval_of_lt pt base p' _ (by simp; omega)]
-  rfl
-
 /-- `permutationQueries` evaluations at a sample point: the per-set `eval`/`nextEval` slots, then
 the non-last sets' `lastEval` slots in reverse. -/
 theorem permutationQueries_map_eval (p' : Fin shape.numProofs) {k : ℕ} (x xNext xLast : Fp)
     (mkId : ℕ → CommitmentId) (cs : Fin shape.numPermutationSets → G) :
-    (permutationQueries (k := k) x xNext xLast mkId (permSetsO pt base p' cs)).map (·.eval)
+    (permutationQueries (k := k) x xNext xLast mkId (permSets pt base p' cs)).map (·.eval)
       = (List.ofFn (fun s : Fin shape.numPermutationSets =>
             [pt (.permEval p' s), pt (.permNextEval p' s)])).flatten
         ++ (List.ofFn (fun j : Fin (shape.numPermutationSets - 1) =>
@@ -240,15 +216,15 @@ theorem permutationQueries_map_eval (p' : Fin shape.numProofs) {k : ℕ} (x xNex
   · rw [List.map_flatMap]
     simp only [List.map_cons, List.map_nil]
     have h := zip_flatMap_fst (fun se : G × PermSetEval Fp => [se.2.eval, se.2.nextEval])
-      (permSetsO pt base p' cs) (List.range (permSetsO pt base p' cs).length)
-    rw [show ((permSetsO pt base p' cs).take
-        (List.range (permSetsO pt base p' cs).length).length) = permSetsO pt base p' cs
+      (permSets pt base p' cs) (List.range (permSets pt base p' cs).length)
+    rw [show ((permSets pt base p' cs).take
+        (List.range (permSets pt base p' cs).length).length) = permSets pt base p' cs
       from by simp] at h
     rw [h, List.flatMap_def, List.map_ofFn]
     rfl
   · rw [List.map_filterMap]
-    have hstep : ∀ e ∈ ((permSetsO pt base p' cs).zip
-        (List.range (permSetsO pt base p' cs).length)).reverse.drop 1,
+    have hstep : ∀ e ∈ ((permSets pt base p' cs).zip
+        (List.range (permSets pt base p' cs).length)).reverse.drop 1,
         ((e.1.2.lastEval).map (fun le =>
             ({ point := xLast, commitment := .point e.1.1, eval := le, commId := mkId e.2 } :
               VerifierQuery k Fp G))).map (·.eval)
@@ -257,7 +233,7 @@ theorem permutationQueries_map_eval (p' : Fin shape.numProofs) {k : ℕ} (x xNex
       rw [Option.map_map]
       rfl
     rw [List.filterMap_congr hstep,
-      filterMap_map_getD_of_isSome (permSetsO_lastEval_isSome pt base p' cs)
+      filterMap_map_getD_of_isSome (permSets_lastEval_isSome pt base p' cs)
         (fun le _ => le) 0]
     refine List.ext_getElem (by simp) ?_
     intro i h1 h2
@@ -265,8 +241,8 @@ theorem permutationQueries_map_eval (p' : Fin shape.numProofs) {k : ℕ} (x xNex
       simpa using h1
     rw [List.getElem_map, List.getElem_drop, List.getElem_reverse, List.getElem_reverse]
     simp only [List.getElem_zip, List.getElem_ofFn, List.getElem_range]
-    have hlen : ((permSetsO pt base p' cs).zip
-        (List.range (permSetsO pt base p' cs).length)).length = shape.numPermutationSets := by
+    have hlen : ((permSets pt base p' cs).zip
+        (List.range (permSets pt base p' cs).length)).length = shape.numPermutationSets := by
       simp
     rw [toProofString_permLastEval_of_lt pt base p' _ (by simp; omega)]
     simp only [Option.getD_some]

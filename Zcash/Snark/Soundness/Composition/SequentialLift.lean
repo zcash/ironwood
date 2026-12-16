@@ -31,8 +31,6 @@ open Classical CompPoly.CPolynomial
 
 variable {shape : Shape}
 
-local instance vestaInhabitedSequentialLift : Inhabited VestaG := ⟨0⟩
-
 /-! ## The pre-`x` view and its total difference -/
 
 /-- Everything the total constraint difference reads, as a prover has emitted it before its `x`

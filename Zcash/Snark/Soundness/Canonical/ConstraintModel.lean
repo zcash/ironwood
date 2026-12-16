@@ -174,7 +174,7 @@ theorem constraintModel_selectorEvaluations
       model.lBlind.eval ch.x) =
         lagrangeBasis vk.omega vk.n vk.blindingFactors
           (ch.x ^ vk.n) ch.x := by
-  simpa [VerifyingKey.constraintModel] using
+  simpa [VerifyingKey.constraintModel, constraintModelOfResolver] using
     canonicalLagrangePolynomials_eval
       hblinding vk.domainRowsInjective vk.omega_pow_n vk.n_cast_ne_zero hxDomain
 
@@ -204,7 +204,7 @@ theorem ResolverPermutationDomain.ofCanonicalConstraintModel
       vk.n - (vk.blindingFactors + 1) by omega]
     exact domain_pow_sub_eq_zpow_neg
       (t := vk.blindingFactors + 1) (by omega) vk.omega_pow_n
-  simpa [VerifyingKey.constraintModel,
+  simpa [VerifyingKey.constraintModel, constraintModelOfResolver,
     canonicalLagrangePolynomials, lastUsableDomainRow] using
       ResolverPermutationDomain.ofCanonicalSelectors vk hn hm vk.domainRowsInjective
         (VerifyingKey.WellFormed.permutationChunks_length (vk := vk))

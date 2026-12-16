@@ -53,7 +53,7 @@ theorem eval_foldPoly (l : List Fp) (y : Fp) :
   suffices h : ∀ (t : List Fp) (acc : CPoly),
       (t.foldl (fun acc v => acc * X + C v) acc).eval y
         = t.foldl (fun acc v => acc * y + v) (acc.eval y) by
-    simpa using h l 0
+    simpa [foldPoly] using h l 0
   intro t
   induction t with
   | nil => intro acc; simp
@@ -72,7 +72,7 @@ theorem natDegree_foldPoly_lt {l : List Fp} (hl : l ≠ []) : (foldPoly l).natDe
       rcases eq_or_ne t [] with rfl | ht
       · simp
       · refine Nat.lt_succ_of_le ((natDegree_add_le _ _).trans (max_le ?_ ?_))
-        · exact natDegree_mul_le.trans (by simpa using Nat.succ_le_of_lt (ih ht))
+        · exact (natDegree_mul_le _ _).trans (by simpa using Nat.succ_le_of_lt (ih ht))
         · exact (natDegree_C v).le.trans (Nat.zero_le _)
 
 /-- The fold polynomial is zero exactly when every entry is. One `y` cannot distinguish these, which
@@ -247,7 +247,7 @@ theorem foldPoly_sub {l₁ l₂ : List Fp} (hlen : l₁.length = l₂.length) :
         rw [List.concat_eq_append, List.zipWith_append (h := hlen'), foldPoly_concat,
           foldPoly_concat, List.zipWith_cons_cons, List.zipWith_nil_right, foldPoly_concat,
           ← ih hlen']
-        apply toPoly_injective
+        apply eq_of_toPoly_eq
         simp only [toPoly_sub, toPoly_add, toPoly_mul, C_toPoly, X_toPoly, _root_.map_sub]
         ring
 

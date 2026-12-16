@@ -129,7 +129,7 @@ theorem szBadSet_quotient_card_le (numerator h : CPoly) (n : ℕ) :
     (szBadSet (numerator - h * (X ^ n - 1))).card
       ≤ max numerator.natDegree (h.natDegree + n) := by
   refine (szBadSet_card_le _).trans ((natDegree_sub_le _ _).trans ?_)
-  refine max_le_max le_rfl (natDegree_mul_le.trans (Nat.add_le_add_left ?_ _))
+  refine max_le_max le_rfl ((natDegree_mul_le _ _).trans (Nat.add_le_add_left ?_ _))
   exact (natDegree_sub_le _ _).trans (max_le (natDegree_X_pow_le n) (by simp))
 
 /-! ## The quotient check -/
@@ -322,8 +322,8 @@ theorem eval_constraintPolys {np : ℕ} (fixedCols : ℕ → CPoly)
             c.2.map (fun q => (q.1.eval x, q.2.eval x)))))
           (fun p => (lookups p).map (fun lk => (lk.1.map (fun q => q.eval x), lk.2.1, lk.2.2)))
           beta gamma x delta theta chunkLen (l0.eval x) (lLast.eval x) (lBlind.eval x) := by
-  have hmap : (fun q : CPoly => q.eval x) = ⇑(evalRingHom x) := rfl
-  rw [constraintPolys, hmap, allConstraints_map (evalRingHom x)]
+  have hmap : (fun q : CPoly => q.eval x) = ⇑(evalHom x) := (coe_evalHom x).symm
+  rw [constraintPolys, hmap, allConstraints_map (evalHom x)]
   simp [List.map_map, Function.comp_def, Expr.map_map, Expr.map_id, PermSetEval.map,
     LookupEval.map]
 

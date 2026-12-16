@@ -136,7 +136,7 @@ theorem name_injective_of_coset {omega : Fp} {u : ℕ} {ι : Type}
   -- multiply by `ω^{u−i}` to clear the row factor without dividing
   have hshift : colName j = omega ^ (u - (i : ℕ) + (i' : ℕ)) * colName j' := by
     have hmul := congrArg (fun v => omega ^ (u - (i : ℕ)) * v) h
-    simp only at hmul
+    beta_reduce at hmul
     rw [← _root_.mul_assoc, ← pow_add, Nat.sub_add_cancel (le_of_lt i.isLt), homega, _root_.one_mul] at hmul
     rw [hmul, ← _root_.mul_assoc, ← pow_add]
   have hj : j = j' := hcoset _ _ _ hshift
@@ -666,7 +666,7 @@ theorem chunkName_injective_of_coset {omega delta : Fp} {nc m chunkLen : ℕ} {k
   have hshift : delta ^ ((c : ℕ) * chunkLen + (j : ℕ))
       = omega ^ (m - (i : ℕ) + (i' : ℕ)) * delta ^ ((c' : ℕ) * chunkLen + (j' : ℕ)) := by
     have hmul := congrArg (fun v => omega ^ (m - (i : ℕ)) * v) h
-    simp only at hmul
+    beta_reduce at hmul
     rw [← _root_.mul_assoc, ← pow_add, Nat.sub_add_cancel (le_of_lt i.isLt), homega, _root_.one_mul] at hmul
     rw [hmul, ← _root_.mul_assoc, ← pow_add]
   have hcol : (c : ℕ) * chunkLen + (j : ℕ) = (c' : ℕ) * chunkLen + (j' : ℕ) :=

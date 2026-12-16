@@ -33,6 +33,10 @@ open CompElliptic.Curves.Pasta CompElliptic.CurveForms.ShortWeierstrass
 /-- The deployed verifier group `E_q`, concretely the points of `y² = x³ + 5`. -/
 abbrev VestaG := SWPoint Vesta.curve
 
+/-- The Vesta group is inhabited, by its identity. Declared once, here, so that every module
+that needs a default group element uses the same instance term. -/
+instance vestaInhabited : Inhabited VestaG := ⟨0⟩
+
 /-- Every Vesta point is `p`-torsion for `p = scalarFieldOrder`. -/
 abbrev VestaOrder : Prop := ∀ P : VestaG, (scalarFieldOrder : ℕ) • P = 0
 

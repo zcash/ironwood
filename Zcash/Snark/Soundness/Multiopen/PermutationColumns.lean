@@ -82,7 +82,7 @@ theorem instanceRowPolynomial_eq_keygenSigmaColumn
         (sigma ⟨chunk, i, column⟩).2.2) :
     instanceRowPolynomial n omega rows =
       keygenSigmaColumn omega delta chunkLen sigma chunk column := by
-  apply CPolynomial.toPoly_injective
+  apply CPolynomial.eq_of_toPoly_eq
   unfold instanceRowPolynomial zeroPaddedRows keygenSigmaColumn
   rw [toPoly_rowPolynomial, CPolynomial.CLagrange.cinterpolate_eq_interpolate]
   exact congrArg _ (funext fun i => hval i)

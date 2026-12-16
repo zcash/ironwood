@@ -32,8 +32,11 @@ namespace Zcash.Snark
 
 variable {F G : Type*} [Field F] [AddCommGroup G] [Module F G]
 
-/-- Split an augmented public basis into its URS generators, `U`, and `W`. -/
-def ursOfAugmentedBasis (k : ℕ) (basis : AugmentedIndex (2 ^ k) → G) : URS G :=
+/-- Split an augmented public basis into its URS generators, `U`, and `W`.
+
+An abbreviation, so that the URS's `k` is seen to be the `k` given: a vector indexed by
+`Fin (2 ^ k)` is then accepted where the URS's own `Fin (2 ^ urs.k)` is expected. -/
+abbrev ursOfAugmentedBasis (k : ℕ) (basis : AugmentedIndex (2 ^ k) → G) : URS G :=
   { k := k
     g := fun i => basis (AugmentedIndex.gen i)
     u := basis AugmentedIndex.u
@@ -42,8 +45,7 @@ def ursOfAugmentedBasis (k : ℕ) (basis : AugmentedIndex (2 ^ k) → G) : URS G
 omit [AddCommGroup G] in
 @[simp] theorem ursOfAugmentedBasis_k (k : ℕ)
     (basis : AugmentedIndex (2 ^ k) → G) :
-    (ursOfAugmentedBasis k basis).k = k := by
-  simp only [ursOfAugmentedBasis]
+    (ursOfAugmentedBasis k basis).k = k := rfl
 
 omit [AddCommGroup G] in
 /-- Splitting an augmented basis into a URS and reassembling it loses no public group element. -/

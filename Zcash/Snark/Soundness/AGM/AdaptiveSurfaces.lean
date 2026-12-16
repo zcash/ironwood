@@ -20,8 +20,6 @@ open Zcash.Common
 open scoped ENNReal
 open Classical
 
-local instance vestaInhabitedAdaptiveSurfaces : Inhabited VestaG := ⟨0⟩
-
 variable {shape : Shape}
 
 /-- The prefix of `t` at an earlier pre-IPA squeeze index. -/

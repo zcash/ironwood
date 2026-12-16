@@ -172,7 +172,7 @@ theorem lagrangeBasisPoly_eval (omega : Fp) (n : Nat) (i : Int) (x : Fp)
       (omega ^ i / (n : Fp)) *
         ∑ k ∈ Finset.range n, (omega ^ i) ^ (n - 1 - k) * x ^ k := by
     rw [lagrangeBasisPoly]
-    simp [eval_finsetSum]
+    simp [eval_sum]
   have hsub : x - omega ^ i ≠ 0 := sub_ne_zero.mpr hxa
   have hsum : (∑ k ∈ Finset.range n, (omega ^ i) ^ (n - 1 - k) * x ^ k) =
       (x ^ n - 1) / (x - omega ^ i) := by

@@ -148,7 +148,7 @@ theorem natDegree_coeff_pairProdDiff_le (sp tp : Multiset (Fp × Fp)) (j : ℕ) 
     refine le_trans (CompPoly.CPolynomial.natDegree_add_le _ _) (max_le ?_ ?_)
     · rw [CompPoly.CPolynomial.natDegree_C]
       exact Nat.zero_le 1
-    · refine le_trans CompPoly.CPolynomial.natDegree_mul_le ?_
+    · refine le_trans (CompPoly.CPolynomial.natDegree_mul_le _ _) ?_
       rw [CompPoly.CPolynomial.natDegree_C]
       exact le_trans (Nat.add_le_add_left CompPoly.CPolynomial.natDegree_X_le 0) (by omega)
   -- Each `γ` coefficient is an elementary symmetric function of the `β`-linear encodings, so its
@@ -286,10 +286,10 @@ theorem natDegree_coeff_lookupProdDiff_le
   rw [lookupProdDiff, CompPoly.CPolynomial.coeff_sub, CompPoly.CPolynomial.coeff_C_mul,
     CompPoly.CPolynomial.coeff_C_mul]
   refine le_trans (CompPoly.CPolynomial.natDegree_sub_le _ _) (max_le ?_ ?_)
-  · refine le_trans CompPoly.CPolynomial.natDegree_mul_le ?_
+  · refine le_trans (CompPoly.CPolynomial.natDegree_mul_le _ _) ?_
     exact le_trans (Nat.add_le_add (le_of_eq (hlin a)) (tableCoeff s))
       (by simp)
-  · refine le_trans CompPoly.CPolynomial.natDegree_mul_le ?_
+  · refine le_trans (CompPoly.CPolynomial.natDegree_mul_le _ _) ?_
     exact le_trans (Nat.add_le_add (le_of_eq (hlin inp)) (tableCoeff tbl))
       (by simp)
 

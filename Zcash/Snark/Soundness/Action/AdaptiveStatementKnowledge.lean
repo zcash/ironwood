@@ -36,8 +36,6 @@ open Zcash.Circuits.Action
 open Zcash.Arithmetic (scalarFieldOrder)
 open scoped ENNReal
 
-local instance adaptiveStatementKnowledgeVestaInhabited : Inhabited VestaG := ⟨0⟩
-
 namespace ComputedAdaptiveActionStatementFSFamily
 
 /-- Post-relation-finder selected-statement outcome from a supplied acceptance result.  Keeping
@@ -363,8 +361,9 @@ theorem adaptiveStatementKnowledgeExtractor_isSome_of_no_events {pp : ProofParam
               (family.ipaPoint basis j (family.runOutput basis O)) O ∧ _
         rw [outputIpaFallbackBad_actual]
         refine ⟨?_, hprovenance.2.2.1⟩
-        simpa only [runView_output, runView_pre, runView_rounds,
-          runIpaReads_apply, ipaPoint] using hj
+        simp only [runView_output, runView_pre, runView_rounds,
+          runIpaReads_apply, ipaPoint] at hj ⊢
+        exact hj
     | inr relation =>
         have hacceptsSome := family.accepts?V_isSome_of basis (runView family basis O)
           (by simpa only [acceptsV, accepts, runView_output, runView_pre, runView_rounds,
@@ -515,12 +514,17 @@ theorem adaptiveStatementKnowledgeExtractor_isSome_of_no_events {pp : ProofParam
         have hdecode : run.decode = decode := by
           simp only [run, decode, decodeOfBatchGoodRoots_eq_reRound, rawDecode, runView_rounds]
         let good : family.SemanticExclusions basis O run :=
-          { xGood := by simpa only [run, hdecode, model, polynomial, chV] using hactionGood
-            yGood := by simpa only [run, hdecode, model, polynomial] using hexclusions.2.1
+          { xGood := by
+              simp only [run, model, polynomial, chV] at hactionGood ⊢
+              exact hactionGood
+            yGood := by
+              have hy := hexclusions.2.1
+              simp only [run] at hy ⊢
+              exact hy
             permutation := by
-              simpa only [run, hdecode, model, polynomial] using hexclusions.2.2.1
+              exact hexclusions.2.2.1
             lookup := by
-              simpa only [run, hdecode, model, polynomial] using hexclusions.2.2.2 }
+              exact hexclusions.2.2.2 }
         have houtcomeSome := family.semanticOutcome?V_isSome_of basis (runView family basis O) run good
         obtain ⟨outcome, houtcomeEq⟩ := Option.isSome_iff_exists.mp houtcomeSome
         cases outcome with

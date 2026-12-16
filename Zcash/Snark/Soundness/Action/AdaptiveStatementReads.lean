@@ -25,8 +25,6 @@ open Zcash.Common
 
 open Zcash.Arithmetic (scalarFieldOrder)
 
-local instance adaptiveStatementReadsVestaInhabited : Inhabited VestaG := ⟨0⟩
-
 namespace ComputedAdaptiveActionStatementFSFamily
 
 variable {pp : ProofParams} (family : ComputedAdaptiveActionStatementFSFamily pp)

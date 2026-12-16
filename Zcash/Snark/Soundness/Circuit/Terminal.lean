@@ -115,8 +115,7 @@ def topLevelWitnesses_or_relation_of_circuitSat
           (memberDecode := memberDecode) haccepts := by
     rfl
   have hwitness := relation.topLevelWitnesses_or_relation top pp urs hk
-    (by
-      simpa only [CanonicalMemberConstraintRelation.model, hpolynomial] using hgoodY)
+    hgoodY
     (by simpa only [hpolynomial] using permutationExclusions)
     (by simpa only [hpolynomial] using lookupExclusions)
   rcases hwitness with hwitness | hrelation

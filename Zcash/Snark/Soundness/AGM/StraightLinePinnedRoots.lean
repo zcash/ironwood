@@ -26,8 +26,6 @@ open Zcash.Common
 open Classical CompPoly.CPolynomial
 open scoped ENNReal
 
-local instance vestaInhabitedStraightLinePinnedRoots : Inhabited VestaG := ⟨0⟩
-
 variable {shape : Shape}
 
 /-- The ordinary transcript prefix hashed for one IPA-round challenge. -/

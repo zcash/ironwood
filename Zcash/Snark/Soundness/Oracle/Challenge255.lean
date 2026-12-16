@@ -95,8 +95,11 @@ theorem challenge255_apply (x : Fp) :
   unfold challenge255
   rw [PMF.map_apply, tsum_fintype]
   simp only [uniformPMF_apply, Fintype.card_fin]
-  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, challenge255_fiberCard x,
-    div_eq_mul_inv]
+  rw [div_eq_mul_inv, ← challenge255_fiberCard x, Finset.card_filter, Nat.cast_sum,
+    Finset.sum_mul]
+  refine Finset.sum_congr rfl fun n _ => ?_
+  by_cases h : x = ((n : ℕ) : Fp) <;>
+    simp only [h, ↓reduceIte, Nat.cast_one, one_mul, Nat.cast_zero, zero_mul]
 
 /-- Clearing denominators reduces the one-squeeze event bound to this natural-number inequality. -/
 private theorem challenge255_key_le {p q r N s h : ℕ} (hN : N = p * q + r) (hrp : r ≤ p)

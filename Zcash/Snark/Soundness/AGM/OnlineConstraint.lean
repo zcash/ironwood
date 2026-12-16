@@ -25,8 +25,6 @@ universe u v
 
 variable {shape : Shape}
 
-local instance vestaInhabitedOnlineConstraint : Inhabited VestaG := ⟨0⟩
-
 /-- Forget the success branch while retaining explicit relation data. -/
 private def relationOption {A : Sort u} {R : Type v} : A ⊕' R → Option R
   | PSum.inl _ => none
@@ -114,7 +112,7 @@ theorem deployedConstraintPieceCoordinates_open
           (ursOfAugmentedBasis shape.k basis).u +
       (deployedConstraintPieceCoordinates family basis pnu i).2.2 •
           (ursOfAugmentedBasis shape.k basis).w = pnu.1.proof.1.hPieces i := by
-  simpa [deployedConstraintPieceCoordinates, deployedConstraintSource] using
+  exact
     onlinePointCoordinates_commitment
       (deployedConstraintSource family basis pnu)
       (pnu.1.algebraicProof.hPieces i).point

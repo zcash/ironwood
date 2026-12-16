@@ -621,8 +621,11 @@ theorem constructIntermediateSets_zip_sets_getD {k : ℕ} {F G : Type*} [Decidab
   · rw [List.getD_eq_default _ _ (by rw [List.length_zip, ← hlen, min_self]; exact hi),
       List.getD_eq_default _ _ hi]
 
-/-- Anything already in the accumulator survives the first-appearance dedup fold. -/
-theorem mem_dedup_foldl_mono {α β : Type*} [DecidableEq β] (l : List α) (f : α → β) :
+/-- Anything already in the accumulator survives the first-appearance dedup fold. The
+decidability of membership is a parameter, so that a use at a concrete type takes that type's
+own instance, the one that the definitions folding this way are stated with. -/
+theorem mem_dedup_foldl_mono {α β : Type*} [∀ (b : β) (acc : List β), Decidable (b ∈ acc)]
+    (l : List α) (f : α → β) :
     ∀ (init : List β) (x : β), x ∈ init →
       x ∈ l.foldl (fun acc a => if f a ∈ acc then acc else acc ++ [f a]) init := by
   induction l with
@@ -636,7 +639,8 @@ theorem mem_dedup_foldl_mono {α β : Type*} [DecidableEq β] (l : List α) (f :
       · rw [ite_eq_right h]; exact List.mem_append.mpr (Or.inl hx)
 
 /-- Every element's image under `f` lands in the first-appearance dedup fold over `l`. -/
-theorem mem_dedup_foldl {α β : Type*} [DecidableEq β] (l : List α) (f : α → β) :
+theorem mem_dedup_foldl {α β : Type*} [∀ (b : β) (acc : List β), Decidable (b ∈ acc)]
+    (l : List α) (f : α → β) :
     ∀ (init : List β) {a : α}, a ∈ l →
       f a ∈ l.foldl (fun acc b => if f b ∈ acc then acc else acc ++ [f b]) init := by
   induction l with
@@ -1100,7 +1104,7 @@ theorem constructIntermediateSets_unique_comm_routed {k : ℕ} {F G : Type*} [De
   have hcd := cisData_unique_entry queries hq huniq
   have hslmem : [cisPIdx queries q.point] ∈ cisSetList queries := by
     have h1 := mem_dedup_foldl (cisData queries) (fun x => x.2.2.1) [] hcd
-    simpa using h1
+    simpa [cisSetList] using h1
   have hsilt : (cisSetList queries).findIdx
       (fun x => decide (x = [cisPIdx queries q.point])) < (cisSetList queries).length :=
     List.findIdx_lt_length_of_exists ⟨[cisPIdx queries q.point], hslmem, by simp⟩
@@ -1467,7 +1471,7 @@ theorem constructIntermediateSets_query_routed {k : ℕ} {F G : Type*}
   have hcdeval := cisData_query_eval queries hq hdup hcd hcdid
   have hsetmem : cd.2.2.1 ∈ cisSetList queries := by
     have h := mem_dedup_foldl (cisData queries) (fun x => x.2.2.1) ([] : List (List ℕ)) hcd
-    simpa using h
+    simpa [cisSetList] using h
   let si := (cisSetList queries).findIdx fun x => decide (x = cd.2.2.1)
   have hsiLt : si < (cisSetList queries).length :=
     List.findIdx_lt_length_of_exists ⟨cd.2.2.1, hsetmem, by simp⟩
@@ -1586,7 +1590,7 @@ theorem constructIntermediateSets_query_eval {k : ℕ} {F G : Type*}
   have hcdSetMem : cd.2.2.1 ∈ cisSetList queries := by
     have h := mem_dedup_foldl (cisData queries) (fun x => x.2.2.1)
       ([] : List (List ℕ)) hcdData
-    simpa using h
+    simpa [cisSetList] using h
   have hsetGet : (cisSetList queries)[si]? = some cd.2.2.1 := by
     rw [← hrouteEq]
     exact getElem?_findIdx_self hcdSetMem
@@ -1833,7 +1837,7 @@ def assemble {shape : Shape} {F G : Type*} [Field F] [DecidableEq F] [DecidableE
   (assemble? vk instanceCommitment ps ch).getD (Msm.zero shape.k F G)
 
 /-- An injective total option map preserves source positions through `filterMap`. -/
-private theorem filterMap_idxOf_of_forall_isSome {α β : Type*} [DecidableEq α] [DecidableEq β]
+theorem filterMap_idxOf_of_forall_isSome {α β : Type*} [DecidableEq α] [DecidableEq β]
     {f : α → Option β} :
     ∀ (l : List α), (∀ x ∈ l, (f x).isSome) →
       (∀ x ∈ l, ∀ x' ∈ l, f x = f x' → x = x') →
@@ -1862,7 +1866,7 @@ private theorem filterMap_idxOf_of_forall_isSome {α β : Type*} [DecidableEq α
 
 /-- An everywhere-defined `filterMap` read at a source element's first position gives that
 element's image. -/
-private theorem filterMap_getD_idxOf_of_forall_isSome {α β : Type*} [DecidableEq α] (d : β)
+theorem filterMap_getD_idxOf_of_forall_isSome {α β : Type*} [DecidableEq α] (d : β)
     {g : α → Option β} :
     ∀ (l : List α), (∀ x ∈ l, (g x).isSome) →
       ∀ {j : α} {c : β}, j ∈ l → g j = some c →
@@ -1994,7 +1998,7 @@ theorem constructIntermediateSets_comm_routed {k : ℕ} {F G : Type*} [Decidable
   -- route the entry to its point set
   have hslmem : idxSet ∈ cisSetList queries := by
     have h1 := mem_dedup_foldl (cisData queries) (fun x => x.2.2.1) [] hcd
-    simpa using h1
+    simpa [cisSetList] using h1
   have hsilt : (cisSetList queries).findIdx (fun x => decide (x = idxSet))
       < (cisSetList queries).length :=
     List.findIdx_lt_length_of_exists ⟨idxSet, hslmem, by simp⟩
@@ -2169,7 +2173,7 @@ def constructIntermediateSets_comm_route {k : ℕ} {F G : Type*} [DecidableEq F]
   -- route the entry to its point set
   have hslmem : idxSet ∈ cisSetList queries := by
     have h1 := mem_dedup_foldl (cisData queries) (fun x => x.2.2.1) [] hcd
-    simpa using h1
+    simpa [cisSetList] using h1
   have hsilt : (cisSetList queries).findIdx (fun x => decide (x = idxSet))
       < (cisSetList queries).length :=
     List.findIdx_lt_length_of_exists ⟨idxSet, hslmem, by simp⟩

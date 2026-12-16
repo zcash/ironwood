@@ -23,8 +23,6 @@ open Zcash.Common
 
 open Zcash.Arithmetic (Msm)
 
-local instance vestaInhabitedZeroFamilyRoots : Inhabited VestaG := ⟨0⟩
-
 variable {shape : Shape}
 
 section RunShape

@@ -91,12 +91,12 @@ theorem natDegree_preXQuotient_mul_le {d : ℕ} (n : ℕ) (hp : Fin d → CPoly)
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · simp [preXQuotient]
   · obtain ⟨d', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.pos_iff_ne_zero.mp hd)
-    refine le_trans natDegree_mul_le ?_
+    refine le_trans (natDegree_mul_le _ _) ?_
     have h1 : (preXQuotient n hp).natDegree ≤ n * d' + Bq := by
       rw [preXQuotient]
       refine natDegree_sum_le_of_forall_le _ _ ?_
       intro i _
-      refine le_trans natDegree_mul_le ?_
+      refine le_trans (natDegree_mul_le _ _) ?_
       rw [show ((X : CPoly) ^ (n * i.val)).natDegree = n * i.val from by
         rw [natDegree_toPoly, toPoly_pow, X_toPoly, Polynomial.natDegree_X_pow]]
       exact Nat.add_le_add (Nat.mul_le_mul_left n (Nat.lt_succ_iff.mp i.isLt)) (h i)
@@ -196,8 +196,6 @@ theorem natDegree_committedPreXConstraintDifference_le {G : Type*} [Inhabited G]
 /-! ## The deployed constraint difference, degree-capped -/
 
 variable {shape : Shape}
-
-local instance vestaInhabitedScheduleBudget : Inhabited VestaG := ⟨0⟩
 
 /-- The deployed constraint difference's degree cap: the point polynomials and quotient pieces
 are coordinate polynomials of degree below the basis size `2^k`. -/

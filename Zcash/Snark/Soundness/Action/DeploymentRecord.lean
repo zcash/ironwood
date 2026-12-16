@@ -46,8 +46,6 @@ open scoped ENNReal
 open Halo2
 open Zcash.Circuits.Action
 
-local instance deploymentRecordVestaInhabited : Inhabited VestaG := ⟨0⟩
-
 /-- One deployment interpretation of the adaptive Action capstones: the deployed challenge law,
 basis law, key digest, acceptance predicate, DLOG profile, and complete finite failure observer,
 each identified with its modeled counterpart.

@@ -218,8 +218,7 @@ theorem orchard_action_adaptiveStatement_knowledge_error_bound
   calc
     _ = _ := hevent
     _ ≤ _ := by
-      simpa only [epsilon, Halo2.CircuitShape.withProofParams_k] using
-        (family.adaptiveStatementKnowledgeFailure_prob_le
+      exact (family.adaptiveStatementKnowledgeFailure_prob_le
           (adaptiveStatement_pairCount_lt numProofs family) B epsilon
             profile.finderAdvantageLE hsurface)
 
@@ -292,8 +291,7 @@ theorem orchard_action_adaptiveStatement_certified_knowledge_error_bound
   calc
     _ = _ := hevent
     _ ≤ _ := by
-      simpa only [epsilon, Halo2.CircuitShape.withProofParams_k] using
-        (family.adaptiveStatementKnowledgeFailure_prob_le
+      exact (family.adaptiveStatementKnowledgeFailure_prob_le
           (adaptiveStatement_pairCount_lt numProofs family) B epsilon
             profile.finderAdvantageLE_current hsurface)
 

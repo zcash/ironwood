@@ -39,8 +39,6 @@ namespace Zcash.Snark
 
 open scoped ENNReal
 
-local instance vestaInhabitedStraightLineFiniteSecurity : Inhabited VestaG := ⟨0⟩
-
 variable {shape : Shape}
 
 namespace ComputedStraightLineDeployedFSFamily

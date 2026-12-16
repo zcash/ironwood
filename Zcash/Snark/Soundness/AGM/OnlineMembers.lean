@@ -21,8 +21,6 @@ open Zcash.Common
 
 open Classical
 
-local instance vestaInhabitedOnlineMembers : Inhabited VestaG := ⟨0⟩
-
 variable {shape : Shape} {basis : AugmentedIndex (2 ^ shape.k) -> VestaG}
 
 attribute [local irreducible] deployedSetQueries deployedX4PairCount
@@ -361,10 +359,8 @@ def ofProofData
       ((adversary basis).run O).assemblyCovered
   membersCovered := by
     intro basis O
-    simpa only [OracleComp.run_bind, OracleComp.run_pure,
-      OnlineMemberProofData.toAlgebraicWfProof,
-      AlgebraicWfProof.ofOnlineMultiopenRepresented] using
-      ((adversary basis).run O).membersCovered
+    simp only [OracleComp.run_bind, OracleComp.run_pure]
+    exact ((adversary basis).run O).membersCovered
 
 end ComputedOnlineMemberFSFamily
 

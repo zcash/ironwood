@@ -23,8 +23,6 @@ open Zcash.Circuits.Action
 open Zcash.Arithmetic (scalarFieldOrder)
 open scoped ENNReal
 
-local instance vestaInhabitedStraightLineActionEvent : Inhabited VestaG := ⟨0⟩
-
 variable (pp : ProofParams)
   (family : ComputedStraightLineDeployedFSFamily (actionCircuit.shape.withProofParams pp))
   [∀ basis, VerifyingKey.FieldSupport (family.vk basis)]
@@ -294,13 +292,13 @@ theorem actionKnowledgeOutcome_isSome_of_good
             · rfl
             · split <;> rfl
           · rename_i hlookupEq
-            simpa only [hlookupEq] using hlookupSome
+            exact absurd hlookupEq (Option.isSome_iff_ne_none.mp hlookupSome)
         · rename_i hpermutationEq
-          simpa only [hpermutationEq] using hpermutationSome
+          exact absurd hpermutationEq (Option.isSome_iff_ne_none.mp hpermutationSome)
       · rename_i hgoodYEq
-        simpa only [hgoodYEq] using hgoodYSome
+        exact absurd hgoodYEq (Option.isSome_iff_ne_none.mp hgoodYSome)
     · rename_i hxgoodEq
-      simpa only [hxgoodEq] using hxgoodSome
+      exact absurd hxgoodEq (Option.isSome_iff_ne_none.mp hxgoodSome)
 
 set_option maxHeartbeats 800000 in
 /-- Straight-line knowledge failure is covered by the compressed failure, the computed DLOG

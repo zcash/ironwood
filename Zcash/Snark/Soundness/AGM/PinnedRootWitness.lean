@@ -21,8 +21,6 @@ open Zcash.Arithmetic (Msm Msm.zero Msm.eval Msm.appendTerm Msm.scale Msm.add)
 
 open scoped ENNReal
 
-local instance vestaInhabitedPinnedRootWitness : Inhabited VestaG := ⟨0⟩
-
 /-- The degenerate shape of the witness family: no proofs, no queries, a one-element basis. -/
 def witnessShape : Shape :=
   { k := 0, numProofs := 0, numAdviceColumns := 0, numLookups := 0, numPermutationSets := 0,
@@ -528,7 +526,7 @@ theorem witnessFamily_run (basis : AugmentedIndex (2 ^ witnessShape.k) → Vesta
     (X : BTranscript Fp VestaG
       (preIpaLen witnessShape witnessFamily.init.length 10 + 3 * witnessShape.k) → Fp) :
     (witnessFamily.adversary basis).run X = witnessProof basis := by
-  simp only [witnessFamily, OracleComp.run_pure]
+  rfl
 
 /-- The witness family absorbs nothing before the proof. -/
 theorem witnessFamily_init : witnessFamily.init = [] := rfl
@@ -1018,7 +1016,8 @@ theorem deployedRootPrefixDetermined_witness :
           (runProof witnessFamily basis O).proof.1 j).length < _
       rw [preIpaSqueezePoints_length_eq witnessFamily.init _
         (runProof witnessFamily basis O).proof.2 j]
-      simpa only [show witnessFamily.init.length = 0 by rfl] using hlen
+      simpa only [show witnessFamily.init.length = 0 by rfl,
+        show deployedRootChallengeIndex 3 = 7 from rfl] using hlen
     rw [witnessFamily_wrapped_run, witnessFamily_wrapped_run]
     refine congrArg (fun s : Finset Fp => (↑s : Set Fp)) ?_
     apply deployedAllPts_congr_preMultiopen

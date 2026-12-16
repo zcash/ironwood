@@ -359,8 +359,6 @@ end QueryProvenance
 
 section MultiopenProvenance
 
-local instance : Inhabited VestaG := ⟨0⟩
-
 variable {shape : Shape} {basis : AugmentedIndex (2 ^ shape.k) → VestaG}
 
 /-- Every point appended by the deployed multiopen MSM is `q'` or an `AssemblyPoint`. -/

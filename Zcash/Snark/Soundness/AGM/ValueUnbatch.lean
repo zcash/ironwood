@@ -27,14 +27,14 @@ def powerErrorPolynomial {n : Nat} (c : Fin n -> Fp) : CPoly :=
 
 @[simp] theorem powerErrorPolynomial_eval {n : Nat} (c : Fin n -> Fp) (x : Fp) :
     (powerErrorPolynomial c).eval x = ∑ i : Fin n, x ^ (i : Nat) * c i := by
-  rw [powerErrorPolynomial, eval_finsetSum]
+  rw [powerErrorPolynomial, eval_sum]
   exact Finset.sum_congr rfl fun i _ => by
     simp only [eval_mul, eval_C, eval_pow, eval_X]
     ring
 
 theorem powerErrorPolynomial_coeff {n : Nat} (c : Fin n -> Fp) (i : Fin n) :
     (powerErrorPolynomial c).coeff (i : Nat) = c i := by
-  rw [powerErrorPolynomial, coeff_finsetSum, Finset.sum_eq_single i]
+  rw [powerErrorPolynomial, coeff_finset_sum, Finset.sum_eq_single i]
   · rw [coeff_C_mul, coeff_X_pow, ite_eq_left rfl, _root_.mul_one]
   · intro j _ hji
     rw [coeff_C_mul, coeff_X_pow, ite_eq_right (fun h => hji (Fin.ext h.symm)),
@@ -47,7 +47,7 @@ theorem powerErrorPolynomial_natDegree_le {n : Nat} (c : Fin n -> Fp) :
     (powerErrorPolynomial c).natDegree <= n := by
   rw [powerErrorPolynomial, natDegree_le_iff_coeff_eq_zero]
   intro m hm
-  rw [coeff_finsetSum]
+  rw [coeff_finset_sum]
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [coeff_C_mul, coeff_X_pow, ite_eq_right (by omega), MulZeroClass.mul_zero]
 
@@ -90,7 +90,7 @@ theorem clearedQuotientErrorPolynomial_natDegree_le {numSets N : Nat}
     (clearedQuotientErrorPolynomial allPts pts col r a qCol).natDegree <=
       N + allPts.card := by
   refine le_trans (natDegree_sub_le _ _) (max_le ?_ ?_)
-  · exact le_trans natDegree_mul_le
+  · exact le_trans (natDegree_mul_le _ _)
       (Nat.add_le_add hq (vanishingProd_natDegree_le _))
   · refine natDegree_sum_le_of_forall_le _ _ (fun j _ => ?_)
     calc
@@ -98,7 +98,7 @@ theorem clearedQuotientErrorPolynomial_natDegree_le {numSets N : Nat}
           <= ((col j - r j) * coProd allPts (pts j)).natDegree :=
         natDegree_C_mul_le _ _
       _ <= (col j - r j).natDegree + (coProd allPts (pts j)).natDegree :=
-        natDegree_mul_le
+        (natDegree_mul_le _ _)
       _ <= N + allPts.card :=
         Nat.add_le_add (hcr j) (coProd_natDegree_le _ _)
 
@@ -113,7 +113,7 @@ theorem clearedQuotientErrorPolynomial_eval_eq_zero {numSets : Nat}
         (∏ p ∈ pts j, (x3 - p))⁻¹) :
     (clearedQuotientErrorPolynomial allPts pts col r a qCol).eval x3 = 0 := by
   rw [clearedQuotientErrorPolynomial, eval_sub, sub_eq_zero,
-    eval_mul, hsamp, eval_finsetSum, Finset.sum_mul]
+    eval_mul, hsamp, eval_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun j _ => ?_
   have hclear := clear_denom_eval (hsub j) (hnode j) (x := x3)
   rw [eval_mul, eval_C, eval_mul, <- hclear]
@@ -177,7 +177,7 @@ theorem nodeBindingErrorPolynomial_eval_eq_zero {numSets : Nat}
         x2 ^ (j : Nat) * ((col j - r j).eval node * (coProd allPts (pts j)).eval node)) =
         (∑ j : Fin numSets, C (x2 ^ (j : Nat)) *
           ((col j - r j) * coProd allPts (pts j))).eval node := by
-            rw [eval_finsetSum]
+            rw [eval_sum]
             exact Finset.sum_congr rfl fun j _ => by
               rw [eval_mul, eval_C, eval_mul]
     _ = (qCol * vanishingProd allPts).eval node := congrArg _ hid.symm

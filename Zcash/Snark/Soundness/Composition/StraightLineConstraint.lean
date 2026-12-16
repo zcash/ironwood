@@ -18,8 +18,6 @@ namespace Zcash.Snark
 open Classical
 open scoped ENNReal
 
-local instance vestaInhabitedStraightLineConstraint : Inhabited VestaG := ⟨0⟩
-
 attribute [local irreducible] deployedConstraintDifferencePreX
 
 variable {shape : Shape}

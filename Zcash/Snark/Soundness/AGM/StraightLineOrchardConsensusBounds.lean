@@ -104,6 +104,7 @@ theorem straightLineConstraintFailure_prob_le_at_consensus_max
   rw [consensusPinnedRootMultiopenModel]
   simp only [show (shape orchardConsensusMaxProofs).k = 11 from rfl]
   -- Relax `Q` to `T` in the capstone's own association, then reassociate the shared DLOG term.
+  have hQT : family.Q + (11 + 11) + 1 ≤ T + 23 := by omega
   calc
     _ <= (T + 1 : Nat) * (1 / (Fintype.card Fp : ENNReal)) +
           (T + 1 : Nat) * (((11 : Nat) : ENNReal) * (2 / (Fintype.card Fp : ENNReal))) +
@@ -154,6 +155,7 @@ theorem straightLineConstraintFailure_prob_le_at_consensus_max_generatorRO
   rw [consensusPinnedRootMultiopenModel]
   simp only [show (shape orchardConsensusMaxProofs).k = 11 from rfl]
   -- Relax `Q` to `T` in the capstone's own association, then reassociate the shared DLOG term.
+  have hQT : family.Q + (11 + 11) + 1 ≤ T + 23 := by omega
   calc
     _ <= (T + 1 : Nat) * (1 / (Fintype.card Fp : ENNReal)) +
           (T + 1 : Nat) * (((11 : Nat) : ENNReal) * (2 / (Fintype.card Fp : ENNReal))) +

@@ -20,8 +20,6 @@ open scoped ENNReal
 
 variable {shape : Shape}
 
-local instance vestaInhabitedAdaptiveIpaSurfaces : Inhabited VestaG := ⟨0⟩
-
 /-- Explicit algebraic coordinates sufficient to compute every straight-line IPA quadratic. -/
 structure AdaptiveIpaCoordinateData
     (basis : AugmentedIndex (2 ^ shape.k) → VestaG) where
@@ -1244,8 +1242,8 @@ theorem OnlineMemberProofData.adaptiveIpaCanonicalRootPolynomial_eq
           intro rho pr hpr
           exact data.assemblyCovered rho pr hpr) nu chi j =
       data.toAlgebraicWfProof.straightLineIpaRootPolynomial nu chi j := by
-  unfold adaptiveIpaCanonicalProof
-  rw [adaptiveIpaRootPolynomial_spliceIpa]
-  exact data.adaptiveIpaRootPolynomial_eq nu chi j
+  exact (adaptiveIpaRootPolynomial_spliceIpa vk instanceCommitment data.algebraicProof.erase
+    0 0 0 data.adaptiveIpaCoordinates data.assemblyCovered _ nu chi j).trans
+    (data.adaptiveIpaRootPolynomial_eq nu chi j)
 
 end Zcash.Snark

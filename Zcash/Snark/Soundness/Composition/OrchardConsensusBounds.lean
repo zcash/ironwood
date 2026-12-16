@@ -22,8 +22,6 @@ open Zcash.Arithmetic (card_Fp scalarFieldOrder)
 open Zcash.Snark
 open scoped ENNReal
 
-local instance vestaInhabitedOrchardConsensusBounds : Inhabited VestaG := ⟨0⟩
-
 /-- Cross-multiplication for finite positive natural denominators, packaged for the concrete
 arithmetic below. -/
 private theorem ennreal_nat_div_le_one_div {a p m : ℕ} (hp : 0 < p) (hm : 0 < m)

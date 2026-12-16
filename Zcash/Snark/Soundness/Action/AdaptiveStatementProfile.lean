@@ -22,8 +22,6 @@ open Keygen
 open Zcash.Circuits.Action
 open scoped ENNReal
 
-local instance adaptiveStatementProfileVestaInhabited : Inhabited VestaG := ⟨0⟩
-
 namespace ComputedAdaptiveActionStatementFSFamily
 
 /-- Independently charged traversals of the four-stage combined relation finder. -/

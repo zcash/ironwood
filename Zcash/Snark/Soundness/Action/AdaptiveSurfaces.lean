@@ -25,8 +25,6 @@ open scoped ENNReal
 
 variable {shape : Shape}
 
-local instance vestaInhabitedAdaptiveActionSurfaces : Inhabited VestaG := ⟨0⟩
-
 set_option maxRecDepth 10000
 
 /-- Prover-emitted AGM representations available at one of the five Action semantic squeezes.
@@ -505,23 +503,17 @@ theorem adaptiveActionActive_query
   have hadviceCount :
       vk.adviceQueryLayout.length =
         (actionCircuit.shape.withProofParams pp).numAdviceQueries := by
-    simpa only [vk, Halo2.CircuitShape.withProofParams_numAdviceQueries,
-      TopLevelCircuit.adviceQueryCount] using
-        actionCircuit.toVerifierKey_adviceQueryCount
+    exact actionCircuit.toVerifierKey_adviceQueryCount
           (ursOfAugmentedBasis (actionCircuit.shape.withProofParams pp).k basis)
   have hinstanceCount :
       vk.instanceQueryLayout.length =
         (actionCircuit.shape.withProofParams pp).numInstanceQueries := by
-    simpa only [vk, Halo2.CircuitShape.withProofParams_numInstanceQueries,
-      TopLevelCircuit.instanceQueryCount] using
-        actionCircuit.toVerifierKey_instanceQueryCount
+    exact actionCircuit.toVerifierKey_instanceQueryCount
           (ursOfAugmentedBasis (actionCircuit.shape.withProofParams pp).k basis)
   have hfixedCount :
       vk.fixedQueryLayout.length =
         (actionCircuit.shape.withProofParams pp).numFixedQueries := by
-    simpa only [vk, Halo2.CircuitShape.withProofParams_numFixedQueries,
-      TopLevelCircuit.fixedQueryCount] using
-        actionCircuit.toVerifierKey_fixedQueryCount
+    exact actionCircuit.toVerifierKey_fixedQueryCount
           (ursOfAugmentedBasis (actionCircuit.shape.withProofParams pp).k basis)
   cases id with
   | instanceCol p column =>
@@ -621,7 +613,7 @@ theorem adaptiveActionQuery_active_or_terminal
         | none => simp [hlastEval] at hentryMap
         | some lastEval =>
             simp [hlastEval] at hentryMap
-            subst q
+            cases hentryMap
             left
             refine ⟨proofIndex.isLt, ?_⟩
             have hindexed : entry ∈
@@ -697,7 +689,7 @@ theorem adaptiveActionActive_point_mem_stage
   let urs := ursOfAugmentedBasis (actionCircuit.shape.withProofParams pp).k basis
   let ic := actionCircuit.instanceCommitment urs inputs
   have hvkAt : family.vk basis = ActionTerminal.vkAt basis := by
-    simpa only [ActionTerminal.vkAt, Halo2.CircuitShape.withProofParams_k] using hvk basis
+    exact hvk basis
   cases id with
   | instanceCol p column =>
       rcases hactive with ⟨hp, rotation, hlayout⟩
@@ -708,7 +700,7 @@ theorem adaptiveActionActive_point_mem_stage
       obtain ⟨ap, hap, hpoint⟩ := family.instanceRepresented basis ⟨p, hp⟩ column
         hlayout'
       refine ⟨ic ⟨p, hp⟩ column, ?_, ap, ?_, ?_⟩
-      · rw [assembledCommitment, dite_eq_left hp]
+      · simp only [assembledCommitment, dite_eq_left hp]
         apply congrArg CommitmentRef.point
         apply congrArg (fun proof : Fin pp.numProofs => ic proof column)
         exact Fin.ext rfl
@@ -723,7 +715,7 @@ theorem adaptiveActionActive_point_mem_stage
           TopLevelCircuit.adviceColumnCount] using hcolumn
       let ap := data.algebraicProof.adviceCommitments ⟨p, hp⟩ ⟨column, hcolumn⟩
       refine ⟨ap.point, ?_, ap, ?_, rfl⟩
-      · rw [assembledCommitment, dite_eq_left hp]
+      · simp only [assembledCommitment, dite_eq_left hp]
         rw [finFnG, dite_eq_left hcolumn]
         simp only [ap, data, AlgebraicProofString.erase]
       · apply List.mem_append.mpr
@@ -747,7 +739,7 @@ theorem adaptiveActionActive_point_mem_stage
       rcases hactive with ⟨hp, hs⟩
       let ap := data.algebraicProof.permutationProduct ⟨p, hp⟩ ⟨s, hs⟩
       refine ⟨ap.point, ?_, ap, ?_, rfl⟩
-      · rw [assembledCommitment, dite_eq_left hp]
+      · simp only [assembledCommitment, dite_eq_left hp]
         rw [finFnG, dite_eq_left hs]
         simp only [ap, data, AlgebraicProofString.erase]
       · apply List.mem_append.mpr
@@ -761,7 +753,7 @@ theorem adaptiveActionActive_point_mem_stage
       rcases hactive with ⟨hp, hl⟩
       let ap := data.algebraicProof.lookupProduct ⟨p, hp⟩ ⟨l, hl⟩
       refine ⟨ap.point, ?_, ap, ?_, rfl⟩
-      · rw [assembledCommitment, dite_eq_left hp]
+      · simp only [assembledCommitment, dite_eq_left hp]
         rw [finFnG, dite_eq_left hl]
         simp only [ap, data, AlgebraicProofString.erase]
       · apply List.mem_append.mpr
@@ -775,7 +767,7 @@ theorem adaptiveActionActive_point_mem_stage
       rcases hactive with ⟨hp, hl⟩
       let ap := data.algebraicProof.lookupPermutedInput ⟨p, hp⟩ ⟨l, hl⟩
       refine ⟨ap.point, ?_, ap, ?_, rfl⟩
-      · rw [assembledCommitment, dite_eq_left hp]
+      · simp only [assembledCommitment, dite_eq_left hp]
         rw [finFnG, dite_eq_left hl]
         simp only [ap, data, AlgebraicProofString.erase]
       · apply List.mem_append.mpr
@@ -789,7 +781,7 @@ theorem adaptiveActionActive_point_mem_stage
       rcases hactive with ⟨hp, hl⟩
       let ap := data.algebraicProof.lookupPermutedTable ⟨p, hp⟩ ⟨l, hl⟩
       refine ⟨ap.point, ?_, ap, ?_, rfl⟩
-      · rw [assembledCommitment, dite_eq_left hp]
+      · simp only [assembledCommitment, dite_eq_left hp]
         rw [finFnG, dite_eq_left hl]
         simp only [ap, data, AlgebraicProofString.erase]
       · apply List.mem_append.mpr
@@ -804,8 +796,7 @@ theorem adaptiveActionActive_point_mem_stage
           c < (actionCircuit.shape.withProofParams pp).numPermutationColumns := by
         simpa only [adaptiveActionCommitmentActive] using hactive
       have hc : c < actionCircuit.permutationColumnCount := by
-        simpa only [Halo2.CircuitShape.withProofParams_numPermutationColumns] using
-          hactive'
+        exact hactive'
       obtain ⟨ap, hap, hpoint⟩ :=
         family.permutationCommonRepresented basis ⟨c, hactive'⟩
       refine ⟨(ActionTerminal.vkAt basis).permutationCommonCommitment ⟨c, hc⟩,
@@ -1329,7 +1320,7 @@ theorem adaptiveActionCommitmentPolynomial_column_eq
   cases id <;>
     simp_all [CommitmentId.isColumnInput, adaptiveActionCommitmentPolynomial,
       adaptiveActionCommitmentPolynomialOf,
-      adaptiveActionPointPolynomial, assembledCommitment]
+      adaptiveActionPointPolynomial, assembledCommitment] <;> rfl
 
 /-- Equal pre-lookup data agree on every active lookup input. -/
 theorem adaptiveActionCommitmentPolynomial_lookup_eq
@@ -1350,7 +1341,7 @@ theorem adaptiveActionCommitmentPolynomial_lookup_eq
   cases id <;>
     simp_all [CommitmentId.isLookupInput, adaptiveActionCommitmentPolynomial,
       adaptiveActionCommitmentPolynomialOf,
-      adaptiveActionPointPolynomial, assembledCommitment]
+      adaptiveActionPointPolynomial, assembledCommitment] <;> rfl
 
 /-- Equal sources and advice commitments agree on every permutation input. -/
 theorem adaptiveActionCommitmentPolynomial_permutation_eq
@@ -1369,7 +1360,7 @@ theorem adaptiveActionCommitmentPolynomial_permutation_eq
   cases id <;>
     simp_all [CommitmentId.isPermutationInput, adaptiveActionCommitmentPolynomial,
       adaptiveActionCommitmentPolynomialOf,
-      adaptiveActionPointPolynomial, assembledCommitment]
+      adaptiveActionPointPolynomial, assembledCommitment] <;> rfl
 
 /-- The pre-`y` proof fields determine the complete Action commitment resolver. -/
 theorem adaptiveActionCommitmentPolynomial_eq_of_preY_fields
@@ -1393,7 +1384,7 @@ theorem adaptiveActionCommitmentPolynomial_eq_of_preY_fields
   cases id <;>
     simp [adaptiveActionCommitmentPolynomial, adaptiveActionCommitmentPolynomialOf,
       adaptiveActionPointPolynomial,
-      assembledCommitment, hadvice, hinput, htable, hperm, hlookup, hrandom]
+      assembledCommitment, hadvice, hinput, htable, hperm, hlookup, hrandom] <;> rfl
 
 /-- Equal exact prefixes and equal stage-local coordinates define the same semantic bad set. -/
 theorem adaptiveActionSurfaceAt_congr
@@ -1487,7 +1478,7 @@ theorem adaptiveActionSurfaceAt_congr
         pp.numProofs =>
       ⋃ j, (↑(szBadSet (foldSplitWitness model.constraints
         actionCircuit.n j)) : Set Fp)) hmodel
-    simpa [adaptiveActionSurfaceAt, nu, ch] using hs
+    exact hs
   · obtain ⟨ha, hi, ht, hp, hl, _hr, hh⟩ := preXSqueezePoint_inj init hprefix
     have hpoly := adaptiveActionCommitmentPolynomial_eq_of_preY_fields
       pp basis inputs ps ps' source source ch rfl ha hi ht hp hl _hr

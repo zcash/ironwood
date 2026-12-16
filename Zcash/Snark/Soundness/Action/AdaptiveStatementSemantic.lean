@@ -18,8 +18,6 @@ open Classical CompPoly.CPolynomial Keygen
 open Zcash.Circuits
 open Zcash.Circuits.Action
 
-local instance adaptiveStatementSemanticVestaInhabited : Inhabited VestaG := ⟨0⟩
-
 namespace ComputedAdaptiveActionStatementFSFamily
 
 theorem adaptiveStatementInstanceLayout_column_lt {pp : ProofParams}
@@ -505,7 +503,7 @@ def statementQuotientAgreementOrRelationV {pp : ProofParams}
         wComp := fun i => (onlinePointCoordinates source
             (proof.algebraicProof.hPieces i).point).2.2
         commitment := fun i => by
-          simpa using onlinePointCoordinates_commitment source
+          exact onlinePointCoordinates_commitment source
             (proof.algebraicProof.hPieces i).point
             ⟨proof.algebraicProof.hPieces i,
               proof.algebraicProof.hPiece_mem_preX1AssemblySource fixed i, rfl⟩ }
@@ -550,7 +548,7 @@ def statementQuotientAgreementOrRelationV {pp : ProofParams}
       wComp := fun i => (onlinePointCoordinates source
           (proof.algebraicProof.hPieces i).point).2.2
       commitment := fun i => by
-        simpa using onlinePointCoordinates_commitment source
+        exact onlinePointCoordinates_commitment source
           (proof.algebraicProof.hPieces i).point
           ⟨proof.algebraicProof.hPieces i,
             proof.algebraicProof.hPiece_mem_preX1AssemblySource fixed i, rfl⟩ }
@@ -734,7 +732,7 @@ theorem statementExclusionsV_of_no_surface {pp : ProofParams}
     have hraw := adaptiveStatementAcceptedPolynomialV_eq_stage_nonterminal
       family basis view n id havailable hterminal witness rawDecode hbatches hchar
       haccepts hfacts
-    simpa only [actionPoly, decode, inputs, data, output, stageSource, ch] using hraw
+    exact hraw
   have hpolySurface (n : Fin 5) (id : CommitmentId)
       (havailable : adaptiveActionCommitmentActive (AdaptiveActionStatementShape pp) (adaptiveActionStatementVk pp basis) id →
         adaptiveActionCommitmentAvailable n id)
@@ -772,7 +770,7 @@ theorem statementExclusionsV_of_no_surface {pp : ProofParams}
   have hthetaStage : nu 0 ∉
       TopLevelLookup.thetaBadSet actionCircuit pp
         (ursOfAugmentedBasis (AdaptiveActionStatementShape pp).k basis) (stagePoly 0) := by
-    simpa [adaptiveActionSurfaceAt, stagePoly, stageCh, stageSource] using hs0
+    exact hs0
   have hthetaSet := TopLevelLookup.thetaBadSet_congr
     actionCircuit pp (ursOfAugmentedBasis (AdaptiveActionStatementShape pp).k basis)
     (poly₁ := actionPoly) (poly₂ := stagePoly 0) (fun id hid =>
@@ -807,7 +805,7 @@ theorem statementExclusionsV_of_no_surface {pp : ProofParams}
             (stageSource 1) betaCh)
           (actionCircuit.n -
             actionCircuit.blindingFactors - 2)) : Set Fp) := by
-    simpa [adaptiveActionSurfaceAt, betaNu, betaCh] using hs1
+    exact hs1
   have hbetaStage : nu 1 ∉
       (↑(allResolverPermutationBetaBadSet pp.numProofs (adaptiveActionStatementVk pp basis)
           (stagePoly 1) (actionCircuit.usableRowsAt actionCircuit.domainExponent)) : Set Fp) ∪
@@ -818,7 +816,7 @@ theorem statementExclusionsV_of_no_surface {pp : ProofParams}
           (actionCircuit.n -
             actionCircuit.blindingFactors - 2)) : Set Fp) := by
     rw [hbetaCh] at hbetaSurface
-    simpa [stagePoly, stageCh] using hbetaSurface
+    exact hbetaSurface
   rw [Set.mem_union, not_or] at hbetaStage
   have hbetaPermSet := allResolverPermutationBetaBadSet_congr pp.numProofs
     (adaptiveActionStatementVk pp basis) (actionCircuit.usableRowsAt actionCircuit.domainExponent)
@@ -829,7 +827,7 @@ theorem statementExclusionsV_of_no_surface {pp : ProofParams}
       (adaptiveActionStatementVk pp basis) actionPoly
         (actionCircuit.usableRowsAt actionCircuit.domainExponent) := by
     rw [hbetaPermSet]
-    simpa only [hbetaRead] using hbetaStage.1
+    exact hbetaStage.1
   have hbetaLookupSet := allResolverLookupBetaBadSet_congr
     pp.numProofs (adaptiveActionStatementVk pp basis)
       (actionCircuit.n -
@@ -845,7 +843,7 @@ theorem statementExclusionsV_of_no_surface {pp : ProofParams}
       (actionCircuit.n -
         actionCircuit.blindingFactors - 2) := by
     rw [hbetaLookupSet]
-    simpa only [hbetaRead] using hbetaStage.2
+    exact hbetaStage.2
   have hs2 := hsurface (2 : Fin 5)
   change nu 2 ∉ adaptiveActionSurfaceAt pp basis inputs 2
     data.algebraicProof.erase (stageSource 2)
@@ -873,7 +871,7 @@ theorem statementExclusionsV_of_no_surface {pp : ProofParams}
             (stageSource 2) gammaCh)
           (actionCircuit.n -
             actionCircuit.blindingFactors - 2)) : Set Fp) := by
-    simpa [adaptiveActionSurfaceAt, gammaNu, gammaCh] using hs2
+    exact hs2
   have hgammaStage : nu 2 ∉
       (↑(allResolverPermutationGammaBadSet pp.numProofs (adaptiveActionStatementVk pp basis)
           (ActionTerminal.semanticChRecord (nu 0) (nu 1)
@@ -886,7 +884,7 @@ theorem statementExclusionsV_of_no_surface {pp : ProofParams}
           (actionCircuit.n -
             actionCircuit.blindingFactors - 2)) : Set Fp) := by
     rw [hgammaCh] at hgammaSurface
-    simpa [stagePoly, stageCh] using hgammaSurface
+    exact hgammaSurface
   rw [Set.mem_union, not_or] at hgammaStage
   have hgammaPermSet := allResolverPermutationGammaBadSet_congr pp.numProofs
     (adaptiveActionStatementVk pp basis) (actionCircuit.usableRowsAt actionCircuit.domainExponent)
@@ -900,7 +898,7 @@ theorem statementExclusionsV_of_no_surface {pp : ProofParams}
       (adaptiveActionStatementVk pp basis) ch actionPoly
         (actionCircuit.usableRowsAt actionCircuit.domainExponent) := by
     rw [hgammaPermSet]
-    simpa only [hgammaRead] using hgammaStage.1
+    exact hgammaStage.1
   have hgammaLookupSet := allResolverLookupGammaBadSet_congr
     pp.numProofs (adaptiveActionStatementVk pp basis)
       (actionCircuit.n -
@@ -917,7 +915,7 @@ theorem statementExclusionsV_of_no_surface {pp : ProofParams}
       (actionCircuit.n -
         actionCircuit.blindingFactors - 2) := by
     rw [hgammaLookupSet]
-    simpa only [hgammaRead] using hgammaStage.2
+    exact hgammaStage.2
   have hallAvailable (n : Fin 5) (hn3 : 3 ≤ (n : Nat)) (id : CommitmentId)
       (hvanishing : id ≠ .vanishingH) (hrandom : id ≠ .randomPoly) :
       adaptiveActionCommitmentActive (AdaptiveActionStatementShape pp) (adaptiveActionStatementVk pp basis) id →
@@ -977,7 +975,7 @@ theorem statementExclusionsV_of_no_surface {pp : ProofParams}
         (adaptiveActionCommittedModel pp basis inputs data.algebraicProof.erase
           (stageSource 3) yCh).constraints
         actionCircuit.n j)) := by
-    simpa [adaptiveActionSurfaceAt, yNu, yCh] using hs3
+    exact hs3
   have hyStage : nu 3 ∉ ⋃ j,
       ↑(szBadSet (foldSplitWitness
         (adaptiveActionCommittedModel pp basis inputs data.algebraicProof.erase
@@ -992,7 +990,7 @@ theorem statementExclusionsV_of_no_surface {pp : ProofParams}
     apply Set.mem_iUnion.mpr
     refine ⟨j, ?_⟩
     rw [← hmodelStage 3 (by omega)]
-    simpa only [hyRead] using hj
+    exact hj
   have hs4 := hsurface (4 : Fin 5)
   change nu 4 ∉ adaptiveActionSurfaceAt pp basis inputs 4
     data.algebraicProof.erase (stageSource 4)
@@ -1009,7 +1007,7 @@ theorem statementExclusionsV_of_no_surface {pp : ProofParams}
   have hxSurface : nu 4 ∉ szBadSet
       (adaptiveActionPreXDifference pp basis inputs data.algebraicProof.erase
       (stageSource 4) xCh) := by
-    simpa [adaptiveActionSurfaceAt, xNu, xCh] using hs4
+    exact hs4
   have hxStage : nu 4 ∉ szBadSet
       (adaptiveActionPreXDifference pp basis inputs data.algebraicProof.erase
         source (stageCh 4)) := by
@@ -1024,10 +1022,10 @@ theorem statementExclusionsV_of_no_surface {pp : ProofParams}
     exact hxSurface
   have hdiff := adaptiveActionPreXDifference_challenge_congr pp basis inputs
     data.algebraicProof.erase source ch (stageCh 4)
-    (by simpa [stageCh] using hthetaRead)
-    (by simpa [stageCh] using hbetaRead)
-    (by simpa [stageCh] using hgammaRead)
-    (by simpa [stageCh] using hyRead)
+    (by exact hthetaRead)
+    (by exact hbetaRead)
+    (by exact hgammaRead)
+    (by exact hyRead)
   have hx : ch.x ∉ szBadSet (adaptiveActionPreXDifference pp basis inputs
       data.algebraicProof.erase source ch) := by
     rw [hdiff]
@@ -1108,7 +1106,7 @@ theorem statementAcceptedVanishingV_eq_fullQuotient {pp : ProofParams}
       wComp := fun i => (onlinePointCoordinates source
           (proof.algebraicProof.hPieces i).point).2.2
       commitment := fun i => by
-        simpa using onlinePointCoordinates_commitment source
+        exact onlinePointCoordinates_commitment source
           (proof.algebraicProof.hPieces i).point
           ⟨proof.algebraicProof.hPieces i,
             proof.algebraicProof.hPiece_mem_preX1AssemblySource fixed i, rfl⟩ }
@@ -1264,7 +1262,7 @@ theorem statementAcceptedDifferenceV_eval_eq_preX {pp : ProofParams}
     have hraw := adaptiveStatementAcceptedPolynomialV_eq_stage_nonterminal
       family basis view (4 : Fin 5) id havailable ⟨hvanishingId, hrandom⟩
       witness rawDecode hbatches hchar haccepts hfacts
-    simpa only [actionPoly, decode, inputs, data, output, ch] using hraw
+    exact hraw
   have hmodelStage : actionModel = adaptiveActionCommittedModel pp basis inputs
       data.algebraicProof.erase
       (semanticRepresentationTarget output (4 : Fin 5) ++

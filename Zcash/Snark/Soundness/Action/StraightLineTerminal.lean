@@ -27,10 +27,6 @@ open Zcash.Arithmetic (scalarFieldOrder)
 
 variable {G : Type} [AddCommGroup G] [Module Fp G] [DecidableEq G] [Inhabited G]
 
-/-- The concrete inhabitant every straight-line module uses; public so importers
-composing with the terminal share the same instance term. -/
-instance vestaInhabitedStraightLineActionTerminal : Inhabited VestaG := ⟨0⟩
-
 /-- Type-valued private witnesses for every Action in the accepted bundle. -/
 abbrev ActionBundleWitness {numProofs : ℕ}
     (inputs : Fin numProofs → PublicInputs Fp) : Type :=

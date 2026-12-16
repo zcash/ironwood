@@ -206,7 +206,7 @@ theorem blindSelectorPolynomial_eq_sum {n : ℕ}
           (fun row => lastUsable.val < row.val),
         rowSelectorPolynomial omega row := by
   classical
-  apply toPoly_injective
+  apply eq_of_toPoly_eq
   rw [blindSelectorPolynomial, toPoly_rowPolynomial, Lagrange.interpolate_apply, toPoly_sum]
   simp_rw [toPoly_rowSelectorPolynomial]
   rw [Finset.sum_filter]
@@ -249,7 +249,7 @@ theorem blindSelectorPolynomial_eval_eq_lagrangeBasis
     apply hxDomain
     rw [heq]
     rw [← pow_mul, Nat.mul_comm, pow_mul, hroot, one_pow]
-  rw [blindSelectorPolynomial_eq_sum, eval_finsetSum]
+  rw [blindSelectorPolynomial_eq_sum, eval_sum]
   rw [Finset.sum_subtype
     (p := fun row : Fin n =>
       (lastUsableDomainRow hblinding).val < row.val)

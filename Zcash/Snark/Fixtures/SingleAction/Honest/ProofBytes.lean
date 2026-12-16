@@ -49,7 +49,7 @@ separately pins the printed keygen-only fields. -/
 theorem capturedPinnedKeyDescription_describes : Describes capturedPinnedKeyDescription vk vk := by
   native_decide
 
-private def replaceStructField (fieldName : String) (replacement : DebugValue) :
+def replaceStructField (fieldName : String) (replacement : DebugValue) :
     DebugValue → DebugValue
   | .struct name fields => .struct name (fields.map fun field =>
       if field.1 == fieldName then (field.1, replacement) else field)
@@ -57,7 +57,7 @@ private def replaceStructField (fieldName : String) (replacement : DebugValue) :
 
 /-- A previously accepted non-Rust-emittable mutation: declare zero fixed columns and commitments
 while retaining the captured fixed-query layout. -/
-private def omittedFixedCoverageDescription : String :=
+def omittedFixedCoverageDescription : String :=
   let cs := replaceStructField "num_fixed_columns" (.atom "0")
     (descriptionCs capturedPinnedKeyDescription)
   let pinned := replaceStructField "cs" cs (descriptionValue capturedPinnedKeyDescription)

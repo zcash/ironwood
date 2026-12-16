@@ -351,9 +351,9 @@ theorem compress_eval_eq_foldPoly (fixedCols adviceCols instanceCols : ℕ → C
     (compressExprs fixedCols adviceCols instanceCols (C theta)
         (exprs.map (Expr.map C))).eval (omega ^ i)
       = (foldPoly (rowTuple fixedCols adviceCols instanceCols omega exprs i)).eval theta := by
-  have h := compressExprs_map (evalRingHom (omega ^ i)) fixedCols adviceCols instanceCols
+  have h := compressExprs_map (evalHom (omega ^ i)) fixedCols adviceCols instanceCols
     (C theta) (exprs.map (Expr.map C))
-  simp only [coe_evalRingHom, eval_C] at h
+  simp only [coe_evalHom, eval_C] at h
   rw [h, List.map_map]
   have hid : ∀ e : Expr Fp,
       ((Expr.map (fun q : CPoly => q.eval (omega ^ i))) ∘ Expr.map C) e = e := by

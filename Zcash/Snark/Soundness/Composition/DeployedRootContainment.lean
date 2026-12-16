@@ -21,8 +21,6 @@ open ComputedAlgebraicFSFamily
 open ComputedDeployedRootFSFamily
 open scoped ENNReal
 
-local instance vestaInhabitedDeployedRootContainment : Inhabited VestaG := ⟨0⟩
-
 variable {shape : Shape}
 
 /-- The wrapped online output for one sampled basis and random-oracle table. -/

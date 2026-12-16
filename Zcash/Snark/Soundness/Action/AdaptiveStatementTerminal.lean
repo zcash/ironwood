@@ -20,8 +20,6 @@ open Zcash.Circuits
 open Zcash.Circuits.Action
 open Zcash.Arithmetic (scalarFieldOrder)
 
-local instance adaptiveStatementTerminalVestaInhabited : Inhabited VestaG := ⟨0⟩
-
 namespace ComputedAdaptiveActionStatementFSFamily
 
 /-- The represented proof selected by one adaptive-statement run. -/

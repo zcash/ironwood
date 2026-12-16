@@ -28,8 +28,6 @@ open scoped ENNReal
 
 variable {shape : Shape}
 
-local instance vestaInhabitedDeployedConstraintContainment : Inhabited VestaG := ⟨0⟩
-
 /-- **The total pre-`x` constraint difference**: built from the run's own pre-`x`
 representation source over the family's retained list.  It mentions no root witness, batch
 witness, decode, or outcome branch, so it is defined on every run — honest, cheating, or
@@ -75,7 +73,7 @@ def deployedConstraintOutcomeOfRoot
       (family.vk basis) (family.instanceCommitment basis) pnu.1.proof.1
       (chRecord (wrappedPreIpaReads pnu) (runRounds family.toFamily basis coins)) := by
     simpa [pnu, deployedRootRunOutput, wrappedAdversary_run_fst,
-      wrappedPreIpaReads_run] using hdeployed
+      wrappedPreIpaReads_run, runProof, runRecord] using hdeployed
   let checks := DeployedConstraintChecks.of_accepts_chRecord
     (ursOfAugmentedBasis shape.k basis) rfl (family.vk basis)
     (family.instanceCommitment basis) pnu.1.proof.1 (wrappedPreIpaReads pnu)
@@ -116,7 +114,7 @@ theorem deployedConstraintOutcomeOfRoot_relation_eq_online
       (family.vk basis) (family.instanceCommitment basis) pnu.1.proof.1
       (chRecord (wrappedPreIpaReads pnu) (runRounds family.toFamily basis coins)) := by
     simpa [pnu, deployedRootRunOutput, wrappedAdversary_run_fst,
-      wrappedPreIpaReads_run] using hdeployed
+      wrappedPreIpaReads_run, runProof, runRecord] using hdeployed
   let checks := DeployedConstraintChecks.of_accepts_chRecord
     (ursOfAugmentedBasis shape.k basis) rfl (family.vk basis)
     (family.instanceCommitment basis) pnu.1.proof.1 (wrappedPreIpaReads pnu)
@@ -326,8 +324,8 @@ theorem deployedConstraintBadX_subset_landing
   change coins (algebraicFullPrefixesPre family.init
       ((family.adversary basis).run coins) 4) ∈
     deployedConstraintXBadSet family basis coins
-  simpa [deployedConstraintBadXEvent, deployedRootRunOutput, wrappedPreIpaRecord, chRecord,
-    wrappedPreIpaReads_run, runReads, runProof] using hx
+  simpa [deployedConstraintBadXEvent, deployedConstraintXBadSet, deployedRootRunOutput,
+    wrappedPreIpaRecord, chRecord, wrappedPreIpaReads_run, runReads, runProof] using hx
 
 /-- The exact constraint bad-root event has the direct additive cost `(Q + 1) * epsilonX`.
 There is no multiopen rewind, continuation threshold, or fourth-root loss. -/

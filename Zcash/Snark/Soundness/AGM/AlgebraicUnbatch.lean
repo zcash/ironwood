@@ -151,7 +151,7 @@ theorem algebraicBatchErrorPolynomial_eval {urs : URS G} {numColumns : Nat}
     (algebraicBatchErrorPolynomial b cols columnEvals).eval x =
       commitGen b (∑ i : Fin numColumns, x ^ (i : Nat) • cols i) -
         ∑ i : Fin numColumns, x ^ (i : Nat) * columnEvals i := by
-  rw [algebraicBatchErrorPolynomial, eval_finsetSum]
+  rw [algebraicBatchErrorPolynomial, eval_sum]
   simp only [eval_mul, eval_C, eval_pow, eval_X]
   rw [commitGen_sum]
   rw [← Finset.sum_sub_distrib]

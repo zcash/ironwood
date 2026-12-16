@@ -32,8 +32,6 @@ def mkFq (a b c d : ℕ) : Fq := (a : Fq) + (b : Fq) * (2 : Fq) ^ 64 + (c : Fq) 
 
 abbrev G := VestaG
 
-instance : Inhabited G := ⟨0⟩
-
 def capturedCircuitId : String := "PostNu6_3"
 
 /-- Canonical affine coordinates for every distinct Vesta point used by this fixture. -/

@@ -128,7 +128,7 @@ theorem lagrangePoly_eval {points evals : List Fp}
     * ∏ j ∈ Finset.range points.length,
         if j = i then 1 else (x - points.getD j 0) / (points.getD i 0 - points.getD j 0))]
   rw [CPolynomial.eval_toPoly, toPoly_lagrangePoly, Lagrange.interpolate_apply,
-    eval_finsetSum]
+    Polynomial.eval_finset_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [eval_mul, eval_C]
   congr 1

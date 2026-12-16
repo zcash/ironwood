@@ -216,7 +216,7 @@ theorem lookupQueries_map_point {k : ℕ} (x xInv xNext : Fp)
 variable (pt : Point shape) (base : ProofString shape Fp G)
 
 /-- The permutation-set pair list every `permutationQueries` call receives at a sample point. -/
-private abbrev permSets (p' : Fin shape.numProofs) (cs : Fin shape.numPermutationSets → G) :
+abbrev permSets (p' : Fin shape.numProofs) (cs : Fin shape.numPermutationSets → G) :
     List (G × PermSetEval Fp) :=
   List.ofFn (fun s => (cs s, (Point.toProofString pt base).permutationSetEvals p' s))
 
@@ -585,8 +585,8 @@ theorem grouped_avoidX3 {pt : Point shape} (hgood : GoodEvent vk pt) :
   rw [assembleQueries_map_point vk ic pt base] at hp
   obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hp
   have hne := hx3 r (queryRots_mem_queryRotations vk r hr)
-  simp only [toChallenges_x3, decide_eq_true_iff]
-  intro hEq
+  simp only [toChallenges_x3]
+  refine decide_eq_true fun hEq => ?_
   exact hne (by rw [hEq, mul_comm])
 
 /-- **Grouping stability, `ids` view**: on the good event, the grouped slot identities are the

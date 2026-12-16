@@ -19,8 +19,6 @@ open Zcash.Circuits
 open Zcash.Circuits.Action
 open Zcash.Arithmetic (scalarFieldOrder)
 
-local instance adaptiveStatementCompleteVestaInhabited : Inhabited VestaG := ⟨0⟩
-
 namespace ComputedAdaptiveActionStatementFSFamily
 
 /-- Good direct roots and the shifted equality decode the selected proof at the pre-IPA record. -/
@@ -210,7 +208,7 @@ def preXIdentityOutcome?V {pp : ProofParams}
       have hraw := adaptiveStatementAcceptedPolynomialV_eq_stage_nonterminal
         family basis view (4 : Fin 5) id havailable ⟨hvanishing, hrandom⟩
         witness rawDecode hbatches hchar haccepts hfacts
-      simpa only [polynomial, decode, output, data, ch] using hraw
+      exact hraw
     have hmodelStage : model = adaptiveActionCommittedModel pp basis output.inputs
         data.algebraicProof.erase
         (semanticRepresentationTarget output (4 : Fin 5) ++
@@ -243,12 +241,12 @@ def preXIdentityOutcome?V {pp : ProofParams}
       unfold difference at hzero
       rw [adaptiveActionPreXDifference_eq] at hzero
       exact sub_eq_zero.mp (by
-        simpa only [preXPoly, piecePoly, adaptiveActionStatementVk] using hzero)
+        exact hzero)
     have hsatisfiedRaw : model.CircuitSat ch.y preXPoly
         (adaptiveActionStatementVk pp basis).n
         (proof.aMulti (view.pre)) := by
       rw [hmodel]
-      simpa only [proof, output] using hidentity
+      exact hidentity
     have hsatisfied : model.CircuitSat ch.y preXPoly actionCircuit.n
         (proof.aMulti (view.pre)) := by
       simpa only [adaptiveActionStatementVk, actionCircuit.toVerifierKey_n] using hsatisfiedRaw

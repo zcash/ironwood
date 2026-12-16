@@ -57,7 +57,7 @@ def deployedAlgebraicDecode_of_good_roots [DecidableEq G] [Inhabited G]
   have hx4 : ch.x4 ∉ szBadSet
       (algebraicBatchErrorPolynomial (evalVector urs.k ch.x3)
         batches.x4.coeffs (x4BatchEvals vk instanceCommitment ps ch)) := by
-    simpa only [deployedX4RootSet] using hgood4
+    simpa only [deployedX4RootSet, Finset.mem_coe] using hgood4
   have hvalues := deployedX4AlgebraicValues_of_good urs hk vk instanceCommitment ps ch batches.x4
     (evalVector urs.k ch.x3) hvalue hx4
   have hx3poly : ch.x3 ∉ szBadSet (deployedX3ErrorPolynomial urs hk vk instanceCommitment ps ch batches.x4) := by

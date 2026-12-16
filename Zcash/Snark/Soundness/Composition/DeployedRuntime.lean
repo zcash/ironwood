@@ -19,8 +19,6 @@ open Zcash.Common
 open Classical
 open ComputedAlgebraicFSFamily
 
-local instance vestaInhabitedDeployedRuntime : Inhabited VestaG := ⟨0⟩
-
 variable {shape : Shape}
 
 /-- A fiber bound for an arbitrary independent product. -/
@@ -93,6 +91,18 @@ theorem wrappedAdversary_run_fst (family : ComputedAlgebraicFSFamily shape)
     (basis : AugmentedIndex (2 ^ shape.k) → VestaG)
     (O : BTranscript Fp VestaG (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp) :
     ((wrappedAdversary family basis).run O).1 = (family.adversary basis).run O := by
+  simp only [wrappedAdversary, OracleComp.run_withReads]
+
+/-- The wrapped run is the adversary's output paired with the oracle's answers at its re-read
+squeeze points. Stated here so callers never unfold the irreducible wrapper. -/
+theorem wrappedAdversary_run (family : ComputedAlgebraicFSFamily shape)
+    (basis : AugmentedIndex (2 ^ shape.k) → VestaG)
+    (O : BTranscript Fp VestaG (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp) :
+    (wrappedAdversary family basis).run O =
+      ((family.adversary basis).run O,
+        fun i => O (Fin.append
+          (algebraicFullPrefixesPre family.init ((family.adversary basis).run O))
+          (algebraicFullPrefixes family.init ((family.adversary basis).run O)) i)) := by
   simp only [wrappedAdversary, OracleComp.run_withReads]
 
 /-- Wrapping adds one query per re-read squeeze point: eleven pre-IPA and `shape.k` IPA rounds.

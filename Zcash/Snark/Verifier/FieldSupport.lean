@@ -29,8 +29,7 @@ class FieldSupport (vk : VerifyingKey shape F G) : Prop where
 /-- Proof invocation parameters do not change a key's field support. -/
 instance fieldSupportWithProofParams (vk : VerifyingKey shape F G) [FieldSupport vk]
     (pp : ProofParams) : FieldSupport (shape := shape.withProofParams pp) vk := by
-  simpa only [Halo2.CircuitShape.withProofParams_toCircuitShape] using
-    (inferInstance : FieldSupport vk)
+  exact ‹FieldSupport vk›
 
 theorem fieldSupport_cast {other : CircuitShape} (hShape : shape = other)
     (vk : VerifyingKey shape F G) [FieldSupport vk] : FieldSupport (hShape ▸ vk) := by

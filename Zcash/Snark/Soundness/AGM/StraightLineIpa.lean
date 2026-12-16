@@ -23,8 +23,6 @@ namespace Zcash.Snark
 
 open Classical
 
-local instance vestaInhabitedStraightLineIpa : Inhabited VestaG := ⟨0⟩
-
 variable {shape : Shape} {basis : AugmentedIndex (2 ^ shape.k) -> VestaG}
 
 /-! ## The scalar discrepancy walk -/
@@ -55,9 +53,9 @@ theorem ipaDiscrepancyPolynomial_natDegree_le (current : Fp) (round : Fp × Fp) 
   refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
   · refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
     · exact (natDegree_C round.1).le.trans (by omega)
-    · exact natDegree_mul_le.trans
+    · exact (natDegree_mul_le _ _).trans
         ((Nat.add_le_add (natDegree_C current).le natDegree_X_le).trans (by omega))
-  · exact natDegree_mul_le.trans
+  · exact (natDegree_mul_le _ _).trans
       ((Nat.add_le_add (natDegree_C round.2).le (natDegree_X_pow_le 2)).trans (by omega))
 
 /-- If a nonzero discrepancy becomes zero, the round challenge is a root of its quadratic. -/

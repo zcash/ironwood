@@ -22,8 +22,6 @@ open Zcash.Circuits
 open Zcash.Circuits.Action
 open Zcash.Arithmetic (scalarFieldOrder)
 
-local instance vestaInhabitedAdaptiveActionTerminal : Inhabited VestaG := ⟨0⟩
-
 variable {shape : Shape}
 
 /-- The adaptive adversary's one wrapped run. -/

@@ -33,8 +33,6 @@ open Zcash.Common
 open scoped ENNReal
 open CompPoly.CPolynomial
 
-local instance vestaInhabitedStraightLineWitness : Inhabited VestaG := ⟨0⟩
-
 /-! ## The constraint difference of the zero data vanishes -/
 
 /-- **The witness constraint difference is the zero polynomial.**  The witness shape has no

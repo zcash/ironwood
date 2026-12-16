@@ -33,7 +33,7 @@ def polynomialCoefficients (n : ℕ) (p : CPoly) : Fin n → Fp :=
 theorem coeffsToPoly_polynomialCoefficients {n : ℕ} {p : CPoly}
     (hdegree : p.natDegree < n) :
     coeffsToPoly (polynomialCoefficients n p) = p := by
-  apply CPolynomial.toPoly_injective
+  apply CPolynomial.eq_of_toPoly_eq
   rw [coeffsToPoly, CPolynomial.toPoly_sum]
   simp only [CPolynomial.toPoly_mul, CPolynomial.C_toPoly, CPolynomial.toPoly_pow,
     CPolynomial.X_toPoly, polynomialCoefficients, CPolynomial.coeff_toPoly]
@@ -48,7 +48,7 @@ theorem rowPolynomial_eq_sum_single {n : ℕ}
       ∑ i : Fin n, values i • rowPolynomial omega (Pi.single i 1) := by
   let interpolation :=
     Lagrange.interpolate Finset.univ (fun i : Fin n => omega ^ (i : ℕ))
-  apply CPolynomial.toPoly_injective
+  apply CPolynomial.eq_of_toPoly_eq
   rw [toPoly_rowPolynomial, CPolynomial.toPoly_sum]
   simp_rw [CPolynomial.toPoly_smul, toPoly_rowPolynomial]
   change interpolation values =

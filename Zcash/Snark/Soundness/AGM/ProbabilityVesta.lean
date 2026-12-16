@@ -84,12 +84,10 @@ theorem orchard_uniformURSIdentification_of_generatorRO {T : Type*} [DecidableEq
   have hscalar :
       (uniformPMF (AugmentedIndex (2 ^ k) → Fp)).map (scalarBasis B) =
         uniformPMF (AugmentedIndex (2 ^ k) → VestaG) := by
-    simpa [scalarBasis, pointEquiv] using
-      (map_uniformOfFintype_equiv
-        (Equiv.arrowCongr (Equiv.refl (AugmentedIndex (2 ^ k))) pointEquiv))
+    exact map_uniformOfFintype_equiv
+      (Equiv.arrowCongr (Equiv.refl (AugmentedIndex (2 ^ k))) pointEquiv)
   unfold OrchardUniformURSIdentification orchardGeneratorROSetup
-  simpa [orchardGeneratorROBasis] using
-    (uniformOfFintype_map_eval_injective query hquery).trans hscalar.symm
+  exact (uniformOfFintype_map_eval_injective query hquery).trans hscalar.symm
 
 
 

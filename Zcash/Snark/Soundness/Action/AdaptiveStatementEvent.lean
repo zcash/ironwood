@@ -21,8 +21,6 @@ open Zcash.Circuits
 open Zcash.Circuits.Action
 open scoped ENNReal
 
-local instance adaptiveStatementEventVestaInhabited : Inhabited VestaG := ⟨0⟩
-
 namespace ComputedAdaptiveActionStatementFSFamily
 
 /-- The identity stage after a completed provenance pass.  The empty provenance result already
@@ -38,8 +36,7 @@ def identityRelationFinderAfterProvenanceNone {pp : ProofParams}
     Option (AlgebraicRelationWitness (F := Fp) basis) :=
   let view := runView family basis O
   family.identityRelationFinderV basis view
-    (by simpa only [runView_output, runView_pre, runView_rounds,
-      family.runRecord_eq_chRecord] using hchar basis O)
+    (by exact hchar basis O)
     none
     (fun _ => family.semanticStageFacts_of_sourceFinder_none basis O
       ((family.provenanceRelationFinder_eq_none_iff basis O).1 hprovenance).2.2.2.2)
@@ -273,7 +270,8 @@ theorem BatchWitnessV.goodRoots_of_not_rootEvent {pp : ProofParams}
       (family.runOutput basis O).proofData.adaptivePreX1MembersCovered (adaptiveStrictPrefixRecord 5 (family.runPreIpaReads basis O))
     rw [adaptiveX1AllRootSet_strictPrefix]
     rw [hsets.1]
-    simpa [runView_output, runView_pre, runView_rounds, runPreIpaRecord] using hx1
+    simp only [runView_output, runView_pre, chRecord, runPreIpaReads] at hx1 ⊢
+    exact hx1
   · intro hx2
     apply hroot
     refine ⟨(4 : Fin 6), ?_⟩
@@ -290,7 +288,8 @@ theorem BatchWitnessV.goodRoots_of_not_rootEvent {pp : ProofParams}
       (family.runOutput basis O).proofData.adaptivePreX1MembersCovered (adaptiveStrictPrefixRecord 6 (family.runPreIpaReads basis O))
     rw [adaptiveX2RootSet_strictPrefix]
     rw [hsets.2.1]
-    simpa [runView_output, runView_pre, runView_rounds, runPreIpaRecord] using hx2
+    simp only [runView_output, runView_pre, chRecord, runPreIpaReads] at hx2 ⊢
+    exact hx2
   · intro hx3
     apply hroot
     refine ⟨(3 : Fin 6), ?_⟩
@@ -306,9 +305,11 @@ theorem BatchWitnessV.goodRoots_of_not_rootEvent {pp : ProofParams}
       family.fixedRepresentations basis))
       [(family.runOutput basis O).proofData.algebraicProof.multiopenQPrime] (family.runOutput basis O).proofData.adaptivePreX1MembersCovered
       ⟨(family.runOutput basis O).proofData.algebraicProof.multiopenQPrime, by simp, rfl⟩ (adaptiveStrictPrefixRecord 7 (family.runPreIpaReads basis O))
-    rw [adaptiveX3RootSet_strictPrefix]
+    refine (congrArg (family.runPreIpaReads basis O 7 ∈ ·)
+      (adaptiveX3RootSet_strictPrefix _ _ _ _ _ _ _ _)).mpr ?_
     rw [hsets.2.2.1]
-    simpa [runView_output, runView_pre, runView_rounds, runPreIpaRecord] using hx3
+    simp only [runView_output, runView_pre, chRecord, runPreIpaReads] at hx3 ⊢
+    exact hx3
   · intro hx4
     apply hroot
     refine ⟨(2 : Fin 6), ?_⟩
@@ -324,9 +325,11 @@ theorem BatchWitnessV.goodRoots_of_not_rootEvent {pp : ProofParams}
       family.fixedRepresentations basis))
       [(family.runOutput basis O).proofData.algebraicProof.multiopenQPrime] (family.runOutput basis O).proofData.adaptivePreX1MembersCovered
       ⟨(family.runOutput basis O).proofData.algebraicProof.multiopenQPrime, by simp, rfl⟩ (adaptiveStrictPrefixRecord 8 (family.runPreIpaReads basis O))
-    rw [adaptiveX4RootSet_strictPrefix]
+    refine (congrArg (family.runPreIpaReads basis O 8 ∈ ·)
+      (adaptiveX4RootSet_strictPrefix _ _ _ _ _ _ _ _)).mpr ?_
     rw [hsets.2.2.2.1]
-    simpa [runView_output, runView_pre, runView_rounds, runPreIpaRecord] using hx4
+    simp only [runView_output, runView_pre, chRecord, runPreIpaReads] at hx4 ⊢
+    exact hx4
   · intro hxi
     apply hroot
     refine ⟨(0 : Fin 6), ?_⟩
@@ -344,9 +347,11 @@ theorem BatchWitnessV.goodRoots_of_not_rootEvent {pp : ProofParams}
       (family.runOutput basis O).proofData.adaptivePreX1MembersCovered
       ⟨(family.runOutput basis O).proofData.algebraicProof.multiopenQPrime, by simp, rfl⟩
       ⟨(family.runOutput basis O).proofData.algebraicProof.ipaS, by simp, rfl⟩ (adaptiveStrictPrefixRecord 9 (family.runPreIpaReads basis O))
-    rw [adaptiveXiRootSet_strictPrefix]
+    refine (congrArg (family.runPreIpaReads basis O 9 ∈ ·)
+      (adaptiveXiRootSet_strictPrefix _ _ _ _ _ _ _ _ _ _)).mpr ?_
     rw [hsets.2.2.2.2.1]
-    simpa [runView_output, runView_pre, runView_rounds, runPreIpaRecord, runProof] using hxi
+    simp only [runView_output, runView_pre, chRecord, runPreIpaReads] at hxi ⊢
+    exact hxi
   · intro hz
     apply hroot
     refine ⟨(1 : Fin 6), ?_⟩
@@ -364,9 +369,11 @@ theorem BatchWitnessV.goodRoots_of_not_rootEvent {pp : ProofParams}
       (family.runOutput basis O).proofData.adaptivePreX1MembersCovered
       ⟨(family.runOutput basis O).proofData.algebraicProof.multiopenQPrime, by simp, rfl⟩
       ⟨(family.runOutput basis O).proofData.algebraicProof.ipaS, by simp, rfl⟩ (adaptiveStrictPrefixRecord 10 (family.runPreIpaReads basis O))
-    rw [adaptiveZRootSet_strictPrefix]
+    refine (congrArg (family.runPreIpaReads basis O 10 ∈ ·)
+      (adaptiveZRootSet_strictPrefix _ _ _ _ _ _ _ _ _ _)).mpr ?_
     rw [hsets.2.2.2.2.2]
-    simpa [runView_output, runView_pre, runView_rounds, runPreIpaRecord, runProof] using hz
+    simp only [runView_output, runView_pre, chRecord, runPreIpaReads] at hz ⊢
+    exact hz
 
 /-! ## Surface pricing -/
 
@@ -386,7 +393,8 @@ theorem zeroEvent_table_le {pp : ProofParams}
         (family.fixedRepresentations basis)) j =>
       output.prefixes (family.vkTranscriptRepr basis) j)
     10 (family.queryBound basis)
-  simpa only [fsWinsFull, true_and, runPreIpaReads, runOutput] using hzero
+  simp only [fsWinsFull, true_and] at hzero
+  exact hzero
 
 /-- Union the round-local IPA prices without another adaptive-query loss. -/
 theorem ipaEvent_table_le {pp : ProofParams}

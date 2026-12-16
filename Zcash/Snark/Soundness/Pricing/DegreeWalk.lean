@@ -52,11 +52,11 @@ theorem natDegree_eval_map_C_le {B : ℕ} {fx av inst : ℕ → CPoly}
       · exact le_trans iha (Nat.mul_le_mul_right B (le_max_left _ _))
       · exact le_trans ihb (Nat.mul_le_mul_right B (le_max_right _ _))
   | product a b iha ihb =>
-      refine le_trans (natDegree_mul_le) ?_
+      refine le_trans (natDegree_mul_le _ _) ?_
       rw [Expr.degreeBound, _root_.add_mul]
       exact Nat.add_le_add iha ihb
   | scaled a c ih =>
-      refine le_trans (natDegree_mul_le) ?_
+      refine le_trans (natDegree_mul_le _ _) ?_
       simpa [Expr.map, Expr.degreeBound] using ih
 
 /-- The `θ`-compression of a list of gate expressions keeps the members' degree bound: the fold
@@ -79,7 +79,7 @@ theorem natDegree_compressExprs_le {B D : ℕ} {fx av inst : ℕ → CPoly}
       rw [List.map_cons, List.foldl_cons]
       refine ih (fun e' he' => hD e' (List.mem_cons_of_mem _ he')) _
         (le_trans (natDegree_add_le _ _) (max_le ?_ ?_))
-      · exact le_trans natDegree_mul_le (by simpa using hacc)
+      · exact le_trans (natDegree_mul_le _ _) (by simpa using hacc)
       · exact le_trans (natDegree_eval_map_C_le hfx hav hinst e)
           (hD e (List.mem_cons_self ..))
 
@@ -107,7 +107,7 @@ theorem natDegree_permChunk_le {B W : ℕ} (hB : 1 ≤ B)
     rw [List.getD_eq_getElem _ _ (Finset.mem_range.mp hj)]
     exact List.getElem_mem _
   rw [permChunkExpression_eq]
-  refine le_trans natDegree_mul_le ?_
+  refine le_trans (natDegree_mul_le _ _) ?_
   have hsel : ((1 : CPoly) - (lLast + lBlind)).natDegree ≤ B :=
     le_trans (natDegree_sub_le _ _)
       (max_le (by simp) (le_trans (natDegree_add_le _ _) (max_le hll hlb)))
@@ -115,13 +115,13 @@ theorem natDegree_permChunk_le {B W : ℕ} (hB : 1 ≤ B)
     (show B + W * B + B ≤ (W + 2) * B by ring_nf; omega)
   -- the product difference: each side is carrier · ∏ factors
   refine le_trans (natDegree_sub_le _ _) (max_le ?_ ?_)
-  · refine le_trans natDegree_mul_le (Nat.add_le_add hnext (hprod _ ?_))
+  · refine le_trans (natDegree_mul_le _ _) (Nat.add_le_add hnext (hprod _ ?_))
     intro j hj
     refine le_trans (natDegree_add_le _ _) (max_le (le_trans (natDegree_add_le _ _)
       (max_le ((hpairs _ (hmem j hj)).1) ?_)) (by simp))
-    exact le_trans natDegree_mul_le
+    exact le_trans (natDegree_mul_le _ _)
       (by simpa using (hpairs _ (hmem j hj)).2)
-  · refine le_trans natDegree_mul_le (Nat.add_le_add hev (hprod _ ?_))
+  · refine le_trans (natDegree_mul_le _ _) (Nat.add_le_add hev (hprod _ ?_))
     intro j hj
     have heq : (C beta * X * C delta ^ (chunkIndex * chunkLen)
         * C delta ^ j : CPoly)
@@ -157,7 +157,7 @@ theorem natDegree_permutationExpressions_le {B W D : ℕ} (hB : 1 ≤ B)
         · rw [hhead] at hh
           rcases List.mem_singleton.mp hh with rfl
           have hfirst := hsets first (List.mem_of_mem_head? (by rw [hhead]; rfl))
-          refine le_trans natDegree_mul_le (le_trans (Nat.add_le_add hl0
+          refine le_trans (natDegree_mul_le _ _) (le_trans (Nat.add_le_add hl0
             (le_trans (natDegree_sub_le _ _) (max_le (by simp) hfirst.1))) (by omega))
       · -- the end rule
         rcases hlast : sets.getLast? with _ | last
@@ -167,15 +167,15 @@ theorem natDegree_permutationExpressions_le {B W D : ℕ} (hB : 1 ≤ B)
           have hl := hsets last (List.mem_of_getLast? hlast)
           have h2B : (last.eval ^ 2 - last.eval).natDegree ≤ 2 * B :=
             le_trans (natDegree_sub_le _ _) (max_le
-              (le_trans natDegree_pow_le (Nat.mul_le_mul_left 2 hl.1))
+              (le_trans (natDegree_pow_le _ _) (Nat.mul_le_mul_left 2 hl.1))
               (le_trans hl.1 (by omega)))
-          exact le_trans natDegree_mul_le (le_trans (Nat.add_le_add h2B hll) (by omega))
+          exact le_trans (natDegree_mul_le _ _) (le_trans (Nat.add_le_add h2B hll) (by omega))
     · -- the chaining rule
       obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq''
       obtain ⟨hp1, hp2⟩ := List.of_mem_zip hp
       have h1 := hsets p.1 (List.mem_of_mem_drop hp1)
       have h2 := hsets p.2 hp2
-      refine le_trans natDegree_mul_le (le_trans (Nat.add_le_add (le_trans
+      refine le_trans (natDegree_mul_le _ _) (le_trans (Nat.add_le_add (le_trans
         (natDegree_sub_le _ _) (max_le h1.1 h2.2)) hl0) (by omega))
   · -- the chunk steps
     obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq'
@@ -212,17 +212,17 @@ theorem natDegree_lookupExpressions_le {B Dc D : ℕ}
   simp only [lookupExpressions, List.mem_cons, List.not_mem_nil, or_false] at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl
   · -- the start rule
-    refine le_trans natDegree_mul_le (le_trans (Nat.add_le_add hl0 (le_trans
+    refine le_trans (natDegree_mul_le _ _) (le_trans (Nat.add_le_add hl0 (le_trans
       (natDegree_sub_le _ _) (max_le (by simp) hp))) (by omega))
   · -- the end rule
     have h2B : (le.productEval ^ 2 - le.productEval).natDegree ≤ 2 * B :=
       le_trans (natDegree_sub_le _ _) (max_le
-        (le_trans natDegree_pow_le (Nat.mul_le_mul_left 2 hp)) (le_trans hp (by omega)))
-    exact le_trans natDegree_mul_le (le_trans (Nat.add_le_add hll h2B) (by omega))
+        (le_trans (natDegree_pow_le _ _) (Nat.mul_le_mul_left 2 hp)) (le_trans hp (by omega)))
+    exact le_trans (natDegree_mul_le _ _) (le_trans (Nat.add_le_add hll h2B) (by omega))
   · -- the step rule
     have hleft : (le.productNextEval * (le.permutedInputEval + C beta)
         * (le.permutedTableEval + C gamma)).natDegree ≤ 3 * B := by
-      refine le_trans natDegree_mul_le (le_trans (Nat.add_le_add (le_trans natDegree_mul_le
+      refine le_trans (natDegree_mul_le _ _) (le_trans (Nat.add_le_add (le_trans (natDegree_mul_le _ _)
         (Nat.add_le_add hpn (le_trans (natDegree_add_le _ _) (max_le hpi (by simp)))))
         (le_trans (natDegree_add_le _ _) (max_le hpt (by simp)))) (by omega))
     have hright : (le.productEval
@@ -231,19 +231,19 @@ theorem natDegree_lookupExpressions_le {B Dc D : ℕ}
         * (compressExprs fx av inst (C theta)
             (tableExprs.map (Expr.map C)) + C gamma)).natDegree
         ≤ B + 2 * Dc := by
-      refine le_trans natDegree_mul_le (le_trans (Nat.add_le_add (le_trans natDegree_mul_le
+      refine le_trans (natDegree_mul_le _ _) (le_trans (Nat.add_le_add (le_trans (natDegree_mul_le _ _)
         (Nat.add_le_add hp (le_trans (natDegree_add_le _ _) (max_le
           (natDegree_compressExprs_le hfx hav hinst theta inputExprs hin) (by simp)))))
         (le_trans (natDegree_add_le _ _) (max_le
           (natDegree_compressExprs_le hfx hav hinst theta tableExprs htab) (by simp))))
         (by omega))
     have hdiff := le_trans (natDegree_sub_le _ _) (max_le_max hleft hright)
-    exact le_trans natDegree_mul_le (le_trans (Nat.add_le_add hdiff hactive) (by omega))
+    exact le_trans (natDegree_mul_le _ _) (le_trans (Nat.add_le_add hdiff hactive) (by omega))
   · -- the permuted-columns start rule
-    exact le_trans natDegree_mul_le (le_trans (Nat.add_le_add hl0 (le_trans
+    exact le_trans (natDegree_mul_le _ _) (le_trans (Nat.add_le_add hl0 (le_trans
       (natDegree_sub_le _ _) (max_le hpi hpt))) (by omega))
   · -- the permuted-columns run rule
-    refine le_trans natDegree_mul_le (le_trans (Nat.add_le_add (le_trans natDegree_mul_le
+    refine le_trans (natDegree_mul_le _ _) (le_trans (Nat.add_le_add (le_trans (natDegree_mul_le _ _)
       (Nat.add_le_add (le_trans (natDegree_sub_le _ _) (max_le hpi hpt))
         (le_trans (natDegree_sub_le _ _) (max_le hpi hpiv)))) hactive) (by omega))
 
@@ -308,7 +308,7 @@ theorem natDegree_foldByY_le {D : ℕ} (y : Fp) (ps : List (CPoly))
       intro acc hacc
       rw [List.foldl_cons]
       refine ih (fun q hq => hps q (List.mem_cons_of_mem _ hq)) _
-        (le_trans (natDegree_add_le _ _) (max_le (le_trans natDegree_mul_le (by simpa using hacc))
+        (le_trans (natDegree_add_le _ _) (max_le (le_trans (natDegree_mul_le _ _) (by simpa using hacc))
           (hps p (List.mem_cons_self ..))))
 
 /-- **The combined constraint numerator's degree cap.** With every column feed, carrier and

@@ -52,8 +52,7 @@ class WellFormed (vk : VerifyingKey shape F G) : Prop where
 /-- Extending a circuit shape with invocation parameters preserves key lawfulness. -/
 instance wellFormedWithProofParams (vk : VerifyingKey shape F G) [WellFormed vk]
     (pp : ProofParams) : WellFormed (shape := shape.withProofParams pp) vk := by
-  simpa only [Halo2.CircuitShape.withProofParams_toCircuitShape] using
-    (inferInstance : WellFormed vk)
+  exact ‹WellFormed vk›
 
 theorem wellFormed_cast {other : CircuitShape} (hShape : shape = other)
     (vk : VerifyingKey shape F G) [WellFormed vk] : WellFormed (hShape ▸ vk) := by

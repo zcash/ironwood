@@ -37,7 +37,7 @@ integration layers.
 
 namespace Zcash.Snark
 
-open CompPoly.CPolynomial (eval C X toPoly eval_finsetSum)
+open CompPoly.CPolynomial (eval C X toPoly eval_sum)
 
 variable {G : Type*} [AddCommGroup G] [Module Fp G]
 
@@ -52,7 +52,7 @@ def coeffsToPoly {n : ℕ} (a : Fin n → Fp) : CPoly :=
 /-- Evaluating `coeffsToPoly` is the same linear form as committing to the powers evaluation vector. -/
 theorem coeffsToPoly_eval {k : ℕ} (a : Fin (2 ^ k) → Fp) (x : Fp) :
     eval x (coeffsToPoly a) = commitGen (evalVector k x) a := by
-  rw [coeffsToPoly, eval_finsetSum]
+  rw [coeffsToPoly, eval_sum]
   simp [commitGen, evalVector, smul_eq_mul]
 
 /-- Right inverse of the Vandermonde inverse: the row functional reconstructing a sample. -/
