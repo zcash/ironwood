@@ -35,7 +35,7 @@ theorem orchard_deployed_straightline_captured_knowledge_error_bound
     (profile : family.StraightLineConstraintDlogProfile B) :
     letI := fun basis => (hvk basis).fieldSupport
     letI := fun basis => (hvk basis).wellFormed
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -68,7 +68,7 @@ theorem orchard_deployed_straightline_captured_generatorRO_knowledge_error_bound
     letI := fun basis => (hvk basis).fieldSupport
     letI := fun basis => (hvk basis).wellFormed
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
@@ -116,7 +116,7 @@ theorem orchard_deployed_straightline_captured_direct_generatorRO_knowledge_erro
     letI : ∀ basis, VerifyingKey.WellFormed (family.vk basis) :=
       fun basis => (hvk basis).wellFormed
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'

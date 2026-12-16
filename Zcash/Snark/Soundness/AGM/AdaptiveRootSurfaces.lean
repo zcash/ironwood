@@ -212,7 +212,7 @@ theorem adaptiveX1AllRootSet_measure_le
     (source : List (AlgebraicPoint (F := Fp) basis))
     (hcovered : AdaptiveMembersCovered vk instanceCommitment ps source)
     (nu : Fin 11 → Fp) :
-    (PMF.uniformOfFintype Fp).toOuterMeasure
+    (uniformPMF Fp).toOuterMeasure
         (adaptiveX1AllRootSet vk instanceCommitment ps source hcovered nu) ≤
       ((shape.numPointSets * queryBudget shape * queryBudget shape : Nat) : ENNReal) /
         Fintype.card Fp := by
@@ -228,7 +228,7 @@ theorem adaptiveX1AllRootSet_measure_le
   rw [tsum_fintype]
   calc
     ∑ i : Fin shape.numPointSets,
-        (PMF.uniformOfFintype Fp).toOuterMeasure
+        (uniformPMF Fp).toOuterMeasure
           (adaptiveX1RootSet vk instanceCommitment ps source hcovered nu i)
       ≤ ∑ _i : Fin shape.numPointSets,
           (((queryBudget shape * queryBudget shape : Nat) : ENNReal) /
@@ -314,7 +314,7 @@ theorem adaptiveX2RootSet_measure_le
     (source : List (AlgebraicPoint (F := Fp) basis))
     (hcovered : AdaptiveMembersCovered vk instanceCommitment ps source)
     (nu : Fin 11 → Fp) :
-    (PMF.uniformOfFintype Fp).toOuterMeasure
+    (uniformPMF Fp).toOuterMeasure
         (adaptiveX2RootSet vk instanceCommitment ps source hcovered nu) ≤
       ((shape.numPointSets * queryBudget shape : Nat) : ENNReal) /
         Fintype.card Fp := by

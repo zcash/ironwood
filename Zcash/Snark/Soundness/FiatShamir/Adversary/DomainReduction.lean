@@ -103,10 +103,10 @@ theorem fsWinsFull_mapDomain_measure_eq {T₀ J : Type*} [Fintype T₀] [Decidab
     [Fintype J] [DecidableEq J] {m k : ℕ}
     (A : OracleComp T₀ F P) (accept : P → (Fin m → F) → (Fin k → F) → Prop)
     (prefixesPre : P → Fin m → T₀) (prefixes : P → Fin k → T₀) :
-    (PMF.uniformOfFintype ((T₀ ⊕ J) → F)).toOuterMeasure
+    (uniformPMF ((T₀ ⊕ J) → F)).toOuterMeasure
         {O' : (T₀ ⊕ J) → F | fsWinsFull (A.mapDomain Sum.inl) accept
           (fun p i => Sum.inl (prefixesPre p i)) (fun p j => Sum.inl (prefixes p j)) O'}
-      = (PMF.uniformOfFintype (T₀ → F)).toOuterMeasure
+      = (uniformPMF (T₀ → F)).toOuterMeasure
           {O : T₀ → F | fsWinsFull A accept prefixesPre prefixes O} := by
   have hset : {O' : (T₀ ⊕ J) → F | fsWinsFull (A.mapDomain Sum.inl) accept
         (fun p i => Sum.inl (prefixesPre p i)) (fun p j => Sum.inl (prefixes p j)) O'}
@@ -154,9 +154,9 @@ theorem fsWinsFull_unbounded_measure_le {T T_D : Type*} [DecidableEq T]
     (accept : P → (Fin m → F) → (Fin k → F) → Prop)
     (preD : P → Fin m → T_D) (ptsD : P → Fin k → T_D) {β : ℝ≥0∞}
     (hβ : ∀ A₀ : OracleComp T_D F P, A₀.QueryBound Q →
-      (PMF.uniformOfFintype (T_D → F)).toOuterMeasure
+      (uniformPMF (T_D → F)).toOuterMeasure
         {O : T_D → F | fsWinsFull A₀ accept preD ptsD O} ≤ β) :
-    (PMF.uniformOfFintype ((T_D ⊕ {t // t ∈ A.reachSet}) → F)).toOuterMeasure
+    (uniformPMF ((T_D ⊕ {t // t ∈ A.reachSet}) → F)).toOuterMeasure
       {O' : (T_D ⊕ {t // t ∈ A.reachSet}) → F |
         fsWinsFull (A.splitDomain ι ρ A.reachSet (Finset.Subset.refl _)) accept
           (fun p i => Sum.inl (preD p i)) (fun p j => Sum.inl (ptsD p j)) O'} ≤ β :=

@@ -50,7 +50,7 @@ def challengeRem : ℕ := challengeDigestCard % scalarFieldOrder
 /-- One deployed squeeze under an ideal digest: a uniform 512-bit integer reduced modulo `p`. -/
 noncomputable def challenge255 : PMF Fp :=
   PMF.map (fun n : Fin challengeDigestCard => ((n : ℕ) : Fp))
-    (PMF.uniformOfFintype (Fin challengeDigestCard))
+    (uniformPMF (Fin challengeDigestCard))
 
 /-- The exact one-sided distance from uniform: `challengeRem * (p - challengeRem)` over
 `p * 2 ^ 512`, about `2 ^ -260.99`. -/
@@ -94,7 +94,7 @@ theorem challenge255_apply (x : Fp) :
   classical
   unfold challenge255
   rw [PMF.map_apply, tsum_fintype]
-  simp only [PMF.uniformOfFintype_apply, Fintype.card_fin]
+  simp only [uniformPMF_apply, Fintype.card_fin]
   rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, challenge255_fiberCard x,
     div_eq_mul_inv]
 
@@ -256,7 +256,7 @@ theorem challenge255_weightedBias_le :
   have rhs_eq : ∑ x, uniformChallenge x * weight x =
       s / scalarFieldOrder := by
     unfold s uniformChallenge
-    simp only [PMF.uniformOfFintype_apply, card_Fp, div_eq_mul_inv]
+    simp only [uniformPMF_apply, card_Fp, div_eq_mul_inv]
     rw [← Finset.mul_sum]
     ring
   rw [lhs_eq, rhs_eq]

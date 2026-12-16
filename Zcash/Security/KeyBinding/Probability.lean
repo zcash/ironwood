@@ -116,7 +116,7 @@ with probability at most `2/|F|`: the pair read is uniform on `F × F`
 (`uniformOfFintype_map_precomp_injective`), and the shifted collision set has at most
 `2·|F|` elements (`card_shifted_pm_collision_le`). -/
 theorem pair_shifted_collision_measure_le (shift : Q → F) {a b : Q} (hne : a ≠ b) :
-    (PMF.uniformOfFintype (Q → F)).toOuterMeasure
+    (uniformPMF (Q → F)).toOuterMeasure
         {table : Q → F | shift a + table a =± shift b + table b}
       ≤ 2 / Fintype.card F := by
   have hφ : Function.Injective (![a, b] : Fin 2 → Q) := by
@@ -126,9 +126,9 @@ theorem pair_shifted_collision_measure_le (shift : Q → F) {a b : Q} (hne : a �
       = (fun table : Q → F => (piFinTwoEquiv fun _ => F) (table ∘ ![a, b])) ⁻¹'
           {p : F × F | shift a + p.1 =± shift b + p.2} := rfl
   rw [hpre, ← PMF.toOuterMeasure_map_apply]
-  have hmap : (PMF.uniformOfFintype (Q → F)).map
+  have hmap : (uniformPMF (Q → F)).map
         (fun table : Q → F => (piFinTwoEquiv fun _ => F) (table ∘ ![a, b]))
-      = PMF.uniformOfFintype (F × F) := by
+      = uniformPMF (F × F) := by
     rw [show (fun table : Q → F => (piFinTwoEquiv fun _ => F) (table ∘ ![a, b]))
           = ⇑(piFinTwoEquiv fun _ => F) ∘ (fun table : Q → F => table ∘ ![a, b]) from rfl,
       ← PMF.map_comp, uniformOfFintype_map_precomp_injective _ hφ,
@@ -151,7 +151,7 @@ sampled, contains a shifted ±-colliding pair with probability at most `q·(q−
 per-pair bound over the `C(q,2)` unordered pairs (`Finset.powersetCard 2`). -/
 theorem finset_shifted_collision_measure_le (shift : Q → F) (Qs : Finset Q) {q : ℕ}
     (hq : Qs.card ≤ q) :
-    (PMF.uniformOfFintype (Q → F)).toOuterMeasure
+    (uniformPMF (Q → F)).toOuterMeasure
         {table : Q → F | ∃ a ∈ Qs, ∃ b ∈ Qs, a ≠ b ∧ shift a + table a =± shift b + table b}
       ≤ (q * (q - 1) : ℕ) / Fintype.card F := by
   have hcover : {table : Q → F | ∃ a ∈ Qs, ∃ b ∈ Qs, a ≠ b ∧ shift a + table a =± shift b + table b}
@@ -165,7 +165,7 @@ theorem finset_shifted_collision_measure_le (shift : Q → F) (Qs : Finset Q) {q
     · simp
     · simp
   have hpair : ∀ t : ↥(Qs.powersetCard 2),
-      (PMF.uniformOfFintype (Q → F)).toOuterMeasure
+      (uniformPMF (Q → F)).toOuterMeasure
           {table : Q → F | ∃ a ∈ t.1, ∃ b ∈ t.1, a ≠ b ∧ shift a + table a =± shift b + table b}
         ≤ 2 / Fintype.card F := by
     rintro ⟨t, ht⟩
@@ -185,14 +185,14 @@ theorem finset_shifted_collision_measure_le (shift : Q → F) (Qs : Finset Q) {q
     · simpa [Nat.succ_sub_one, mul_comm] using (Nat.even_mul_succ_self m).two_dvd
   have h2 : q * (q - 1) = q.choose 2 * 2 := by
     rw [Nat.choose_two_right, Nat.div_mul_cancel hdvd]
-  calc (PMF.uniformOfFintype (Q → F)).toOuterMeasure
+  calc (uniformPMF (Q → F)).toOuterMeasure
         {table : Q → F | ∃ a ∈ Qs, ∃ b ∈ Qs, a ≠ b ∧ shift a + table a =± shift b + table b}
-      ≤ (PMF.uniformOfFintype (Q → F)).toOuterMeasure
+      ≤ (uniformPMF (Q → F)).toOuterMeasure
           (⋃ t : ↥(Qs.powersetCard 2),
             {table : Q → F |
               ∃ a ∈ t.1, ∃ b ∈ t.1, a ≠ b ∧ shift a + table a =± shift b + table b}) :=
         MeasureTheory.measure_mono hcover
-    _ ≤ ∑' t : ↥(Qs.powersetCard 2), (PMF.uniformOfFintype (Q → F)).toOuterMeasure
+    _ ≤ ∑' t : ↥(Qs.powersetCard 2), (uniformPMF (Q → F)).toOuterMeasure
           {table : Q → F | ∃ a ∈ t.1, ∃ b ∈ t.1, a ≠ b ∧ shift a + table a =± shift b + table b} :=
         MeasureTheory.measure_iUnion_le _
     _ ≤ ∑' _t : ↥(Qs.powersetCard 2), (2 / Fintype.card F : ℝ≥0∞) :=
@@ -251,7 +251,7 @@ theorem mem_badList {shift : Q → F} {σ : List (Q × F)} {t : Q} {y : F} :
 omit [Fintype Q] [DecidableEq Q] in
 /-- One step's bad set has probability at most `2·m/|F|` for a history of length `m`. -/
 theorem badList_measure_le (shift : Q → F) (σ : List (Q × F)) (t : Q) :
-    (PMF.uniformOfFintype F).toOuterMeasure {y : F | y ∈ badList shift σ t}
+    (uniformPMF F).toOuterMeasure {y : F | y ∈ badList shift σ t}
       ≤ (2 * σ.length : ℕ) / Fintype.card F := by
   rw [uniformOfFintype_toOuterMeasure_set]
   have hcard : Nat.card {y : F | y ∈ badList shift σ t} ≤ 2 * σ.length := by
@@ -283,10 +283,10 @@ probability at most `Σ_{i<n} f (|σ| + i)`: condition on each fresh answer in t
 `escapesDuringC_measure_le`. -/
 theorem escapesWithHistory_measure_le {α : Type*} (esc : List (Q × F) → Q → Set F)
     {f : ℕ → ℝ≥0∞} (hesc : ∀ (σ : List (Q × F)) (t : Q),
-      (PMF.uniformOfFintype F).toOuterMeasure (esc σ t) ≤ f σ.length)
+      (uniformPMF F).toOuterMeasure (esc σ t) ≤ f σ.length)
     {A : OracleComp Q F α} {n : ℕ} (hQ : A.QueryBound n)
     {σ : List (Q × F)} (hσ : OracleComp.AvoidsCache σ A) :
-    (PMF.uniformOfFintype (Q → F)).toOuterMeasure
+    (uniformPMF (Q → F)).toOuterMeasure
       {table : Q → F | escapesWithHistory esc σ A (applyUpdates σ table)}
       ≤ ∑ i ∈ Finset.range n, f (σ.length + i) := by
   induction hQ generalizing σ with
@@ -317,18 +317,18 @@ theorem escapesWithHistory_measure_le {α : Type*} (esc : List (Q × F) → Q �
           exact h2
       refine le_trans (MeasureTheory.measure_mono hsub) ?_
       refine le_trans (MeasureTheory.measure_union_le _ _) ?_
-      have hfirst : (PMF.uniformOfFintype (Q → F)).toOuterMeasure
+      have hfirst : (uniformPMF (Q → F)).toOuterMeasure
           {table : Q → F | table t ∈ esc σ t} ≤ f σ.length :=
         uniformOfFintype_point_mem_blind_le t (fun _ => esc σ t)
           (fun _ _ => rfl) (fun _ => hesc σ t)
-      have hsecond : (PMF.uniformOfFintype (Q → F)).toOuterMeasure
+      have hsecond : (uniformPMF (Q → F)).toOuterMeasure
           (⋃ u : F, {table : Q → F | table t = u ∧
             table ∈ {table' : Q → F | escapesWithHistory esc ((t, u) :: σ) (k u)
               (applyUpdates ((t, u) :: σ) table')}})
           ≤ ∑ i ∈ Finset.range n, f (σ.length + (i + 1)) := by
         refine le_trans (MeasureTheory.measure_iUnion_le _) ?_
         rw [tsum_fintype]
-        have hper : ∀ u : F, (PMF.uniformOfFintype (Q → F)).toOuterMeasure
+        have hper : ∀ u : F, (uniformPMF (Q → F)).toOuterMeasure
             {table : Q → F | table t = u ∧
               table ∈ {table' : Q → F | escapesWithHistory esc ((t, u) :: σ) (k u)
                 (applyUpdates ((t, u) :: σ) table')}}
@@ -352,8 +352,8 @@ theorem escapesWithHistory_measure_le {α : Type*} (esc : List (Q × F) → Q �
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm,
           ENNReal.div_mul_cancel (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
             (ENNReal.natCast_ne_top _)]
-      calc (PMF.uniformOfFintype (Q → F)).toOuterMeasure {table : Q → F | table t ∈ esc σ t}
-          + (PMF.uniformOfFintype (Q → F)).toOuterMeasure (⋃ u : F, _)
+      calc (uniformPMF (Q → F)).toOuterMeasure {table : Q → F | table t ∈ esc σ t}
+          + (uniformPMF (Q → F)).toOuterMeasure (⋃ u : F, _)
           ≤ f σ.length + ∑ i ∈ Finset.range n, f (σ.length + (i + 1)) :=
             add_le_add hfirst hsecond
         _ = ∑ i ∈ Finset.range (n + 1), f (σ.length + i) := by
@@ -469,7 +469,7 @@ the history-escape bound at the `badList` sets and close the Gauss sum. -/
 theorem collidesDuring_measure_le {α : Type*} (shift : Q → F)
     {A : OracleComp Q F α} {n : ℕ} (hQ : A.QueryBound n)
     {σ : List (Q × F)} (hσ : OracleComp.AvoidsCache σ A) :
-    (PMF.uniformOfFintype (Q → F)).toOuterMeasure
+    (uniformPMF (Q → F)).toOuterMeasure
       {table : Q → F | CollidesDuring shift σ A (applyUpdates σ table)}
       ≤ (2 * σ.length * n + n * (n - 1) : ℕ) / Fintype.card F := by
   refine le_trans (escapesWithHistory_measure_le _
@@ -481,7 +481,7 @@ theorem collidesDuring_measure_le {α : Type*} (shift : Q → F)
 distinct pair with probability at most `n·(n−1)/|F|` — the non-adaptive constant, adaptively. -/
 theorem queries_pair_collision_measure_le {α : Type*} (shift : Q → F)
     {A : OracleComp Q F α} {n : ℕ} (hQ : A.QueryBound n) :
-    (PMF.uniformOfFintype (Q → F)).toOuterMeasure
+    (uniformPMF (Q → F)).toOuterMeasure
       {table : Q → F | ∃ a ∈ A.queries table, ∃ b ∈ A.queries table,
         a ≠ b ∧ shift a + table a =± shift b + table b}
       ≤ (n * (n - 1) : ℕ) / Fintype.card F := by
@@ -524,12 +524,12 @@ variable [DecidableEq AK] [DecidableEq NK] [DecidableEq RIVK] [DecidableEq QK] [
 
 /-- Drawing the coordinates independently and uniformly is the uniform draw on the product. -/
 theorem uniformOfFintype_prod {α β : Type*} [Fintype α] [Nonempty α] [Fintype β] [Nonempty β] :
-    PMF.uniformOfFintype (α × β)
-      = (PMF.uniformOfFintype α).bind fun a => (PMF.uniformOfFintype β).map (Prod.mk a) := by
+    uniformPMF (α × β)
+      = (uniformPMF α).bind fun a => (uniformPMF β).map (Prod.mk a) := by
   refine PMF.ext fun x => ?_
   rw [PMF.bind_apply, tsum_eq_single x.1 fun a ha => ?_]
   · rw [PMF.map_apply, tsum_eq_single x.2 fun b hb => ?_]
-    · simp only [Prod.mk.eta, ite_eq_left, PMF.uniformOfFintype_apply, Fintype.card_prod,
+    · simp only [Prod.mk.eta, ite_eq_left, uniformPMF_apply, Fintype.card_prod,
         Nat.cast_mul]
       rw [ENNReal.mul_inv (Or.inr (ENNReal.natCast_ne_top _))
         (Or.inl (ENNReal.natCast_ne_top _))]
@@ -552,11 +552,11 @@ def evalEquiv :
 `rivk`-derivation oracles independently and uniformly and combining them with
 `FinalQuery.eval` is the uniform whole-table draw. -/
 theorem uniform_triple_eval :
-    ((PMF.uniformOfFintype (SK → RIVK)).bind fun Hleg =>
-        (PMF.uniformOfFintype (QK → AK → NK → RIVK)).bind fun Hext =>
-          (PMF.uniformOfFintype (RIVK → AK → NK → RIVK)).map fun Hint =>
+    ((uniformPMF (SK → RIVK)).bind fun Hleg =>
+        (uniformPMF (QK → AK → NK → RIVK)).bind fun Hext =>
+          (uniformPMF (RIVK → AK → NK → RIVK)).map fun Hint =>
             FinalQuery.eval Hleg Hext Hint)
-      = PMF.uniformOfFintype (FinalQuery AK NK RIVK QK SK → RIVK) := by
+      = uniformPMF (FinalQuery AK NK RIVK QK SK → RIVK) := by
   rw [← map_uniformOfFintype_equiv (evalEquiv (QK := QK) (SK := SK) (AK := AK) (NK := NK)
     (RIVK := RIVK))]
   simp only [uniformOfFintype_prod, PMF.map_bind, PMF.map_comp]
@@ -608,7 +608,7 @@ theorem break_measure_le (Extract : Extractor G IVK AK) (S : G) (hfn : AK → NK
     (hqueries : ∀ table,
       finalQueryOf Extract (w₁ table) ∈ Qs ∧ finalQueryOf Extract (w₂ table) ∈ Qs ∧
       extQueryOf Extract (w₁ table) ∈ Qs ∧ extQueryOf Extract (w₂ table) ∈ Qs) :
-    (PMF.uniformOfFintype (FinalQuery AK NK RIVK QK SK → RIVK)).toOuterMeasure
+    (uniformPMF (FinalQuery AK NK RIVK QK SK → RIVK)).toOuterMeasure
         {table : FinalQuery AK NK RIVK QK SK → RIVK |
           Break Extract S hfn Ggen
             ⟨Hask, Hnk, fun sk => table (.legacy sk), fun qk ak nk => table (.ext qk ak nk),
@@ -650,7 +650,7 @@ theorem break_measure_le_adaptive (Extract : Extractor G IVK AK) (S : G) (hfn : 
     {n : ℕ} (hQ : A.QueryBound n)
     (hqueries : ∀ (table : FinalQuery AK NK RIVK QK SK → RIVK) (i : Fin 4),
       derivQueries Extract (A.run table) i ∈ A.queries table) :
-    (PMF.uniformOfFintype (FinalQuery AK NK RIVK QK SK → RIVK)).toOuterMeasure
+    (uniformPMF (FinalQuery AK NK RIVK QK SK → RIVK)).toOuterMeasure
         {table : FinalQuery AK NK RIVK QK SK → RIVK |
           Break Extract S hfn Ggen
             ⟨Hask, Hnk, fun sk => table (.legacy sk), fun qk ak nk => table (.ext qk ak nk),
@@ -683,7 +683,7 @@ theorem break_measure_le_of_queryBound (Extract : Extractor G IVK AK) (S : G) (h
     {A : OracleComp (FinalQuery AK NK RIVK QK SK) RIVK
       (Witness G IVK AK NK RIVK QK SK × Witness G IVK AK NK RIVK QK SK)}
     {n : ℕ} (hQ : A.QueryBound n) :
-    (PMF.uniformOfFintype (FinalQuery AK NK RIVK QK SK → RIVK)).toOuterMeasure
+    (uniformPMF (FinalQuery AK NK RIVK QK SK → RIVK)).toOuterMeasure
         {table : FinalQuery AK NK RIVK QK SK → RIVK |
           Break Extract S hfn Ggen
             ⟨Hask, Hnk, fun sk => table (.legacy sk), fun qk ak nk => table (.ext qk ak nk),
@@ -713,7 +713,7 @@ theorem break_measure_le_mixture {ι : Type*} (Extract : Extractor G IVK AK) (S 
     {A : ι → OracleComp (FinalQuery AK NK RIVK QK SK) RIVK
       (Witness G IVK AK NK RIVK QK SK × Witness G IVK AK NK RIVK QK SK)}
     {n : ℕ} (hQ : ∀ i, (A i).QueryBound n) :
-    ((p.bind fun i => (PMF.uniformOfFintype (FinalQuery AK NK RIVK QK SK → RIVK)).map
+    ((p.bind fun i => (uniformPMF (FinalQuery AK NK RIVK QK SK → RIVK)).map
         (Prod.mk i))).toOuterMeasure
         {x : ι × (FinalQuery AK NK RIVK QK SK → RIVK) |
           Break Extract S hfn Ggen
@@ -740,11 +740,11 @@ theorem break_measure_le_product {ι : Type*} [Fintype ASK] [Nonempty NK] [Nonem
     {A : ι → (SK → ASK) → (SK → NK) → OracleComp (FinalQuery AK NK RIVK QK SK) RIVK
       (Witness G IVK AK NK RIVK QK SK × Witness G IVK AK NK RIVK QK SK)}
     {n : ℕ} (hQ : ∀ i Hask Hnk, (A i Hask Hnk).QueryBound n) :
-    ((p.bind fun i => (PMF.uniformOfFintype (SK → ASK)).bind fun Hask =>
-        (PMF.uniformOfFintype (SK → NK)).bind fun Hnk =>
-          (PMF.uniformOfFintype (SK → RIVK)).bind fun Hleg =>
-            (PMF.uniformOfFintype (QK → AK → NK → RIVK)).bind fun Hext =>
-              (PMF.uniformOfFintype (RIVK → AK → NK → RIVK)).map fun Hint =>
+    ((p.bind fun i => (uniformPMF (SK → ASK)).bind fun Hask =>
+        (uniformPMF (SK → NK)).bind fun Hnk =>
+          (uniformPMF (SK → RIVK)).bind fun Hleg =>
+            (uniformPMF (QK → AK → NK → RIVK)).bind fun Hext =>
+              (uniformPMF (RIVK → AK → NK → RIVK)).map fun Hint =>
                 (i, Hask, Hnk, FinalQuery.eval Hleg Hext Hint))).toOuterMeasure
         (setOf fun (i, Hask, Hnk, table) =>
           Break Extract S hfn Ggen
@@ -755,11 +755,11 @@ theorem break_measure_le_product {ι : Type*} [Fintype ASK] [Nonempty NK] [Nonem
   refine toOuterMeasure_bind_le _ _ _ fun i => ?_
   refine toOuterMeasure_bind_le _ _ _ fun Hask => ?_
   refine toOuterMeasure_bind_le _ _ _ fun Hnk => ?_
-  have htr : ((PMF.uniformOfFintype (SK → RIVK)).bind fun Hleg =>
-        (PMF.uniformOfFintype (QK → AK → NK → RIVK)).bind fun Hext =>
-          (PMF.uniformOfFintype (RIVK → AK → NK → RIVK)).map fun Hint =>
+  have htr : ((uniformPMF (SK → RIVK)).bind fun Hleg =>
+        (uniformPMF (QK → AK → NK → RIVK)).bind fun Hext =>
+          (uniformPMF (RIVK → AK → NK → RIVK)).map fun Hint =>
             (i, Hask, Hnk, FinalQuery.eval Hleg Hext Hint))
-      = (PMF.uniformOfFintype (FinalQuery AK NK RIVK QK SK → RIVK)).map fun table =>
+      = (uniformPMF (FinalQuery AK NK RIVK QK SK → RIVK)).map fun table =>
           (i, Hask, Hnk, table) := by
     rw [← uniform_triple_eval]
     simp only [PMF.map_bind, PMF.map_comp]

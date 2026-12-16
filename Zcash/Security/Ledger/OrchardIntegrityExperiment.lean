@@ -597,7 +597,7 @@ theorem orchardBalanceConservation_measure_le_idealizedks_deployed
     (A : IdealizedKSBalanceAdversary MSG spendAuthVerify H_bind)
     (issuance : ℕ → ℕ) (maxActions : ℕ) (hmax : maxActions < 2^16) (k : ℕ)
     {ε_valuedlr : ℝ≥0∞}
-    (hrel : ∀ j : A.ι, (PMF.uniformOfFintype (OrchardQuery MSG → Fq)).toOuterMeasure
+    (hrel : ∀ j : A.ι, (uniformPMF (OrchardQuery MSG → Fq)).toOuterMeasure
         {table | (A.valueDLRFinder k j table).isSome} ≤ ε_valuedlr) :
     A.deployedExperiment.toOuterMeasure (A.deployedViolationEvent issuance maxActions
         (fun P => balanceConservationViolationBefore (P := P) (kv := keyBinding)
@@ -623,7 +623,7 @@ theorem orchardShieldedBalanceCap_measure_le_idealizedks_deployed
     (A : IdealizedKSBalanceAdversary MSG spendAuthVerify H_bind)
     (issuance : ℕ → ℕ) (maxActions : ℕ) (hmax : maxActions < 2^16) (k : ℕ)
     {ε_valuedlr : ℝ≥0∞}
-    (hrel : ∀ j : A.ι, (PMF.uniformOfFintype (OrchardQuery MSG → Fq)).toOuterMeasure
+    (hrel : ∀ j : A.ι, (uniformPMF (OrchardQuery MSG → Fq)).toOuterMeasure
         {table | (A.valueDLRFinder k j table).isSome} ≤ ε_valuedlr) :
     A.deployedExperiment.toOuterMeasure (A.deployedViolationEvent issuance maxActions
         (fun P => shieldedBalanceCapViolationBefore (P := P) (kv := keyBinding)
@@ -654,7 +654,7 @@ theorem orchardBalanceIntegrity_measure_le_idealizedks_deployed
     {ε_sinsemilladlr ε_valuedlr : ℝ≥0∞}
     (hsin : A.deployedExperiment.toOuterMeasure
       (A.deployedSinsemillaRelationEvent issuance maxActions k) ≤ ε_sinsemilladlr)
-    (hrel : ∀ j : A.ι, (PMF.uniformOfFintype (OrchardQuery MSG → Fq)).toOuterMeasure
+    (hrel : ∀ j : A.ι, (uniformPMF (OrchardQuery MSG → Fq)).toOuterMeasure
         {table | (A.valueDLRFinder k j table).isSome} ≤ ε_valuedlr) :
     A.deployedExperiment.toOuterMeasure (A.deployedViolationEvent issuance maxActions
         (fun P => balanceIntegrityViolationBefore (P := P) (kv := keyBinding)

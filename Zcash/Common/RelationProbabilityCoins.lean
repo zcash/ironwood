@@ -88,12 +88,12 @@ theorem independentProductPMF_map_snd {A B : Type*} (p : PMF A) (q : PMF B) :
 /-- Independent uniform draws are the uniform draw on the product type. -/
 theorem independentProductPMF_uniform {A B : Type*} [Fintype A] [Fintype B]
     [Nonempty A] [Nonempty B] :
-    independentProductPMF (PMF.uniformOfFintype A) (PMF.uniformOfFintype B) =
-      PMF.uniformOfFintype (A × B) := by
+    independentProductPMF (uniformPMF A) (uniformPMF B) =
+      uniformPMF (A × B) := by
   apply PMF.ext
   rintro ⟨a, b⟩
   rw [independentProductPMF, PMF.bind_apply, tsum_fintype]
-  simp only [PMF.map_apply, PMF.uniformOfFintype_apply, Fintype.card_prod, Nat.cast_mul]
+  simp only [PMF.map_apply, uniformPMF_apply, Fintype.card_prod, Nat.cast_mul]
   rw [Finset.sum_eq_single a]
   · rw [tsum_eq_single b]
     · rw [ite_eq_left rfl]
@@ -114,8 +114,8 @@ theorem independentProductPMF_uniform {A B : Type*} [Fintype A] [Fintype B]
 coordinate's type. -/
 theorem uniformOfFintype_pi_map_eval {I : Type*} [DecidableEq I] [Fintype I]
     {β : I → Type*} [∀ i, Fintype (β i)] [∀ i, Nonempty (β i)] (i : I) :
-    (PMF.uniformOfFintype (∀ j, β j)).map (fun f => f i) =
-      PMF.uniformOfFintype (β i) := by
+    (uniformPMF (∀ j, β j)).map (fun f => f i) =
+      uniformPMF (β i) := by
   have hsplit : (fun f : ∀ j, β j => f i) =
       Prod.fst ∘ (Equiv.piSplitAt i β) := rfl
   rw [hsplit, ← PMF.map_comp, map_uniformOfFintype_equiv (Equiv.piSplitAt i β),
@@ -316,14 +316,14 @@ on which `discreteLogOfChallenge_of_relation`, applied to `programmedEmbedding`,
 discrete log of `z • B`. It is a hardness claim only for `B ≠ 0`, for the reason recorded at
 `TextbookDLAdvantageLE`. -/
 def TextbookDLWithCoinsAdvantageLE (bound : ℝ≥0∞) : Prop :=
-  (PMF.uniformOfFintype (F × (ι → F) × (ι → F) × ρ)).toOuterMeasure
+  (uniformPMF (F × (ι → F) × (ι → F) × ρ)).toOuterMeasure
       (textbookWinSetWithCoins B A) ≤ bound
 
 /-- Under textbook DL hardness, randomized relation production has probability at most
 `bound + 1/|F|` — the tight Jaeger–Tessaro form, with no multiplicative loss. -/
 theorem relationWithCoins_prob_le_of_textbookDL {bound : ℝ≥0∞}
     (h : TextbookDLWithCoinsAdvantageLE B A bound) :
-    (PMF.uniformOfFintype ((ι → F) × ρ)).toOuterMeasure (relSetWithCoins B A)
+    (uniformPMF ((ι → F) × ρ)).toOuterMeasure (relSetWithCoins B A)
       ≤ bound + 1 / Fintype.card F := by
   have hM0 : (Fintype.card ((ι → F) × (ι → F) × ρ) : ℝ≥0∞) ≠ 0 := by
     exact_mod_cast Fintype.card_ne_zero
@@ -356,7 +356,7 @@ theorem relationWithCoins_prob_le_of_textbookDL {bound : ℝ≥0∞}
                   / ((Fintype.card ((ι → F) × (ι → F) × ρ) : ℝ≥0∞) * Fintype.card F) := by
                 rw [mul_one]
             _ = 1 / Fintype.card F := ENNReal.mul_div_mul_left _ _ hM0 hMtop
-  have hrel : (PMF.uniformOfFintype ((ι → F) × ρ)).toOuterMeasure (relSetWithCoins B A)
+  have hrel : (uniformPMF ((ι → F) × ρ)).toOuterMeasure (relSetWithCoins B A)
       = ((programmedRelSetWithCoins B A).card : ℝ≥0∞)
           / Fintype.card (F × (ι → F) × (ι → F) × ρ) := by
     rw [uniformOfFintype_toOuterMeasure_finset, programmedRelSetWithCoins_card]
@@ -373,7 +373,7 @@ theorem relationWithCoins_prob_le_of_textbookDL {bound : ℝ≥0∞}
     exact_mod_cast le_trans
       (Finset.card_le_card (programmedRelSetWithCoins_subset_win_union_miss B A))
       (Finset.card_union_le _ _)
-  calc (PMF.uniformOfFintype ((ι → F) × ρ)).toOuterMeasure (relSetWithCoins B A)
+  calc (uniformPMF ((ι → F) × ρ)).toOuterMeasure (relSetWithCoins B A)
       = ((programmedRelSetWithCoins B A).card : ℝ≥0∞)
           / Fintype.card (F × (ι → F) × (ι → F) × ρ) := hrel
     _ ≤ (((textbookWinSetWithCoins B A).card : ℝ≥0∞)
@@ -471,11 +471,11 @@ probability of exceeding `L` calls is at most `R/(L+1)`. -/
 theorem relationFinderCallTail_prob_le
     (calls : (ι -> G) -> ρ -> Nat) {R L : Nat}
     (hExpected : RelationFinderExpectedCallsLE calls R) :
-    (PMF.uniformOfFintype ((ι -> F) × ρ)).toOuterMeasure
+    (uniformPMF ((ι -> F) × ρ)).toOuterMeasure
         (relationFinderCallTail (F := F) B calls L)
       <= (R : ℝ≥0∞) / (L + 1 : Nat) := by
   have hfiber : forall s : ι -> F,
-      (PMF.uniformOfFintype ρ).toOuterMeasure
+      (uniformPMF ρ).toOuterMeasure
           {coins : ρ | L < calls (scalarBasis B s) coins}
         <= (R : ℝ≥0∞) / (L + 1 : Nat) := by
     intro s
@@ -528,7 +528,7 @@ theorem relationWithCoins_prob_le_of_truncated_textbookDL
     (calls : (ι -> G) -> ρ -> Nat) {R L : Nat} {bound : ℝ≥0∞}
     (hExpected : RelationFinderExpectedCallsLE calls R)
     (hDL : TextbookDLWithCoinsTruncatedAdvantageLE B A calls L bound) :
-    (PMF.uniformOfFintype ((ι -> F) × ρ)).toOuterMeasure (relSetWithCoins B A)
+    (uniformPMF ((ι -> F) × ρ)).toOuterMeasure (relSetWithCoins B A)
       <= bound + 1 / Fintype.card F + (R : ℝ≥0∞) / (L + 1 : Nat) := by
   have hsubset :
       (↑(relSetWithCoins B A) : Set ((ι -> F) × ρ)) <=

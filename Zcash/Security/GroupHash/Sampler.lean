@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Probability.Distributions.Uniform
+public import Zcash.Common.UniformMeasure
 public import CompElliptic.Hashing.TwoTermUniformity
 public import Zcash.Common.Oracle.Model
 
@@ -118,14 +118,14 @@ theorem fibre_image_nonempty (f : F → G) (p : F × F) : (fibre f (f p.1 + f p.
 fibre is empty, fall back to a uniform pair on `F × F` so this stays a genuine
 distribution. -/
 noncomputable def fibreSampler [Nonempty F] (f : F → G) (Q : G) : PMF (F × F) :=
-  if h : (fibre f Q).Nonempty then PMF.uniformOfFinset _ h
-  else PMF.uniformOfFintype (F × F)
+  if h : (fibre f Q).Nonempty then uniformFinsetPMF _ h
+  else uniformPMF (F × F)
 
 /-- **The ideal per-query law.** Draw a group element uniformly, then a pair
 uniformly from its fibre. This is the distribution that the ideal-world
 simulator's answer follows on a fresh query. -/
 noncomputable def idealLaw [Nonempty F] [Nonempty G] (f : F → G) : PMF (F × F) :=
-  (PMF.uniformOfFintype G).bind (fibreSampler f)
+  (uniformPMF G).bind (fibreSampler f)
 
 /-- The number of group elements that the two-term sum misses — the elements
 whose fibre is empty. Their fallback mass is what the ideal law adds on top of the
@@ -137,20 +137,20 @@ omit [DecidableEq F] [Fintype G] in
 `1 / pairCount f Q`. -/
 theorem fibreSampler_apply_mem [Nonempty F] (f : F → G) {Q : G} {p : F × F}
     (hp : p ∈ fibre f Q) : fibreSampler f Q p = (pairCount f Q : ℝ≥0∞)⁻¹ := by
-  rw [fibreSampler, dite_eq_left ⟨p, hp⟩, PMF.uniformOfFinset_apply_of_mem _ hp, fibre_card]
+  rw [fibreSampler, dite_eq_left ⟨p, hp⟩, uniformFinsetPMF_apply_of_mem _ hp, fibre_card]
 
 omit [DecidableEq F] [Fintype G] in
 /-- On a pair outside a nonempty fibre of `Q`, the sampler puts no weight. -/
 theorem fibreSampler_apply_not_mem [Nonempty F] (f : F → G) {Q : G} {p : F × F}
     (hne : (fibre f Q).Nonempty) (hp : p ∉ fibre f Q) : fibreSampler f Q p = 0 := by
-  rw [fibreSampler, dite_eq_left hne, PMF.uniformOfFinset_apply_of_notMem _ hp]
+  rw [fibreSampler, dite_eq_left hne, uniformFinsetPMF_apply_of_notMem _ hp]
 
 omit [DecidableEq F] [Fintype G] in
 /-- On the empty fibre of `Q`, the sampler falls back to the uniform pair weight. -/
 theorem fibreSampler_apply_empty [Nonempty F] (f : F → G) {Q : G} (p : F × F)
     (hempty : ¬ (fibre f Q).Nonempty) :
     fibreSampler f Q p = (Fintype.card (F × F) : ℝ≥0∞)⁻¹ := by
-  rw [fibreSampler, dite_eq_right hempty, PMF.uniformOfFintype_apply]
+  rw [fibreSampler, dite_eq_right hempty, uniformPMF_apply]
 
 omit [DecidableEq F] [Fintype G] in
 /-- The fibre sampler's measure of an event, when the fibre is nonempty: the
@@ -213,12 +213,12 @@ theorem idealLaw_apply [Nonempty F] [Nonempty G] (f : F → G) (p : F × F) :
         + (emptyCount f : ℝ≥0∞)
           * ((Fintype.card G : ℝ≥0∞)⁻¹ * (Fintype.card (F × F) : ℝ≥0∞)⁻¹) := by
   rw [idealLaw, PMF.bind_apply, tsum_fintype]
-  have hstep : ∀ Q : G, (PMF.uniformOfFintype G) Q * fibreSampler f Q p
+  have hstep : ∀ Q : G, (uniformPMF G) Q * fibreSampler f Q p
       = (Fintype.card G : ℝ≥0∞)⁻¹ *
           ((if Q = f p.1 + f p.2 then (pairCount f (f p.1 + f p.2) : ℝ≥0∞)⁻¹ else 0)
             + (if pairCount f Q = 0 then (Fintype.card (F × F) : ℝ≥0∞)⁻¹ else 0)) := by
     intro Q
-    rw [PMF.uniformOfFintype_apply, fibreSampler_apply_eq f Q p]
+    rw [uniformPMF_apply, fibreSampler_apply_eq f Q p]
   rw [Finset.sum_congr rfl fun Q _ => hstep Q, ← Finset.mul_sum, Finset.sum_add_distrib,
     Finset.sum_ite_eq' Finset.univ (f p.1 + f p.2)
       (fun _ => (pairCount f (f p.1 + f p.2) : ℝ≥0∞)⁻¹),
@@ -271,7 +271,7 @@ the nonempty fibres. -/
 theorem sum_tsub_uniform_idealLaw_le [Nonempty F] [Nonempty G] (f : F → G) {β : ℝ}
     (hdev : ∑ Q, |(pairCount f Q : ℝ) / (Fintype.card F : ℝ)^2
         - 1 / (Fintype.card G : ℝ)| ≤ β) :
-    ∑ p : F × F, (PMF.uniformOfFintype (F × F) p - idealLaw f p)
+    ∑ p : F × F, (uniformPMF (F × F) p - idealLaw f p)
       ≤ ENNReal.ofReal β := by
   have hcard : (Fintype.card (F × F) : ℝ≥0∞)⁻¹
       = ENNReal.ofReal (1 / (Fintype.card F : ℝ)^2) := by
@@ -279,11 +279,11 @@ theorem sum_tsub_uniform_idealLaw_le [Nonempty F] [Nonempty G] (f : F → G) {β
       ENNReal.ofReal_pow (by positivity), ENNReal.ofReal_natCast, one_div,
       Fintype.card_prod, Nat.cast_mul, sq]
   have hpoint : ∀ p : F × F,
-      PMF.uniformOfFintype (F × F) p - idealLaw f p
+      uniformPMF (F × F) p - idealLaw f p
         ≤ (Fintype.card (F × F) : ℝ≥0∞)⁻¹
             - (Fintype.card G : ℝ≥0∞)⁻¹ * (pairCount f (f p.1 + f p.2) : ℝ≥0∞)⁻¹ := by
     intro p
-    rw [PMF.uniformOfFintype_apply, idealLaw_apply]
+    rw [uniformPMF_apply, idealLaw_apply]
     exact tsub_le_tsub_left (self_le_add_right _ _) _
   refine le_trans (Finset.sum_le_sum fun p _ => hpoint p) ?_
   rw [sum_pairs_eq f (fun Q => (Fintype.card (F × F) : ℝ≥0∞)⁻¹
@@ -323,7 +323,7 @@ against every `[0, 1]`-valued test. -/
 theorem weightedBias_real_le [Nonempty F] [Nonempty G] (f : F → G) {β : ℝ}
     (hdev : ∑ Q, |(pairCount f Q : ℝ) / (Fintype.card F : ℝ)^2
         - 1 / (Fintype.card G : ℝ)| ≤ β) :
-    Zcash.Common.PMFWeightedBiasLE (PMF.uniformOfFintype (F × F)) (idealLaw f)
+    Zcash.Common.PMFWeightedBiasLE (uniformPMF (F × F)) (idealLaw f)
       (ENNReal.ofReal β) :=
   pmfWeightedBiasLE_of_sum_tsub_le (sum_tsub_uniform_idealLaw_le f hdev)
 
@@ -335,7 +335,7 @@ terms, so together they exhaust the sum. -/
 theorem sum_tsub_idealLaw_uniform_le [Nonempty F] [Nonempty G] (f : F → G) {β : ℝ}
     (hdev : ∑ Q, |(pairCount f Q : ℝ) / (Fintype.card F : ℝ)^2
         - 1 / (Fintype.card G : ℝ)| ≤ β) :
-    ∑ p : F × F, (idealLaw f p - PMF.uniformOfFintype (F × F) p)
+    ∑ p : F × F, (idealLaw f p - uniformPMF (F × F) p)
       ≤ ENNReal.ofReal β := by
   have hcard : (Fintype.card (F × F) : ℝ≥0∞)⁻¹
       = ENNReal.ofReal (1 / (Fintype.card F : ℝ)^2) := by
@@ -345,13 +345,13 @@ theorem sum_tsub_idealLaw_uniform_le [Nonempty F] [Nonempty G] (f : F → G) {β
   -- The pointwise overshoot splits into the fibre part's overshoot plus the
   -- fallback summand.
   have hpoint : ∀ p : F × F,
-      idealLaw f p - PMF.uniformOfFintype (F × F) p
+      idealLaw f p - uniformPMF (F × F) p
         ≤ ((Fintype.card G : ℝ≥0∞)⁻¹ * (pairCount f (f p.1 + f p.2) : ℝ≥0∞)⁻¹
               - (Fintype.card (F × F) : ℝ≥0∞)⁻¹)
             + (emptyCount f : ℝ≥0∞)
               * ((Fintype.card G : ℝ≥0∞)⁻¹ * (Fintype.card (F × F) : ℝ≥0∞)⁻¹) := by
     intro p
-    rw [idealLaw_apply, PMF.uniformOfFintype_apply]
+    rw [idealLaw_apply, uniformPMF_apply]
     generalize (Fintype.card G : ℝ≥0∞)⁻¹ * (pairCount f (f p.1 + f p.2) : ℝ≥0∞)⁻¹ = A
     generalize (emptyCount f : ℝ≥0∞)
       * ((Fintype.card G : ℝ≥0∞)⁻¹ * (Fintype.card (F × F) : ℝ≥0∞)⁻¹) = B
@@ -447,7 +447,7 @@ most `β`, the fallback mass of the empty fibres being part of the same sum. -/
 theorem weightedBias_ideal_le [Nonempty F] [Nonempty G] (f : F → G) {β : ℝ}
     (hdev : ∑ Q, |(pairCount f Q : ℝ) / (Fintype.card F : ℝ)^2
         - 1 / (Fintype.card G : ℝ)| ≤ β) :
-    Zcash.Common.PMFWeightedBiasLE (idealLaw f) (PMF.uniformOfFintype (F × F))
+    Zcash.Common.PMFWeightedBiasLE (idealLaw f) (uniformPMF (F × F))
       (ENNReal.ofReal β) :=
   pmfWeightedBiasLE_of_sum_tsub_le (sum_tsub_idealLaw_uniform_le f hdev)
 

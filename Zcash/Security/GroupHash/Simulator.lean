@@ -135,8 +135,8 @@ theorem card_slots_eq {α : Type*} [DecidableEq α] {l : List α} (hnd : l.Nodup
 slot `j` of the single-term fibre of `Q - f u₀` when it exists. -/
 noncomputable def rejectionRound [Nonempty F] (f : F → G) (d : ℕ) [NeZero d]
     (Q : G) : PMF (Option (F × F)) :=
-  (PMF.uniformOfFintype F).bind fun u₀ =>
-    (PMF.uniformOfFintype (Fin d)).map fun (j : Fin d) =>
+  (uniformPMF F).bind fun u₀ =>
+    (uniformPMF (Fin d)).map fun (j : Fin d) =>
       ((singleFibre f (Q - f u₀)).toList[(j : ℕ)]?).map fun u₁ => (u₀, u₁)
 
 omit [DecidableEq F] [Fintype G] in
@@ -156,7 +156,7 @@ theorem rejectionRound_apply_some [Nonempty F] (f : F → G) {d : ℕ} [NeZero d
       = if p ∈ fibre f Q then ((Fintype.card F : ℝ≥0∞) * d)⁻¹ else 0 := by
   rw [rejectionRound, PMF.bind_apply, tsum_fintype]
   have hinner : ∀ u₀ : F,
-      ((PMF.uniformOfFintype (Fin d)).map fun (j : Fin d) =>
+      ((uniformPMF (Fin d)).map fun (j : Fin d) =>
         (((singleFibre f (Q - f u₀)).toList[(j : ℕ)]?).map fun u₁ => (u₀, u₁)))
         (some p)
       = if p.1 = u₀ ∧ p.2 ∈ singleFibre f (Q - f u₀) then (d : ℝ≥0∞)⁻¹
@@ -181,13 +181,13 @@ theorem rejectionRound_apply_some [Nonempty F] (f : F → G) {d : ℕ} [NeZero d
     by_cases hfst : p.1 = u₀
     · simp only [hfst, true_and]
       calc ∑ j : Fin d, (if (singleFibre f (Q - f u₀)).toList[(j : ℕ)]? = some p.2
-              then (PMF.uniformOfFintype (Fin d)) j else 0)
+              then (uniformPMF (Fin d)) j else 0)
           = ∑ j ∈ Finset.univ.filter fun j : Fin d =>
               (singleFibre f (Q - f u₀)).toList[(j : ℕ)]? = some p.2,
               (d : ℝ≥0∞)⁻¹ := by
             rw [Finset.sum_filter]
             refine Finset.sum_congr rfl fun j _ => ?_
-            rw [PMF.uniformOfFintype_apply, Fintype.card_fin]
+            rw [uniformPMF_apply, Fintype.card_fin]
         _ = if p.2 ∈ singleFibre f (Q - f u₀) then (d : ℝ≥0∞)⁻¹ else 0 := by
             rw [Finset.sum_const, card_slots_eq (Finset.nodup_toList _)
               ((Finset.length_toList _).le.trans (hd _)) p.2]
@@ -195,7 +195,7 @@ theorem rejectionRound_apply_some [Nonempty F] (f : F → G) {d : ℕ} [NeZero d
             · simp [hmem, Finset.mem_toList]
             · simp [hmem, Finset.mem_toList]
     · simp [hfst]
-  simp only [hinner, PMF.uniformOfFintype_apply, mul_ite, mul_zero]
+  simp only [hinner, uniformPMF_apply, mul_ite, mul_zero]
   have hFne : (Fintype.card F : ℝ≥0∞) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   have hFnt : (Fintype.card F : ℝ≥0∞) ≠ ∞ := ENNReal.natCast_ne_top _
   rw [Fintype.sum_eq_single p.1
@@ -262,7 +262,7 @@ then the uniform-pair fallback. Returns the sample together with the number
 of rounds consumed (the fallback consumes all `K`). -/
 noncomputable def simCapped [Nonempty F] (f : F → G) (d : ℕ) [NeZero d]
     (Q : G) : ℕ → PMF ((F × F) × ℕ)
-  | 0 => (PMF.uniformOfFintype (F × F)).map fun p => (p, 0)
+  | 0 => (uniformPMF (F × F)).map fun p => (p, 0)
   | K + 1 => (rejectionRound f d Q).bind fun r =>
       r.elim ((simCapped f d Q K).map fun x => (x.1, x.2 + 1))
         fun p => PMF.pure (p, 1)
@@ -585,14 +585,14 @@ uniformly (the one `R`-query), then run the rejection sampler at cap `K`.
 This is the algorithmic counterpart of `idealLaw f`. -/
 noncomputable def simLaw [Nonempty F] [Nonempty G] (f : F → G) (d : ℕ)
     [NeZero d] (K : ℕ) : PMF (F × F) :=
-  (PMF.uniformOfFintype G).bind fun Q => simOut f d Q K
+  (uniformPMF G).bind fun Q => simOut f d Q K
 
 /-- The average bias between the capped simulator's fresh-query law and
 `idealLaw f`: each target `Q` contributes its all-rounds-reject mass
 `(1 - acceptProb f d Q)^K` at its uniform weight. -/
 noncomputable def simLawBias [Nonempty G] (f : F → G) (d : ℕ) [NeZero d]
     (K : ℕ) : ℝ≥0∞ :=
-  ∑ Q : G, (PMF.uniformOfFintype G) Q * (1 - acceptProb f d Q)^K
+  ∑ Q : G, (uniformPMF G) Q * (1 - acceptProb f d Q)^K
 
 /-- The capped simulator's fresh-query law overshoots `idealLaw f` by at
 most the average bias `simLawBias f d K`, on every event. -/

@@ -111,10 +111,10 @@ theorem twoOracleIndiffFromRO [DecidableEq M] [Fintype F] [DecidableEq F] [Nonem
     [Fintype G] [DecidableEq G] [Nonempty G] (f : F → G) {q : TwoOracle → ℕ} {δ : ℝ≥0∞}
     (hIndiff : IndiffFromRO f (q .pair + q .hash) δ)
     {B : MultiOracleComp (twoSpec M F G) Bool} (hB : B.QueryBound q) :
-    PMFEventBiasLE (((collapse f B).dedup []).runFreshPMF (PMF.uniformOfFintype (F × F)))
+    PMFEventBiasLE (((collapse f B).dedup []).runFreshPMF (uniformPMF (F × F)))
         (((collapse f B).dedup []).runFreshPMF (idealLaw f)) δ
       ∧ PMFEventBiasLE (((collapse f B).dedup []).runFreshPMF (idealLaw f))
-        (((collapse f B).dedup []).runFreshPMF (PMF.uniformOfFintype (F × F))) δ :=
+        (((collapse f B).dedup []).runFreshPMF (uniformPMF (F × F))) δ :=
   hIndiff ((collapse f B).dedup [])
     (OracleComp.dedup_queryBound (collapse_queryBound f hB) [])
 

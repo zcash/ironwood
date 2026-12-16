@@ -575,8 +575,8 @@ theorem SequentialCut.surfaceEvent_basis_le {family : ComputedAlgebraicFSFamily 
     (basis : AugmentedIndex (2 ^ shape.k) → VestaG)
     (bad : (AugmentedIndex (2 ^ shape.k) → VestaG) → c.State → Set Fp)
     {epsilon : ENNReal}
-    (hbad : ∀ basis s, (PMF.uniformOfFintype Fp).toOuterMeasure (bad basis s) ≤ epsilon) :
-    (PMF.uniformOfFintype (BTranscript Fp VestaG
+    (hbad : ∀ basis s, (uniformPMF Fp).toOuterMeasure (bad basis s) ≤ epsilon) :
+    (uniformPMF (BTranscript Fp VestaG
         (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp)).toOuterMeasure
       {O | O (algebraicFullPrefixesPre family.init ((family.adversary basis).run O) n) ∈
         bad basis ((c.pre basis).run O)}
@@ -598,9 +598,9 @@ theorem SequentialCut.surfaceEvent_prob_le {T' : Type*} [DecidableEq T']
     (query : AugmentedIndex (2 ^ shape.k) → T')
     (bad : (AugmentedIndex (2 ^ shape.k) → VestaG) → c.State → Set Fp)
     {epsilon : ENNReal}
-    (hbad : ∀ basis s, (PMF.uniformOfFintype Fp).toOuterMeasure (bad basis s) ≤ epsilon) :
+    (hbad : ∀ basis s, (uniformPMF Fp).toOuterMeasure (bad basis s) ≤ epsilon) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype (BTranscript Fp VestaG
+      (uniformPMF (BTranscript Fp VestaG
         (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' c.surfaceEvent bad)
       ≤ (family.Q + 1 : ℕ) * epsilon := by
@@ -619,7 +619,7 @@ theorem SequentialCut.surfaceEvent_prob_le {T' : Type*} [DecidableEq T']
     simp only [Set.mem_preimage, Set.mem_ofPred_eq, SequentialCut.surfaceEvent]
   rw [hset]
   refine independentProductPMF_fiber_bound (orchardGeneratorROSetup query)
-    (PMF.uniformOfFintype (BTranscript Fp VestaG
+    (uniformPMF (BTranscript Fp VestaG
       (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp))
     (fun setup => {O | O (algebraicFullPrefixesPre family.init
         ((family.adversary (orchardGeneratorROBasis query setup)).run O) n) ∈

@@ -174,7 +174,7 @@ theorem orchard_action_adaptiveStatement_knowledge_error_bound
     (profile : ComputedAdaptiveActionStatementFSFamily.AdaptiveStatementDlogProfile
       family (adaptiveStatement_pairCount_lt numProofs family) B) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.Coins)).toOuterMeasure
+      (uniformPMF family.Coins)).toOuterMeasure
       ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
         family.adaptiveStatementKnowledgeFailureEvent (adaptiveStatement_pairCount_lt numProofs family)) ≤
       (profile.advantage (adaptiveStatementDlogRandomOracleQueries family)
@@ -246,7 +246,7 @@ theorem orchard_action_adaptiveStatement_certified_knowledge_error_bound
     (profile : ComputedAdaptiveActionStatementFSFamily.CertifiedAdaptiveStatementDlogProfile
       family (adaptiveStatement_pairCount_lt numProofs family) B workLimit certificate) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.Coins)).toOuterMeasure
+      (uniformPMF family.Coins)).toOuterMeasure
       ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
         family.adaptiveStatementKnowledgeFailureEvent
           (adaptiveStatement_pairCount_lt numProofs family)) ≤
@@ -316,7 +316,7 @@ theorem adaptiveStatementKnowledgeFailure_le_at_2pow123
     (profile : ComputedAdaptiveActionStatementFSFamily.AdaptiveStatementDirectDlogProfile
       family (adaptiveStatement_pairCount_lt numProofs family) B (2 ^ 123)) :
     ((independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.Coins)).toOuterMeasure
+      (uniformPMF family.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           family.adaptiveStatementKnowledgeFailureEvent (adaptiveStatement_pairCount_lt numProofs family)) ≤
       profile.advantage (2 ^ 126) (2 ^ 126) + 1 / (2 ^ 83 : ENNReal)) ∧
@@ -343,7 +343,7 @@ theorem adaptiveStatementKnowledgeFailure_le_at_2pow123
         (ε_bias : ENNReal),
         PMFEventBiasLE actual
           (independentProductPMF (orchardGeneratorROSetup query)
-            (PMF.uniformOfFintype family.Coins))
+            (uniformPMF family.Coins))
           ε_bias →
         actual.toOuterMeasure
             ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
@@ -375,7 +375,7 @@ theorem adaptiveStatementKnowledgeFailure_le_at_2pow123
       _ = 2 ^ 126 := by norm_num
   have hprob :
       (independentProductPMF (orchardGeneratorROSetup query)
-        (PMF.uniformOfFintype family.Coins)).toOuterMeasure
+        (uniformPMF family.Coins)).toOuterMeasure
           ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
             family.adaptiveStatementKnowledgeFailureEvent (adaptiveStatement_pairCount_lt numProofs family)) ≤
         profile.advantage (2 ^ 126) (2 ^ 126) + 1 / (2 ^ 83 : ENNReal) := by
@@ -440,7 +440,7 @@ theorem adaptiveStatementModeledKnowledgeFailure_le_jointCharge
       deployment.queryInjective family deployment.profile
   have hideal :
       (independentProductPMF (orchardGeneratorROSetup query)
-        (PMF.uniformOfFintype family.Coins)).toOuterMeasure
+        (uniformPMF family.Coins)).toOuterMeasure
           ((fun p ↦ (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
             family.adaptiveStatementKnowledgeFailureEvent
               (adaptiveStatement_pairCount_lt numProofs family)) ≤
@@ -602,7 +602,7 @@ private theorem adaptiveStatementCertifiedEndpoint
     (profile : ComputedAdaptiveActionStatementFSFamily.CertifiedAdaptiveStatementDlogProfile
       family (adaptiveStatement_pairCount_lt numProofs family) B workLimit certificate) :
     ((independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.Coins)).toOuterMeasure
+      (uniformPMF family.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           family.adaptiveStatementKnowledgeFailureEvent
             (adaptiveStatement_pairCount_lt numProofs family)) ≤
@@ -653,7 +653,7 @@ private theorem adaptiveStatementCertifiedEndpoint
       _ ≤ 2 ^ 126 := by norm_num
   have hprob :
       (independentProductPMF (orchardGeneratorROSetup query)
-        (PMF.uniformOfFintype family.Coins)).toOuterMeasure
+        (uniformPMF family.Coins)).toOuterMeasure
           ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
             family.adaptiveStatementKnowledgeFailureEvent
               (adaptiveStatement_pairCount_lt numProofs family)) ≤
@@ -718,7 +718,7 @@ theorem orchard_action_adaptiveStatement_certified_2pow125_knowledge_finite_secu
     (profile : ComputedAdaptiveActionStatementFSFamily.CertifiedAdaptiveStatementDlogProfile
       family (adaptiveStatement_pairCount_lt numProofs family) B (2 ^ 125) certificate) :
     ((independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.Coins)).toOuterMeasure
+      (uniformPMF family.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           family.adaptiveStatementKnowledgeFailureEvent
             (adaptiveStatement_pairCount_lt numProofs family)) ≤

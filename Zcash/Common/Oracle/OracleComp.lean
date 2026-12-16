@@ -531,10 +531,10 @@ probability at most `Q · ε`. -/
 theorem escapesDuringC_measure_le {T F : Type*} [Fintype T] [DecidableEq T] [Fintype F]
     [Nonempty F] {α : Type*} (esc : T → (T → F) → Set F)
     (hblind : ∀ (t : T) (O : T → F) (v : F), esc t (Function.update O t v) = esc t O)
-    {ε : ℝ≥0∞} (hesc : ∀ t O, (PMF.uniformOfFintype F).toOuterMeasure (esc t O) ≤ ε)
+    {ε : ℝ≥0∞} (hesc : ∀ t O, (uniformPMF F).toOuterMeasure (esc t O) ≤ ε)
     {A : OracleComp T F α} {Q : ℕ} (hQ : A.QueryBound Q)
     {σ : List (T × F)} (hσ : OracleComp.AvoidsCache σ A) :
-    (PMF.uniformOfFintype (T → F)).toOuterMeasure
+    (uniformPMF (T → F)).toOuterMeasure
       {O : T → F | A.escapesDuringC esc (applyUpdates σ O)} ≤ Q * ε := by
   induction hQ generalizing σ with
   | pure a Q' =>
@@ -562,19 +562,19 @@ theorem escapesDuringC_measure_le {T F : Type*} [Fintype T] [DecidableEq T] [Fin
           exact h2
       refine le_trans (MeasureTheory.measure_mono hsub) ?_
       refine le_trans (MeasureTheory.measure_union_le _ _) ?_
-      have hfirst : (PMF.uniformOfFintype (T → F)).toOuterMeasure
+      have hfirst : (uniformPMF (T → F)).toOuterMeasure
           {O : T → F | O t ∈ esc t (applyUpdates σ O)} ≤ ε := by
         refine uniformOfFintype_point_mem_blind_le t (fun O => esc t (applyUpdates σ O))
           (fun O v => ?_) (fun O => hesc t _)
         beta_reduce
         rw [applyUpdates_update_not_mem ht, hblind]
-      have hsecond : (PMF.uniformOfFintype (T → F)).toOuterMeasure
+      have hsecond : (uniformPMF (T → F)).toOuterMeasure
           (⋃ u : F, {O : T → F | O t = u ∧
             O ∈ {O' : T → F | (k u).escapesDuringC esc (applyUpdates ((t, u) :: σ) O')}})
           ≤ Q * ε := by
         refine le_trans (MeasureTheory.measure_iUnion_le _) ?_
         rw [tsum_fintype]
-        have hper : ∀ u : F, (PMF.uniformOfFintype (T → F)).toOuterMeasure
+        have hper : ∀ u : F, (uniformPMF (T → F)).toOuterMeasure
             {O : T → F | O t = u ∧
               O ∈ {O' : T → F | (k u).escapesDuringC esc (applyUpdates ((t, u) :: σ) O')}}
             ≤ (Q * ε) / Fintype.card F := by
@@ -595,9 +595,9 @@ theorem escapesDuringC_measure_le {T F : Type*} [Fintype T] [DecidableEq T] [Fin
         rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm,
           ENNReal.div_mul_cancel (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
             (ENNReal.natCast_ne_top _)]
-      calc (PMF.uniformOfFintype (T → F)).toOuterMeasure
+      calc (uniformPMF (T → F)).toOuterMeasure
             {O : T → F | O t ∈ esc t (applyUpdates σ O)}
-            + (PMF.uniformOfFintype (T → F)).toOuterMeasure (⋃ u : F, _)
+            + (uniformPMF (T → F)).toOuterMeasure (⋃ u : F, _)
           ≤ ε + Q * ε := add_le_add hfirst hsecond
         _ = (Q + 1) * ε := by ring
         _ = ((Q + 1 : ℕ) : ℝ≥0∞) * ε := by push_cast; ring
@@ -607,9 +607,9 @@ theorem escapesDuringC_measure_le {T F : Type*} [Fintype T] [DecidableEq T] [Fin
 theorem escapesDuringC_measure_le' {T F : Type*} [Fintype T] [DecidableEq T] [Fintype F]
     [Nonempty F] {α : Type*} (esc : T → (T → F) → Set F)
     (hblind : ∀ (t : T) (O : T → F) (v : F), esc t (Function.update O t v) = esc t O)
-    {ε : ℝ≥0∞} (hesc : ∀ t O, (PMF.uniformOfFintype F).toOuterMeasure (esc t O) ≤ ε)
+    {ε : ℝ≥0∞} (hesc : ∀ t O, (uniformPMF F).toOuterMeasure (esc t O) ≤ ε)
     {A : OracleComp T F α} {Q : ℕ} (hQ : A.QueryBound Q) :
-    (PMF.uniformOfFintype (T → F)).toOuterMeasure
+    (uniformPMF (T → F)).toOuterMeasure
       {O : T → F | A.escapesDuringC esc O} ≤ Q * ε := by
   have hsub : {O : T → F | A.escapesDuringC esc O}
       ⊆ {O : T → F | (OracleComp.dedup [] A).escapesDuringC esc

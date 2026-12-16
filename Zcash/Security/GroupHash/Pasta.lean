@@ -90,7 +90,7 @@ theorem pallas_weightedBias_real_le {C β : ℝ}
     (hbound : ((Fintype.card (SWPoint Pallas.curve) : ℝ) - 1) * C^4
       / (Fintype.card PallasBaseField : ℝ)^2 ≤ β^2) :
     Zcash.Common.PMFWeightedBiasLE
-      (PMF.uniformOfFintype (PallasBaseField × PallasBaseField))
+      (uniformPMF (PallasBaseField × PallasBaseField))
       (idealLaw Pallas.mapToCurve)
       (ENNReal.ofReal (β + (4 * Fintype.card PallasBaseField - 2)
         / (Fintype.card PallasBaseField : ℝ)^2)) :=
@@ -103,7 +103,7 @@ theorem pallas_weightedBias_ideal_le {C β : ℝ}
     (hbound : ((Fintype.card (SWPoint Pallas.curve) : ℝ) - 1) * C^4
       / (Fintype.card PallasBaseField : ℝ)^2 ≤ β^2) :
     Zcash.Common.PMFWeightedBiasLE (idealLaw Pallas.mapToCurve)
-      (PMF.uniformOfFintype (PallasBaseField × PallasBaseField))
+      (uniformPMF (PallasBaseField × PallasBaseField))
       (ENNReal.ofReal (β + (4 * Fintype.card PallasBaseField - 2)
         / (Fintype.card PallasBaseField : ℝ)^2)) :=
   weightedBias_ideal_le _ (pallas_regularityDistance_le h hβ hbound)
@@ -140,7 +140,7 @@ theorem vesta_weightedBias_real_le {C β : ℝ}
     (hbound : ((Fintype.card (SWPoint Vesta.curve) : ℝ) - 1) * C^4
       / (Fintype.card VestaBaseField : ℝ)^2 ≤ β^2) :
     Zcash.Common.PMFWeightedBiasLE
-      (PMF.uniformOfFintype (VestaBaseField × VestaBaseField))
+      (uniformPMF (VestaBaseField × VestaBaseField))
       (idealLaw Vesta.mapToCurve)
       (ENNReal.ofReal (β + (4 * Fintype.card VestaBaseField - 2)
         / (Fintype.card VestaBaseField : ℝ)^2)) :=
@@ -153,7 +153,7 @@ theorem vesta_weightedBias_ideal_le {C β : ℝ}
     (hbound : ((Fintype.card (SWPoint Vesta.curve) : ℝ) - 1) * C^4
       / (Fintype.card VestaBaseField : ℝ)^2 ≤ β^2) :
     Zcash.Common.PMFWeightedBiasLE (idealLaw Vesta.mapToCurve)
-      (PMF.uniformOfFintype (VestaBaseField × VestaBaseField))
+      (uniformPMF (VestaBaseField × VestaBaseField))
       (ENNReal.ofReal (β + (4 * Fintype.card VestaBaseField - 2)
         / (Fintype.card VestaBaseField : ℝ)^2)) :=
   weightedBias_ideal_le _ (vesta_regularityDistance_le h hβ hbound)

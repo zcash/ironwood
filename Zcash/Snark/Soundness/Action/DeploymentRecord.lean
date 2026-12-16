@@ -200,7 +200,7 @@ structure ActionDeploymentInstantiation {T : Type*} [DecidableEq T] (pp : ProofP
         (OracleComp.dedup [] (failureObserver basis)).runFreshPMF uniformChallenge).toOuterMeasure
           {true} =
       (independentProductPMF (orchardGeneratorROSetup query)
-        (PMF.uniformOfFintype family.Coins)).toOuterMeasure
+        (uniformPMF family.Coins)).toOuterMeasure
           ((fun p ↦ (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
             family.adaptiveStatementKnowledgeFailureEvent hchar)
   /-- The assumed discrete-log advantage at each query/group-work budget — the value the

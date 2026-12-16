@@ -285,7 +285,7 @@ theorem straightLineDeployedRelation_prob_le_of_textbookDL
     (B : VestaG) (family : ComputedStraightLineDeployedFSFamily shape) {bound : ENNReal}
     (hDL : TextbookDLWithCoinsAdvantageLE B
       family.straightLineDeployedRelationFinder bound) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -358,7 +358,7 @@ theorem straightLineRootDecodeFailureSet_subset
 /-- The root-layer zero slice has the standard `(Q+1)/|Fp|` adaptive-query cost. -/
 theorem straightLineRootZero_prob_le
     (B : VestaG) (family : ComputedStraightLineDeployedFSFamily shape) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -383,7 +383,7 @@ theorem straightLineRootZero_prob_le
 /-- The existing six deployed roots retain their wrapped-query cost. -/
 theorem straightLineDeployedRoots_prob_le
     (B : VestaG) (family : ComputedStraightLineDeployedFSFamily shape) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -405,7 +405,7 @@ theorem straightLineRootDecodeFailure_prob_le_of_textbookDL
     (B : VestaG) (family : ComputedStraightLineDeployedFSFamily shape) {bound : ENNReal}
     (hDL : TextbookDLWithCoinsAdvantageLE B
       family.straightLineDeployedRelationFinder bound) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -430,7 +430,7 @@ theorem straightLineRootDecodeFailure_prob_le_of_textbookDL
         (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp)) :=
     relSetWithCoins B family.straightLineDeployedRelationFinder
   have hzero := family.straightLineRootZero_prob_le B
-  have hipa : (PMF.uniformOfFintype
+  have hipa : (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure

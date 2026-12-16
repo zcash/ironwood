@@ -381,7 +381,7 @@ theorem breakCoeffs_relation {Qpt : Point Fp} (hQ : Qpt.Valid) {br : BreakData}
       rw [neg_one_smul, ← hAeq]
       abel
     | true =>
-      simp only [if_true] at hPointEq ⊢
+      simp only [ite_true] at hPointEq ⊢
       have hAeq : PallasGroup.ofPoint br.acc hacc = -pallasS (wordIdx br) := by
         rw [hSC, ← PallasGroup.ofPoint_neg (orchardGenerators.valid hword)]
         exact lift_eq_of_point_eq hacc _ hPointEq

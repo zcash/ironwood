@@ -82,7 +82,7 @@ theorem straightLineConstraintFailure_prob_le_at_consensus_max
       ((20470 : Nat) / (Fintype.card Fp : ENNReal)))
     (profile : family.StraightLineConstraintDlogProfile B)
     {T : Nat} (hQ : family.Q <= T) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ (shape orchardConsensusMaxProofs).k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen (shape orchardConsensusMaxProofs) family.init.length 10 +
@@ -131,7 +131,7 @@ theorem straightLineConstraintFailure_prob_le_at_consensus_max_generatorRO
     (profile : family.StraightLineConstraintDlogProfile B)
     {T : Nat} (hQ : family.Q <= T) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen (shape orchardConsensusMaxProofs) family.init.length 10 +
             3 * (shape orchardConsensusMaxProofs).k) -> Fp))).toOuterMeasure
@@ -216,7 +216,7 @@ theorem orchard_deployed_straightline_consensus_2pow123_generatorRO_finite_secur
       ((20470 : Nat) / (Fintype.card Fp : ENNReal)))
     (profile : family.StraightLineDirectDlogProfile B (2 ^ 123)) :
     ((independentProductPMF (orchardGeneratorROSetup query)
-        (PMF.uniformOfFintype
+        (uniformPMF
           (BTranscript Fp VestaG
             (preIpaLen (shape orchardConsensusMaxProofs) family.init.length 10 +
               3 * (shape orchardConsensusMaxProofs).k) -> Fp))).toOuterMeasure

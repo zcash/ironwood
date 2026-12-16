@@ -374,7 +374,7 @@ theorem BatchWitnessV.goodRoots_of_not_rootEvent {pp : ProofParams}
 theorem zeroEvent_table_le {pp : ProofParams}
     (family : ComputedAdaptiveActionStatementFSFamily pp)
     (basis : AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → VestaG) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    (uniformPMF family.Coins).toOuterMeasure
       {O | family.runPreIpaReads basis O 10 = 0} ≤
         (family.Q + 1 : Nat) * (1 / Fintype.card Fp) := by
   have hzero := fsAdvantageFull_zero_slice_le (family.adversary basis).erase
@@ -392,7 +392,7 @@ theorem zeroEvent_table_le {pp : ProofParams}
 theorem ipaEvent_table_le {pp : ProofParams}
     (family : ComputedAdaptiveActionStatementFSFamily pp)
     (basis : AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → VestaG) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    (uniformPMF family.Coins).toOuterMeasure
       {O | ∃ j : Fin (AdaptiveActionStatementShape pp).k,
         let output := family.runOutput basis O
         let t := family.ipaPoint basis j output
@@ -417,7 +417,7 @@ theorem ipaEvent_table_le {pp : ProofParams}
   rw [tsum_fintype]
   calc
     ∑ j : Fin (AdaptiveActionStatementShape pp).k,
-        (PMF.uniformOfFintype family.Coins).toOuterMeasure
+        (uniformPMF family.Coins).toOuterMeasure
           {O | let output := family.runOutput basis O
             let t := family.ipaPoint basis j output
             O t ∈ outputIpaFallbackBad family basis j output t O ∧
@@ -432,7 +432,7 @@ theorem ipaEvent_table_le {pp : ProofParams}
 theorem rootEvent_table_le {pp : ProofParams}
     (family : ComputedAdaptiveActionStatementFSFamily pp)
     (basis : AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → VestaG) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    (uniformPMF family.Coins).toOuterMeasure
       {O | ∃ i : Fin 6,
         let n := deployedRootChallengeIndex i
         let output := family.runOutput basis O
@@ -459,7 +459,7 @@ theorem rootEvent_table_le {pp : ProofParams}
   refine le_trans (MeasureTheory.measure_iUnion_le _) ?_
   rw [tsum_fintype]
   calc
-    ∑ i : Fin 6, (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    ∑ i : Fin 6, (uniformPMF family.Coins).toOuterMeasure
         {O | let n := deployedRootChallengeIndex i
           let output := family.runOutput basis O
           let t := family.preIpaPoint basis n output
@@ -493,7 +493,7 @@ theorem semanticEvent_table_le {pp : ProofParams}
       (earlier : Fin (n : Nat) → Fp),
       uniformChallenge.toOuterMeasure
         (adaptiveActionSurfaceAtOf basis instanceCommitment n ps source earlier) ≤ epsilon n) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    (uniformPMF family.Coins).toOuterMeasure
       {O | ∃ n : Fin 5,
         let n11 : Fin 11 := Fin.castLE (by omega) n
         let output := family.runOutput basis O
@@ -519,7 +519,7 @@ theorem semanticEvent_table_le {pp : ProofParams}
   refine le_trans (MeasureTheory.measure_iUnion_le _) ?_
   rw [tsum_fintype]
   calc
-    ∑ n : Fin 5, (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    ∑ n : Fin 5, (uniformPMF family.Coins).toOuterMeasure
         {O | let n11 : Fin 11 := Fin.castLE (by omega) n
           let output := family.runOutput basis O
           let t := family.preIpaPoint basis n11 output
@@ -544,7 +544,7 @@ theorem statisticalSurfaceEvent_prob_le {pp : ProofParams}
       (earlier : Fin (n : Nat) → Fp),
       uniformChallenge.toOuterMeasure
         (adaptiveActionSurfaceAtOf basis instanceCommitment n ps source earlier) ≤ epsilon n) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → Fp) ×
         family.Coins)).toOuterMeasure
       ((fun q => (scalarBasis B q.1, q.2)) ⁻¹' family.statisticalSurfaceEvent) ≤
@@ -556,7 +556,7 @@ theorem statisticalSurfaceEvent_prob_le {pp : ProofParams}
             (AdaptiveActionStatementShape pp).k +
           ∑ n : Fin 5, epsilon n) := by
   have hzero :
-      (PMF.uniformOfFintype
+      (uniformPMF
         ((AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → Fp) ×
           family.Coins)).toOuterMeasure
         ((fun q => (scalarBasis B q.1, q.2)) ⁻¹' family.zeroEvent) ≤
@@ -566,7 +566,7 @@ theorem statisticalSurfaceEvent_prob_le {pp : ProofParams}
     intro logs
     exact family.zeroEvent_table_le (scalarBasis B logs)
   have hipa :
-      (PMF.uniformOfFintype
+      (uniformPMF
         ((AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → Fp) ×
           family.Coins)).toOuterMeasure
         ((fun q => (scalarBasis B q.1, q.2)) ⁻¹' family.ipaEvent) ≤
@@ -577,7 +577,7 @@ theorem statisticalSurfaceEvent_prob_le {pp : ProofParams}
     intro logs
     exact family.ipaEvent_table_le (scalarBasis B logs)
   have hroot :
-      (PMF.uniformOfFintype
+      (uniformPMF
         ((AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → Fp) ×
           family.Coins)).toOuterMeasure
         ((fun q => (scalarBasis B q.1, q.2)) ⁻¹' family.rootEvent) ≤
@@ -588,7 +588,7 @@ theorem statisticalSurfaceEvent_prob_le {pp : ProofParams}
     intro logs
     exact family.rootEvent_table_le (scalarBasis B logs)
   have hsemantic :
-      (PMF.uniformOfFintype
+      (uniformPMF
         ((AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → Fp) ×
           family.Coins)).toOuterMeasure
         ((fun q => (scalarBasis B q.1, q.2)) ⁻¹' family.semanticEvent) ≤
@@ -617,7 +617,7 @@ theorem relation_prob_le_of_textbookDL {pp : ProofParams}
         Zcash.Arithmetic.scalarFieldOrder)
     (B : VestaG) {bound : ENNReal}
     (hDL : TextbookDLWithCoinsAdvantageLE B (family.relationFinder hchar) bound) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → Fp) ×
         family.Coins)).toOuterMeasure
       ((fun q => (scalarBasis B q.1, q.2)) ⁻¹' family.relationEvent hchar) ≤

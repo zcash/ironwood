@@ -1418,7 +1418,7 @@ theorem ipaBadWithoutRelation_table_le {pp : ProofParams}
     (family : ComputedAdaptiveActionStatementFSFamily pp)
     (basis : AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → VestaG)
     (j : Fin (AdaptiveActionStatementShape pp).k) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    (uniformPMF family.Coins).toOuterMeasure
       {O | let output := family.runOutput basis O
         let t := family.ipaPoint basis j output
         O t ∈ outputIpaFallbackBad family basis j output t O ∧
@@ -2086,7 +2086,7 @@ theorem semanticBadWithoutRelation_table_le {pp : ProofParams}
       (earlier : Fin (n : Nat) → Fp),
       uniformChallenge.toOuterMeasure
         (adaptiveActionSurfaceAtOf basis instanceCommitment n ps source earlier) ≤ epsilon) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    (uniformPMF family.Coins).toOuterMeasure
       {O | let output := family.runOutput basis O
         let n11 : Fin 11 := Fin.castLE (by omega) n
         let t := family.preIpaPoint basis n11 output
@@ -2581,7 +2581,7 @@ theorem rootBadWithoutRelation_table_le {pp : ProofParams}
     (family : ComputedAdaptiveActionStatementFSFamily pp)
     (basis : AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → VestaG)
     (n : Fin 11) (h5n : 5 ≤ (n : Nat)) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    (uniformPMF family.Coins).toOuterMeasure
       {O | let output := family.runOutput basis O
         let t := family.preIpaPoint basis n output
         O t ∈ outputRootBad family basis n output t O ∧

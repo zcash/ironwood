@@ -90,12 +90,12 @@ theorem adaptivePrefixBad_measure_le (init : List (TranscriptElt Fp VestaG)) (n 
       (preIpaLen shape init.length 10 + 3 * shape.k) →
       (Fin (n : ℕ) → Fp) → Set Fp)
     {epsilon : ENNReal}
-    (hbad : ∀ t nu, (PMF.uniformOfFintype Fp).toOuterMeasure (badF t nu) ≤ epsilon)
+    (hbad : ∀ t nu, (uniformPMF Fp).toOuterMeasure (badF t nu) ≤ epsilon)
     (t : BTranscript Fp VestaG
       (preIpaLen shape init.length 10 + 3 * shape.k))
     (O : BTranscript Fp VestaG
       (preIpaLen shape init.length 10 + 3 * shape.k) → Fp) :
-    (PMF.uniformOfFintype Fp).toOuterMeasure
+    (uniformPMF Fp).toOuterMeasure
       (adaptivePrefixBad (shape := shape) init n badF t O) ≤ epsilon := by
   unfold adaptivePrefixBad
   split
@@ -154,13 +154,13 @@ theorem adaptiveLabeledPrefixBad_measure_le
       AlgebraicTranscriptQuery (F := Fp) basis t → (Fin (n : ℕ) → Fp) → Set Fp)
     {epsilon : ENNReal}
     (hbad : ∀ t label nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (badF t label nu) ≤ epsilon)
+      (uniformPMF Fp).toOuterMeasure (badF t label nu) ≤ epsilon)
     (t : BTranscript Fp VestaG
       (preIpaLen shape init.length 10 + 3 * shape.k))
     (label : AlgebraicTranscriptQuery (F := Fp) basis t)
     (O : BTranscript Fp VestaG
       (preIpaLen shape init.length 10 + 3 * shape.k) → Fp) :
-    (PMF.uniformOfFintype Fp).toOuterMeasure
+    (uniformPMF Fp).toOuterMeasure
       (adaptiveLabeledPrefixBad (shape := shape) init basis n badF t label O) ≤ epsilon := by
   unfold adaptiveLabeledPrefixBad
   split
@@ -178,8 +178,8 @@ theorem adaptivePrefixSurface_table_le
       (preIpaLen shape family.init.length 10 + 3 * shape.k) →
       (Fin (n : ℕ) → Fp) → Set Fp)
     {epsilon : ENNReal}
-    (hbad : ∀ t nu, (PMF.uniformOfFintype Fp).toOuterMeasure (badF t nu) ≤ epsilon) :
-    (PMF.uniformOfFintype (BTranscript Fp VestaG
+    (hbad : ∀ t nu, (uniformPMF Fp).toOuterMeasure (badF t nu) ≤ epsilon) :
+    (uniformPMF (BTranscript Fp VestaG
       (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp)).toOuterMeasure
       {O | O (algebraicFullPrefixesPre family.init
           ((family.adversary basis).run O).toAlgebraicWfProof n) ∈
@@ -238,10 +238,10 @@ theorem adaptiveLabeledPrefixSurface_table_le
       (Fin (n : ℕ) → Fp) → Set Fp)
     {epsilon : ENNReal}
     (hbad : ∀ t label nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (badF t label nu) ≤ epsilon)
+      (uniformPMF Fp).toOuterMeasure (badF t label nu) ≤ epsilon)
     (hfallback : ∀ t nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (fallbackF t nu) ≤ epsilon) :
-    (PMF.uniformOfFintype (BTranscript Fp VestaG
+      (uniformPMF Fp).toOuterMeasure (fallbackF t nu) ≤ epsilon) :
+    (uniformPMF (BTranscript Fp VestaG
       (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp)).toOuterMeasure
       {O | let t := (algebraicFullPrefixesPre family.init
           ((family.adversary basis).run O).toAlgebraicWfProof) n
@@ -301,10 +301,10 @@ theorem adaptiveFinalPrefixBadWithoutRelation_table_le
             family.init n (fallbackF data) t O) t O)
     {epsilon : ENNReal}
     (hbad : ∀ t label nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (badF t label nu) ≤ epsilon)
+      (uniformPMF Fp).toOuterMeasure (badF t label nu) ≤ epsilon)
     (hfallback : ∀ data t nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (fallbackF data t nu) ≤ epsilon) :
-    (PMF.uniformOfFintype (BTranscript Fp VestaG
+      (uniformPMF Fp).toOuterMeasure (fallbackF data t nu) ≤ epsilon) :
+    (uniformPMF (BTranscript Fp VestaG
       (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp)).toOuterMeasure
       {O | let data := (family.adversary basis).run O
         let t := (algebraicFullPrefixesPre family.init data.toAlgebraicWfProof) n

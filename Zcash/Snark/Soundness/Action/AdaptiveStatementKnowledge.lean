@@ -592,7 +592,7 @@ theorem adaptiveStatementKnowledgeFailure_prob_le {pp : ProofParams}
       (earlier : Fin (n : Nat) → Fp),
       uniformChallenge.toOuterMeasure
         (adaptiveActionSurfaceAtOf basis instanceCommitment n ps source earlier) ≤ epsilon n) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → Fp) ×
         family.Coins)).toOuterMeasure
       ((fun q => (scalarBasis B q.1, q.2)) ⁻¹'

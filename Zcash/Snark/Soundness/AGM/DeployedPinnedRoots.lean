@@ -230,10 +230,10 @@ theorem deployedRootBad_measure_le (family : ComputedAlgebraicFSFamily shape)
     (O : BTranscript Fp VestaG
       (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp)
     (i : Fin 6) :
-    (PMF.uniformOfFintype Fp).toOuterMeasure
+    (uniformPMF Fp).toOuterMeasure
         (deployedRootBad family outcome basis pnu O i) <= deployedRootEventBudget shape i := by
   let actual := (wrappedAdversary family basis).run O
-  change (PMF.uniformOfFintype Fp).toOuterMeasure
+  change (uniformPMF Fp).toOuterMeasure
       (deployedRootBad family outcome basis actual O i) <= deployedRootEventBudget shape i
   cases hout : outcome basis O with
   | inl witness =>

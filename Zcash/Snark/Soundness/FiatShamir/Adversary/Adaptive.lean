@@ -43,14 +43,14 @@ theorem fsAdvantageFull_zero_slice_le (A : OracleComp T F P)
     (accept : P → (Fin m → F) → (Fin k → F) → Prop)
     (prefixesPre : P → Fin m → T) (prefixes : P → Fin k → T) (i : Fin m)
     {Q : ℕ} (hQ : A.QueryBound Q) :
-    (PMF.uniformOfFintype (T → F)).toOuterMeasure
+    (uniformPMF (T → F)).toOuterMeasure
         {O | fsWinsFull A accept prefixesPre prefixes O ∧
           O (prefixesPre (A.run O) i) = 0}
       ≤ (Q + 1 : ℕ) * (1 / Fintype.card F) := by
   set esc : T → (T → F) → Set F := fun _ _ => {0} with hesc_def
   have hblind : ∀ (t : T) (O : T → F) (v : F), esc t (Function.update O t v) = esc t O :=
     fun _ _ _ => rfl
-  have hesc : ∀ t O, (PMF.uniformOfFintype F).toOuterMeasure (esc t O) ≤
+  have hesc : ∀ t O, (uniformPMF F).toOuterMeasure (esc t O) ≤
       1 / Fintype.card F :=
     fun _ _ => le_of_eq (uniformOfFintype_toOuterMeasure_singleton 0)
   set zc : P → Fin 1 → T := fun p _ => prefixesPre p i with hzc_def
@@ -74,9 +74,9 @@ theorem fsWinsFull_restrictSum_le {T J F P : Type*} [Fintype T] [DecidableEq T]
     [Fintype J] [DecidableEq J] [Fintype F] [Nonempty F] {m k : ℕ}
     (A : OracleComp (T ⊕ J) F P) (accept : P → (Fin m → F) → (Fin k → F) → Prop)
     (prefixesPre : P → Fin m → T) (prefixes : P → Fin k → T) {β : ℝ≥0∞}
-    (hβ : ∀ j : J → F, (PMF.uniformOfFintype (T → F)).toOuterMeasure
+    (hβ : ∀ j : J → F, (uniformPMF (T → F)).toOuterMeasure
       {O : T → F | fsWinsFull (A.restrictSum j) accept prefixesPre prefixes O} ≤ β) :
-    (PMF.uniformOfFintype ((T ⊕ J) → F)).toOuterMeasure
+    (uniformPMF ((T ⊕ J) → F)).toOuterMeasure
       {O' : (T ⊕ J) → F | fsWinsFull A accept
         (fun p i => Sum.inl (prefixesPre p i)) (fun p i => Sum.inl (prefixes p i)) O'} ≤ β := by
   have hwin : ∀ O' : (T ⊕ J) → F,

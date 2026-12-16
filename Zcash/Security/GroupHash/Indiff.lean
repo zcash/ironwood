@@ -70,10 +70,10 @@ ideal one (`idealLaw f`, the simulator's law), in both directions and against
 every acceptance event. -/
 def IndiffFromRO [Nonempty F] [Nonempty G] (f : F → G) (q : ℕ) (δ : ℝ≥0∞) : Prop :=
   ∀ {M : Type} (A : OracleComp M (F × F) Bool), A.QueryBound q →
-    PMFEventBiasLE (runFreshPMF (PMF.uniformOfFintype (F × F)) A)
+    PMFEventBiasLE (runFreshPMF (uniformPMF (F × F)) A)
         (runFreshPMF (idealLaw f) A) δ
       ∧ PMFEventBiasLE (runFreshPMF (idealLaw f) A)
-        (runFreshPMF (PMF.uniformOfFintype (F × F)) A) δ
+        (runFreshPMF (uniformPMF (F × F)) A) δ
 
 omit [DecidableEq F] in
 /-- **The multi-query composition**: a regularity distance of `β` gives
@@ -239,10 +239,10 @@ than the mathematical `idealLaw f`. -/
 def IndiffFromROCapped [Nonempty F] [Nonempty G] (f : F → G) (d : ℕ)
     [NeZero d] (K q : ℕ) (δ : ℝ≥0∞) : Prop :=
   ∀ {M : Type} (A : OracleComp M (F × F) Bool), A.QueryBound q →
-    PMFEventBiasLE (runFreshPMF (PMF.uniformOfFintype (F × F)) A)
+    PMFEventBiasLE (runFreshPMF (uniformPMF (F × F)) A)
         (runFreshPMF (simLaw f d K) A) δ
       ∧ PMFEventBiasLE (runFreshPMF (simLaw f d K) A)
-        (runFreshPMF (PMF.uniformOfFintype (F × F)) A) δ
+        (runFreshPMF (uniformPMF (F × F)) A) δ
 
 /-- **The capped multi-query composition**: a regularity distance of `β`
 gives indifferentiability against the capped simulator at

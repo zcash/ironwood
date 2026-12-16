@@ -236,7 +236,7 @@ theorem deployedConstraintXBadSet_measure_le
     (O : BTranscript Fp VestaG (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp)
     {D : ℕ}
     (hdeg : (deployedConstraintDifferencePreX family basis O).natDegree ≤ D) :
-    (PMF.uniformOfFintype Fp).toOuterMeasure (deployedConstraintXBadSet family basis O)
+    (uniformPMF Fp).toOuterMeasure (deployedConstraintXBadSet family basis O)
       ≤ (D : ℝ≥0∞) / (Fintype.card Fp : ℝ≥0∞) := by
   refine le_trans (uniformChallenge_szBadSet _) ?_
   gcongr

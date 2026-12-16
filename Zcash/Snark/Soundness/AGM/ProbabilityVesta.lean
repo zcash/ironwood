@@ -40,14 +40,14 @@ distribution. -/
 def OrchardUniformURSIdentification {Ω : Type*} (setup : PMF Ω) (k : ℕ) (B : VestaG)
     (basisOf : Ω → AugmentedIndex (2 ^ k) → VestaG) : Prop :=
   setup.map basisOf =
-    (PMF.uniformOfFintype (AugmentedIndex (2 ^ k) → Fp)).map (scalarBasis B)
+    (uniformPMF (AugmentedIndex (2 ^ k) → Fp)).map (scalarBasis B)
 
 /-- Uniform group-valued oracle answers at the parameter queries for the augmented URS basis. -/
 noncomputable def orchardGeneratorROSetup {T : Type*} [DecidableEq T]
     {k : ℕ} (query : AugmentedIndex (2 ^ k) → T) :
     PMF (↥(Set.range query) → VestaG) := by
   letI : Fintype VestaG := Fintype.ofFinite VestaG
-  exact PMF.uniformOfFintype (↥(Set.range query) → VestaG)
+  exact uniformPMF (↥(Set.range query) → VestaG)
 
 /-- Read an augmented basis from the generator random oracle at its distinct parameter queries. -/
 def orchardGeneratorROBasis {T : Type*} {k : ℕ}
@@ -82,8 +82,8 @@ theorem orchard_uniformURSIdentification_of_generatorRO {T : Type*} [DecidableEq
   let pointEquiv : Fp ≃ VestaG := Equiv.ofBijective (fun c : Fp => c • B)
     ((Fintype.bijective_iff_injective_and_card _).mpr ⟨hinj, hcard⟩)
   have hscalar :
-      (PMF.uniformOfFintype (AugmentedIndex (2 ^ k) → Fp)).map (scalarBasis B) =
-        PMF.uniformOfFintype (AugmentedIndex (2 ^ k) → VestaG) := by
+      (uniformPMF (AugmentedIndex (2 ^ k) → Fp)).map (scalarBasis B) =
+        uniformPMF (AugmentedIndex (2 ^ k) → VestaG) := by
     simpa [scalarBasis, pointEquiv] using
       (map_uniformOfFintype_equiv
         (Equiv.arrowCongr (Equiv.refl (AugmentedIndex (2 ^ k))) pointEquiv))
@@ -103,7 +103,7 @@ theorem commitment_binding_prob_le_of_textbookDL
     (urs : URS VestaG) (B : VestaG)
     (A : (b : Fin (2 ^ urs.k) → VestaG) → Option (AlgebraicRelationWitness (F := Fp) b))
     {bound : ℝ≥0∞} (h : TextbookDLAdvantageLE B A bound) :
-    (PMF.uniformOfFintype (Fin (2 ^ urs.k) → Fp)).toOuterMeasure (relSet B A)
+    (uniformPMF (Fin (2 ^ urs.k) → Fp)).toOuterMeasure (relSet B A)
       ≤ bound + 1 / Fintype.card Fp :=
   relation_prob_le_of_textbookDL B A h
 
@@ -114,7 +114,7 @@ theorem orchard_relation_prob_le_of_textbookDL
     (A : (b : AugmentedIndex (2 ^ urs.k) → VestaG) →
       Option (AlgebraicRelationWitness (F := Fp) b))
     {bound : ℝ≥0∞} (h : TextbookDLAdvantageLE B A bound) :
-    (PMF.uniformOfFintype (AugmentedIndex (2 ^ urs.k) → Fp)).toOuterMeasure (relSet B A)
+    (uniformPMF (AugmentedIndex (2 ^ urs.k) → Fp)).toOuterMeasure (relSet B A)
       ≤ bound + 1 / Fintype.card Fp :=
   relation_prob_le_of_textbookDL B A h
 

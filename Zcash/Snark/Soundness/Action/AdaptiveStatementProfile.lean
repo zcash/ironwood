@@ -355,26 +355,26 @@ theorem event_prob_eq_of_uniformURS {pp : ProofParams}
     (basisOf : Omega → AugmentedIndex actionCircuit.n → VestaG)
     (hURS : OrchardUniformURSIdentification setup actionCircuit.domainExponent B basisOf)
     (event : Set ((AugmentedIndex actionCircuit.n → VestaG) × family.Coins)) :
-    (independentProductPMF setup (PMF.uniformOfFintype family.Coins)).toOuterMeasure
+    (independentProductPMF setup (uniformPMF family.Coins)).toOuterMeasure
       ((fun p => (basisOf p.1, p.2)) ⁻¹' event) =
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex actionCircuit.n → Fp) × family.Coins)).toOuterMeasure
       ((fun p => (scalarBasis B p.1, p.2)) ⁻¹' event) := by
-  let oraclePMF := PMF.uniformOfFintype family.Coins
+  let oraclePMF := uniformPMF family.Coins
   have hprod :
       (independentProductPMF setup oraclePMF).map (fun p => (basisOf p.1, p.2)) =
         (independentProductPMF
-          (PMF.uniformOfFintype (AugmentedIndex actionCircuit.n → Fp))
+          (uniformPMF (AugmentedIndex actionCircuit.n → Fp))
           oraclePMF).map (fun p => (scalarBasis B p.1, p.2)) := by
     calc
       _ = independentProductPMF (setup.map basisOf) oraclePMF :=
         independentProductPMF_map_left setup oraclePMF basisOf
       _ = independentProductPMF
-          ((PMF.uniformOfFintype (AugmentedIndex actionCircuit.n → Fp)).map
+          ((uniformPMF (AugmentedIndex actionCircuit.n → Fp)).map
             (scalarBasis B)) oraclePMF :=
         congrArg (fun p => independentProductPMF p oraclePMF) hURS
       _ = _ := (independentProductPMF_map_left
-        (PMF.uniformOfFintype (AugmentedIndex actionCircuit.n → Fp))
+        (uniformPMF (AugmentedIndex actionCircuit.n → Fp))
         oraclePMF (scalarBasis B)).symm
   have hmeasure := congrArg
     (fun p : PMF ((AugmentedIndex actionCircuit.n → VestaG) × family.Coins) =>
@@ -382,12 +382,12 @@ theorem event_prob_eq_of_uniformURS {pp : ProofParams}
   change ((independentProductPMF setup oraclePMF).map
       (fun p => (basisOf p.1, p.2))).toOuterMeasure event =
     ((independentProductPMF
-      (PMF.uniformOfFintype (AugmentedIndex actionCircuit.n → Fp))
+      (uniformPMF (AugmentedIndex actionCircuit.n → Fp))
       oraclePMF).map (fun p => (scalarBasis B p.1, p.2))).toOuterMeasure event at hmeasure
   rw [PMF.toOuterMeasure_map_apply, PMF.toOuterMeasure_map_apply] at hmeasure
   calc
     _ = (independentProductPMF
-        (PMF.uniformOfFintype (AugmentedIndex actionCircuit.n → Fp))
+        (uniformPMF (AugmentedIndex actionCircuit.n → Fp))
         oraclePMF).toOuterMeasure
       ((fun p => (scalarBasis B p.1, p.2)) ⁻¹' event) := hmeasure
     _ = _ := by rw [independentProductPMF_uniform]

@@ -179,7 +179,7 @@ def bindingSig_relation_of_nontrivial {m : ℕ} (basis : Fin m → M) (r_idx : F
           - S • basis r_idx := by
       simp only [representationEval, QueryRep.assembled, sub_smul, add_smul, ite_smul,
         zero_smul, mul_smul, Finset.sum_sub_distrib, Finset.sum_add_distrib,
-        Finset.sum_ite_eq' Finset.univ r_idx, Finset.mem_univ, if_true, Finset.smul_sum]
+        Finset.sum_ite_eq' Finset.univ r_idx, Finset.mem_univ, ite_true, Finset.smul_sum]
     rw [hsplit, ← hverify, sub_self]
 
 end Zcash.Security.RedDSA

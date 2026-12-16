@@ -649,7 +649,7 @@ theorem permSetReader_eq_some {hasLast : Bool} {bs rest : List UInt8} {e : PermS
       simp only [serializePermSet, Option.map_none, Option.getD_none, List.append_nil,
         List.append_assoc]
   | true =>
-      simp only [permSetReader, StateT.run_bind, Option.bind_eq_bind, if_true] at hread
+      simp only [permSetReader, StateT.run_bind, Option.bind_eq_bind, ite_true] at hread
       obtain ⟨⟨eval, bs₁⟩, heval, hread⟩ := Option.bind_eq_some_iff.mp hread
       obtain ⟨⟨nextEval, bs₂⟩, hnext, hread⟩ := Option.bind_eq_some_iff.mp hread
       obtain ⟨⟨lastEval, bs₃⟩, hlast, hpure⟩ := Option.bind_eq_some_iff.mp hread
@@ -1077,7 +1077,7 @@ theorem permSetReader_length {hasLast : Bool} {bs rest : List UInt8} {e : PermSe
       simp only [Bool.false_eq_true, ite_false]
       omega
   | true =>
-      simp only [permSetReader, StateT.run_bind, Option.bind_eq_bind, if_true] at h
+      simp only [permSetReader, StateT.run_bind, Option.bind_eq_bind, ite_true] at h
       obtain ⟨⟨eval, bs₁⟩, heval, h⟩ := Option.bind_eq_some_iff.mp h
       obtain ⟨⟨nextEval, bs₂⟩, hnext, h⟩ := Option.bind_eq_some_iff.mp h
       obtain ⟨⟨lastEval, bs₃⟩, hlast, hpure⟩ := Option.bind_eq_some_iff.mp h
@@ -1088,7 +1088,7 @@ theorem permSetReader_length {hasLast : Bool} {bs rest : List UInt8} {e : PermSe
       have h1 := read32_length heval
       have h2 := read32_length hnext
       have h3 := read32_length hlast
-      simp only [if_true]
+      simp only [ite_true]
       omega
 
 /-- A successful lookup-evaluation read consumed 160 bytes. -/

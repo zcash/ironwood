@@ -211,7 +211,7 @@ theorem deployedSetsForEval_reverse_getD_u [DecidableEq G] [Inhabited G] {shape 
     simp only [deployedSetsForEval, deployedX4Pairs, List.getElem_map, List.getElem_zip]
   -- reduce `x4BatchEvals ⟨k⟩` (k < count) and both reverses to forward `getD (count−1−k)`
   rw [x4BatchEvals]
-  simp only [hk, if_true]
+  simp only [hk, ite_true]
   rw [List.getD_eq_getElem?_getD (l := (deployedSetsForEval vk instanceCommitment ps ch).reverse),
       List.getElem?_reverse (by rw [hlenS]; exact hk), hlenS,
       ← List.getD_eq_getElem?_getD,

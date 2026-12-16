@@ -298,7 +298,7 @@ bound and is unchanged when the run's own `x` answer is reprogrammed.  It may co
 structure DeployedConstraintXSqueezeSchedule (family : ComputedDeployedRootFSFamily shape)
     (epsilonX : ENNReal) where
   measure_le : forall basis O,
-    (PMF.uniformOfFintype Fp).toOuterMeasure
+    (uniformPMF Fp).toOuterMeasure
       (deployedConstraintXBadSet family basis O) <= epsilonX
   pinned : DeployedConstraintXPinning family
 
@@ -337,7 +337,7 @@ theorem deployedConstraintBadX_prob_le
     (family : ComputedDeployedRootFSFamily shape) {epsilonX : ENNReal}
     (schedule : DeployedConstraintXSqueezeSchedule family epsilonX) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+      (uniformPMF family.toFamily.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           deployedConstraintBadXEvent family)
       <= (family.Q + 1 : Nat) * epsilonX := by
@@ -352,7 +352,7 @@ theorem deployedConstraintBadX_prob_le
     simp only [Set.mem_preimage, Set.mem_ofPred_eq]
   rw [hset]
   refine independentProductPMF_fiber_bound (orchardGeneratorROSetup query)
-    (PMF.uniformOfFintype family.toFamily.Coins)
+    (uniformPMF family.toFamily.Coins)
     (fun setup => {coins : family.toFamily.Coins |
       (orchardGeneratorROBasis query setup, coins) ∈
         deployedConstraintBadXEvent family}) ?_
@@ -419,29 +419,29 @@ theorem snarkConstraintsSemanticDeployed_prob_le_of_compressed_bound
     (hsemantic : DeployedConstraintSemanticUpgradeContained family
       compressedDecoded semanticDecoded badY badBeta badGamma badTheta)
     (hcompressed : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+      (uniformPMF family.toFamily.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           snarkExtractionFailureEventDeployed family.toFamily compressedDecoded)
       <= compressedBound)
     (hY : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+      (uniformPMF family.toFamily.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badY) <= yBound)
     (hBeta : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+      (uniformPMF family.toFamily.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badBeta) <= betaBound)
     (hGamma : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+      (uniformPMF family.toFamily.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badGamma) <= gammaBound)
     (hTheta : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+      (uniformPMF family.toFamily.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badTheta) <= thetaBound) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+      (uniformPMF family.toFamily.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           snarkExtractionFailureEventDeployed family.toFamily semanticDecoded)
       <= compressedBound + (yBound + (betaBound + (gammaBound + thetaBound))) := by
   let mu := (independentProductPMF (orchardGeneratorROSetup query)
-    (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+    (uniformPMF family.toFamily.Coins)).toOuterMeasure
   let basisCoins : ((↥(Set.range query) -> VestaG) × family.toFamily.Coins) ->
       ((AugmentedIndex (2 ^ shape.k) -> VestaG) × family.toFamily.Coins) :=
     fun p => (orchardGeneratorROBasis query p.1, p.2)

@@ -392,12 +392,12 @@ theorem bindingWin_unbounded_measure_le {shape : Shape}
     (hβ : ∀ A₀ : OracleComp
         (BTranscript Fp VestaG (preIpaLen shape init.length 10 + 3 * shape.k)) Fp
         (AlgebraicWfProof basis vk instanceCommitment), A₀.QueryBound Q →
-      (PMF.uniformOfFintype
+      (uniformPMF
           (BTranscript Fp VestaG
             (preIpaLen shape init.length 10 + 3 * shape.k) → Fp)).toOuterMeasure
         {O | fsWinsFull A₀ (fullAlgebraicBindingAttack basis vk instanceCommitment)
           (algebraicFullPrefixesPre init) (algebraicFullPrefixes init) O} ≤ β) :
-    (PMF.uniformOfFintype
+    (uniformPMF
         ((BTranscript Fp VestaG (preIpaLen shape init.length 10 + 3 * shape.k) ⊕
             {t // t ∈ A.reachSet}) → Fp)).toOuterMeasure
       {O' | fsWinsFull
@@ -426,31 +426,31 @@ theorem uniformURS_basis_transfer {k : ℕ} {C : Type*} [Fintype C] [Nonempty C]
     (basisOf : Ω → AugmentedIndex (2 ^ k) → VestaG)
     (E : Set ((AugmentedIndex (2 ^ k) → VestaG) × C))
     (hURS : OrchardUniformURSIdentification setup k B basisOf) :
-    (independentProductPMF setup (PMF.uniformOfFintype C)).toOuterMeasure
+    (independentProductPMF setup (uniformPMF C)).toOuterMeasure
         ((fun p => (basisOf p.1, p.2)) ⁻¹' E) =
-      (PMF.uniformOfFintype ((AugmentedIndex (2 ^ k) → Fp) × C)).toOuterMeasure
+      (uniformPMF ((AugmentedIndex (2 ^ k) → Fp) × C)).toOuterMeasure
         ((fun p => (scalarBasis B p.1, p.2)) ⁻¹' E) := by
-  let coinPMF := PMF.uniformOfFintype C
+  let coinPMF := uniformPMF C
   have hprod :
       (independentProductPMF setup coinPMF).map (fun p => (basisOf p.1, p.2)) =
         (independentProductPMF
-          (PMF.uniformOfFintype (AugmentedIndex (2 ^ k) → Fp)) coinPMF).map
+          (uniformPMF (AugmentedIndex (2 ^ k) → Fp)) coinPMF).map
             (fun p => (scalarBasis B p.1, p.2)) := by
     calc
       _ = independentProductPMF (setup.map basisOf) coinPMF :=
         independentProductPMF_map_left setup coinPMF basisOf
       _ = independentProductPMF
-          ((PMF.uniformOfFintype (AugmentedIndex (2 ^ k) → Fp)).map (scalarBasis B))
+          ((uniformPMF (AugmentedIndex (2 ^ k) → Fp)).map (scalarBasis B))
           coinPMF := congrArg (fun p => independentProductPMF p coinPMF) hURS
       _ = _ := (independentProductPMF_map_left
-        (PMF.uniformOfFintype (AugmentedIndex (2 ^ k) → Fp)) coinPMF
+        (uniformPMF (AugmentedIndex (2 ^ k) → Fp)) coinPMF
         (scalarBasis B)).symm
   have hmeasure := congrArg
     (fun p : PMF ((AugmentedIndex (2 ^ k) → VestaG) × C) => p.toOuterMeasure E) hprod
   change ((independentProductPMF setup coinPMF).map
       (fun p => (basisOf p.1, p.2))).toOuterMeasure E =
     ((independentProductPMF
-      (PMF.uniformOfFintype (AugmentedIndex (2 ^ k) → Fp)) coinPMF).map
+      (uniformPMF (AugmentedIndex (2 ^ k) → Fp)) coinPMF).map
         (fun p => (scalarBasis B p.1, p.2))).toOuterMeasure E at hmeasure
   rw [PMF.toOuterMeasure_map_apply, PMF.toOuterMeasure_map_apply] at hmeasure
   rw [hmeasure, independentProductPMF_uniform]

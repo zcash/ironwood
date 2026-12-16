@@ -88,10 +88,10 @@ theorem kappa_le_of_arms
     (badFiber : (ι → F) → Set (Q → F)) (relFiber : (Q → F) → Set (ι → F)) {qH ε : ℝ≥0∞}
     (hcontain : κEvent ⊆ {ω | ω.1 ∈ badFiber ω.2} ∪ {ω | ω.2 ∈ relFiber ω.1})
     (hbad : ∀ logs,
-      (PMF.uniformOfFintype (Q → F)).toOuterMeasure (badFiber logs) ≤ qH / Fintype.card F)
-    (hrel : ∀ table, (PMF.uniformOfFintype (ι → F)).toOuterMeasure (relFiber table)
+      (uniformPMF (Q → F)).toOuterMeasure (badFiber logs) ≤ qH / Fintype.card F)
+    (hrel : ∀ table, (uniformPMF (ι → F)).toOuterMeasure (relFiber table)
       ≤ ε + 1 / Fintype.card F) :
-    (PMF.uniformOfFintype ((Q → F) × (ι → F))).toOuterMeasure κEvent
+    (uniformPMF ((Q → F) × (ι → F))).toOuterMeasure κEvent
       ≤ qH / Fintype.card F + (ε + 1 / Fintype.card F) := by
   refine le_trans (MeasureTheory.measure_mono hcontain) ?_
   refine le_trans (MeasureTheory.measure_union_le _ _) ?_
@@ -262,7 +262,7 @@ cannot change. The `+1` is the Fuchsbauer–Plouviez–Seurin `q_H + 1` accounti
 game's own final challenge query played by the fallback branch. -/
 theorem badFiberAt_measure_le {basis : Fin m → M} {qH : ℕ}
     (hQ : (adv basis).QueryBound qH) :
-    (PMF.uniformOfFintype (Q → F)).toOuterMeasure (badFiberAt m r_idx adv basis)
+    (uniformPMF (Q → F)).toOuterMeasure (badFiberAt m r_idx adv basis)
       ≤ ((qH + 1 : ℕ) : ℝ≥0∞) / Fintype.card F := by
   refine le_trans (MeasureTheory.measure_mono ?_)
     (le_trans (finalBadWithoutRelation_measure_le (adv basis)
@@ -310,9 +310,9 @@ holds at any fixed basis —in particular the deployed one— with the relation 
 a named hypothesis on that basis. -/
 theorem kappaEventAt_measure_le {basis : Fin m → M} {qH : ℕ} {ε : ℝ≥0∞}
     (hQ : (adv basis).QueryBound qH)
-    (hrel : (PMF.uniformOfFintype (Q → F)).toOuterMeasure (relFiberAt m r_idx adv basis)
+    (hrel : (uniformPMF (Q → F)).toOuterMeasure (relFiberAt m r_idx adv basis)
       ≤ ε) :
-    (PMF.uniformOfFintype (Q → F)).toOuterMeasure (kappaEventAt m r_idx adv basis)
+    (uniformPMF (Q → F)).toOuterMeasure (kappaEventAt m r_idx adv basis)
       ≤ ((qH + 1 : ℕ) : ℝ≥0∞) / Fintype.card F + ε :=
   le_trans (MeasureTheory.measure_mono (kappaEventAt_subset m r_idx adv basis))
     (le_trans (MeasureTheory.measure_union_le _ _)
@@ -322,7 +322,7 @@ theorem kappaEventAt_measure_le {basis : Fin m → M} {qH : ℕ} {ε : ℝ≥0�
 `badFiberAt_measure_le` at the sampled basis. -/
 theorem badFiber_measure_le {logs : Fin m → F} {qH : ℕ}
     (hQ : (adv (scalarBasis gen logs)).QueryBound qH) :
-    (PMF.uniformOfFintype (Q → F)).toOuterMeasure (badFiber m gen r_idx adv logs)
+    (uniformPMF (Q → F)).toOuterMeasure (badFiber m gen r_idx adv logs)
       ≤ ((qH + 1 : ℕ) : ℝ≥0∞) / Fintype.card F :=
   badFiberAt_measure_le m r_idx adv hQ
 
@@ -339,7 +339,7 @@ advantage is at most `ε`, the relation fibre has measure at most `ε + 1/|F|` �
 Jaeger–Tessaro accounting, with no multiplicative loss. -/
 theorem relFiber_measure_le {table : Q → F} {ε : ℝ≥0∞}
     (hdl : TextbookDLAdvantageLE gen (relFinder m r_idx adv table) ε) :
-    (PMF.uniformOfFintype (Fin m → F)).toOuterMeasure (relFiber m gen r_idx adv table)
+    (uniformPMF (Fin m → F)).toOuterMeasure (relFiber m gen r_idx adv table)
       ≤ ε + 1 / Fintype.card F :=
   haveI : Nonempty (Fin m) := ⟨r_idx⟩
   le_trans (MeasureTheory.measure_mono (relFiber_subset_relSet m gen r_idx adv table))
@@ -359,7 +359,7 @@ reduction samples the table itself needs only the one composite reduction's adva
 theorem kappaEvent_measure_le {qH : ℕ} {ε : ℝ≥0∞}
     (hQ : ∀ logs : Fin m → F, (adv (scalarBasis gen logs)).QueryBound qH)
     (hdl : ∀ table : Q → F, TextbookDLAdvantageLE gen (relFinder m r_idx adv table) ε) :
-    (PMF.uniformOfFintype ((Q → F) × (Fin m → F))).toOuterMeasure (kappaEvent m gen r_idx adv)
+    (uniformPMF ((Q → F) × (Fin m → F))).toOuterMeasure (kappaEvent m gen r_idx adv)
       ≤ ((qH + 1 : ℕ) : ℝ≥0∞) / Fintype.card F + (ε + 1 / Fintype.card F) :=
   kappa_le_of_arms (badFiber m gen r_idx adv) (relFiber m gen r_idx adv)
     (kappaEvent_subset m gen r_idx adv)
@@ -375,7 +375,7 @@ theorem kappaEvent_measure_le_of_coins {qH : ℕ} {ε : ℝ≥0∞}
     (hQ : ∀ logs : Fin m → F, (adv (scalarBasis gen logs)).QueryBound qH)
     (hdl : TextbookDLWithCoinsAdvantageLE gen
         (fun basis table => relFinder m r_idx adv table basis) ε) :
-    (PMF.uniformOfFintype ((Q → F) × (Fin m → F))).toOuterMeasure (kappaEvent m gen r_idx adv)
+    (uniformPMF ((Q → F) × (Fin m → F))).toOuterMeasure (kappaEvent m gen r_idx adv)
       ≤ ((qH + 1 : ℕ) : ℝ≥0∞) / Fintype.card F + (ε + 1 / Fintype.card F) := by
   haveI : Nonempty (Fin m) := ⟨r_idx⟩
   have hsub : kappaEvent m gen r_idx adv
@@ -392,11 +392,11 @@ theorem kappaEvent_measure_le_of_coins {qH : ℕ} {ε : ℝ≥0∞}
   refine le_trans (MeasureTheory.measure_union_le _ _) (add_le_add ?_ ?_)
   · exact uniformOfFintype_prod_fiber_bound (badFiber m gen r_idx adv)
       (fun logs => badFiber_measure_le m gen r_idx adv (hQ logs))
-  · have hswap : (PMF.uniformOfFintype ((Q → F) × (Fin m → F))).toOuterMeasure
+  · have hswap : (uniformPMF ((Q → F) × (Fin m → F))).toOuterMeasure
         {ω : (Q → F) × (Fin m → F) |
           (ω.2, ω.1)
             ∈ ↑(relSetWithCoins gen (fun basis table => relFinder m r_idx adv table basis))}
-        = (PMF.uniformOfFintype ((Fin m → F) × (Q → F))).toOuterMeasure
+        = (uniformPMF ((Fin m → F) × (Q → F))).toOuterMeasure
           ↑(relSetWithCoins gen (fun basis table => relFinder m r_idx adv table basis)) := by
       rw [← map_uniformOfFintype_equiv (Equiv.prodComm (Q → F) (Fin m → F)),
         PMF.toOuterMeasure_map_apply]
@@ -436,7 +436,7 @@ theorem textbookDLAdvantageLE_base_zero {ε : ℝ≥0∞}
     simp [relSet, zeroBasisRelationFinder, scalarBasis]
   rw [huniv] at hrel
   calc (1 : ℝ≥0∞)
-      = (PMF.uniformOfFintype (ι → F)).toOuterMeasure ↑(Finset.univ : Finset (ι → F)) := by
+      = (uniformPMF (ι → F)).toOuterMeasure ↑(Finset.univ : Finset (ι → F)) := by
         rw [Finset.coe_univ, uniformOfFintype_toOuterMeasure_univ]
     _ ≤ ε + 1 / Fintype.card F := hrel
 
