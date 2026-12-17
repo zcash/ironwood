@@ -1,9 +1,13 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Security.Ledger.Pool
-import Zcash.Security.Ledger.SinsemillaDLR
+public import Zcash.Security.Ledger.Pool
+public import Zcash.Security.Ledger.SinsemillaDLR
+
+@[expose] public section
 
 /-!
 # The Orchard-protocol key-binding break computes a discrete-log relation
@@ -76,6 +80,7 @@ def relationOfKeyBindingBreak
     (hg := by intro x y; fin_cases x <;> cases y <;> decide)
     (hpt := fun i => by fin_cases i <;> rfl) <|
   relationOfChainPmEq (Q := ivkQ) (Or.inl ivkQ_onCurve) (W := commitIvkRpt)
+    (r₁ := w₁.rivk) (r₂ := w₂.rivk)
     (fun _ hm => chunksOf_mem_lt hm) (fun _ hm => chunksOf_mem_lt hm)
     (by simp)
     (Option.some_get hs₁).symm (commitIvkHash_get_valid brk.kb₁.hash_eq)

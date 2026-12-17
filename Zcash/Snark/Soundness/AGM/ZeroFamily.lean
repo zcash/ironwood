@@ -1,7 +1,11 @@
-import Zcash.Snark.Soundness.Multiopen.ZeroData
-import Zcash.Snark.Soundness.AGM.AdaptiveOnline
-import Zcash.Snark.Soundness.AGM.PinnedRootWitness
-import Zcash.Snark.Soundness.AGM.DirectX4Columns
+module
+
+public import Zcash.Snark.Soundness.Multiopen.ZeroData
+public import Zcash.Snark.Soundness.AGM.AdaptiveOnline
+public import Zcash.Snark.Soundness.AGM.PinnedRootWitness
+public import Zcash.Snark.Soundness.AGM.DirectX4Columns
+
+@[expose] public section
 
 /-!
 # The constant zero-data prover family, at any shape
@@ -17,8 +21,6 @@ every assembly list is empty.
 namespace Zcash.Snark
 
 open Zcash.Arithmetic (Msm)
-
-local instance vestaInhabitedZeroFamily : Inhabited VestaG := ⟨0⟩
 
 variable {shape : Shape}
 
@@ -337,7 +339,7 @@ theorem x4BatchCommitments_zeroData
     rw [Finset.sum_eq_zero]
     intro m _
     rw [deployedSetMemberCommitments_zeroData basis vkS hfixed hperm ch _ m, smul_zero]
-  · simp only [x4BatchCommitments, if_neg hj]
+  · simp only [x4BatchCommitments, ite_eq_right hj]
     rfl
 
 /-- **All-zero deployed batches at any pair count**, against aggregates, column commitments, and

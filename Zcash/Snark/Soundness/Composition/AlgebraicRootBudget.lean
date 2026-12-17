@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Composition.ActionBudget
+module
+
+public import Zcash.Snark.Soundness.Composition.ActionBudget
+
+@[expose] public section
 
 /-!
 # Shape budget for rewind-free algebraic multiopen roots

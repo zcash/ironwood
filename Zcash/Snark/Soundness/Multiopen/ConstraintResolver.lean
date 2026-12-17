@@ -1,7 +1,11 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.Canonical.LookupInstantiation
-import Zcash.Snark.Soundness.Multiopen.NodeBinding
-import Zcash.Snark.Verifier.QueryCommitment
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.Canonical.LookupInstantiation
+public import Zcash.Snark.Soundness.Multiopen.NodeBinding
+public import Zcash.Snark.Verifier.QueryCommitment
+
+@[expose] public section
 
 /-!
 # Routing decoded multiopen members into constraint polynomials
@@ -285,11 +289,11 @@ lemma assembledQueryRoutingConditions_of_assemble?_eq_some
   classical
   unfold assemble? at hm
   by_cases hwf : proofStringWellFormed ps = true
-  · rw [if_pos hwf] at hm
+  · rw [ite_eq_left hwf] at hm
     by_cases hxn : ch.x ^ vk.n = (1 : Fp)
-    · rw [if_pos hxn] at hm
+    · rw [ite_eq_left hxn] at hm
       exact absurd hm (by simp)
-    · rw [if_neg hxn] at hm
+    · rw [ite_eq_right hxn] at hm
       cases hcis : constructIntermediateSets?
           (assembleQueries vk instanceCommitment ps ch) with
       | none =>
@@ -299,14 +303,14 @@ lemma assembledQueryRoutingConditions_of_assemble?_eq_some
           rw [hcis] at hm
           simp only [] at hm
           by_cases hpts : multiopenPointsAvoidX3 ch.x3 grouped = true
-          · rw [if_pos hpts] at hm
+          · rw [ite_eq_left hpts] at hm
             have hgrouped := constructIntermediateSets?_eq_some hcis
             have hdup : hasDuplicateCommitmentPoint
                 (assembleQueries vk instanceCommitment ps ch) = false := by
               unfold constructIntermediateSets? at hcis
               by_cases hd : hasDuplicateCommitmentPoint
                   (assembleQueries vk instanceCommitment ps ch) = true
-              · rw [if_pos hd] at hcis
+              · rw [ite_eq_left hd] at hcis
                 exact absurd hcis (by simp)
               · exact Bool.eq_false_of_not_eq_true hd
             unfold assembleFinalMsm? at hm
@@ -324,11 +328,11 @@ lemma assembledQueryRoutingConditions_of_assemble?_eq_some
                   refine ⟨?_, hdup⟩
                   simp [deployedX4PairCount, deployedX4Pairs, deployedX4Qs,
                     List.length_zip, constructIntermediateSets_points_length, hu]
-                · rw [if_neg hc] at hopen
+                · rw [ite_eq_right hc] at hopen
                   exact absurd hopen (by simp)
-          · rw [if_neg hpts] at hm
+          · rw [ite_eq_right hpts] at hm
             exact absurd hm (by simp)
-  · rw [if_neg hwf] at hm
+  · rw [ite_eq_right hwf] at hm
     exact absurd hm (by simp)
 
 /-- If every routed member is node-bound, the decoded resolver opens every query in `queries`;

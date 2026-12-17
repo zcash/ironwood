@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Canonical.LookupInstantiation
-import Zcash.Snark.Soundness.Canonical.DomainSelectors
+module
+
+public import Zcash.Snark.Soundness.Canonical.LookupInstantiation
+public import Zcash.Snark.Soundness.Canonical.DomainSelectors
+
+@[expose] public section
 
 /-!
 # Semantic endpoint for resolver-backed lookup constraints
@@ -102,7 +106,7 @@ theorem toPoly_resolverLookupProductDifferenceGamma
     (poly : CommitmentId → CPoly)
     (p : ℕ) (l : Fin shape.numLookups) (u : ℕ) :
     resolverLookupProductDifferenceGamma vk ch poly p l u =
-      CompPoly.CPolynomial.map (evalRingHom ch.beta)
+      CompPoly.CPolynomial.map (evalHom ch.beta)
         (resolverLookupProductDifference vk ch poly p l u) := by
   rw [resolverLookupProductDifferenceGamma, resolverLookupProductDifference,
     lookupProdDiffGamma_eq_map]

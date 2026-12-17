@@ -1,4 +1,11 @@
-import Zcash.Snark.Fixtures.MultiAction.Random.FiatShamir
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Random.FiatShamir
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.FiatShamir
+
+@[expose] public section
 
 /-!
 # Aliveness guards for the random two-action capture

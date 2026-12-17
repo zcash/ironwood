@@ -1,8 +1,12 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Snark.Soundness.Argument.GrandProduct
+public import Zcash.Snark.Soundness.Argument.GrandProduct
+
+@[expose] public section
 
 /-!
 # Permutation argument soundness

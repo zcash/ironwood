@@ -1,15 +1,19 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Algebra.Module.NatInt
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Nat.Prime.Defs
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.Module.NatInt
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Arithmetic.Group
+public import Zcash.Arithmetic.Group
+
+@[expose] public section
 
 /-!
 # The fingerprint multiscalar multiplication
@@ -138,7 +142,7 @@ the abstract soundness development, which is stated in terms of `eval`. -/
 theorem evalNat_eq_eval {p : ℕ} [Fact p.Prime] {G : Type*} [AddCommGroup G] [Module (ZMod p) G]
     (urs : URS G) (m : Msm urs.k (ZMod p) G) :
     m.evalNat urs = m.eval urs := by
-  haveI : NeZero p := ⟨(Fact.out : p.Prime).pos.ne'⟩
+  have : NeZero p := ⟨(Fact.out : p.Prime).pos.ne'⟩
   have key : ∀ (c : ZMod p) (x : G), c.val • x = c • x := fun c x => by
     rw [← Nat.cast_smul_eq_nsmul (ZMod p) c.val x, ZMod.natCast_rightInverse c]
   simp only [evalNat, eval, key]

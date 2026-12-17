@@ -1,8 +1,12 @@
-import Zcash.Snark.Soundness.Multiopen.InstanceColumns
-import Zcash.Circuits.Integration.PolynomialEnvironment
-import Zcash.Common.RelationWitness
-import Zcash.Circuits.Integration.Assignment
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Snark.Soundness.Multiopen.InstanceColumns
+public import Zcash.Circuits.Integration.PolynomialEnvironment
+public import Zcash.Common.RelationWitness
+public import Zcash.Circuits.Integration.Assignment
+public import Mathlib.Util.AssertNoSorry
+
+@[expose] public section
 
 set_option maxHeartbeats 20000
 

@@ -1,10 +1,14 @@
-import Zcash.Circuits.Integration.TopLevelInterpretation
-import Zcash.Circuits.Integration.TopLevelInstanceCommitment
-import Zcash.Common.RelationWitness
-import Zcash.Circuits.Integration.Assignment
-import Zcash.Snark.Soundness.Canonical.Terminal
-import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Circuits.Integration.TopLevelInterpretation
+public import Zcash.Circuits.Integration.TopLevelInstanceCommitment
+public import Zcash.Common.RelationWitness
+public import Zcash.Circuits.Integration.Assignment
+public import Zcash.Snark.Soundness.Canonical.Terminal
+public import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
+public import Mathlib.Util.AssertNoSorry
+
+@[expose] public section
 
 set_option maxHeartbeats 20000
 
@@ -111,8 +115,7 @@ def topLevelWitnesses_or_relation_of_circuitSat
           (memberDecode := memberDecode) haccepts := by
     rfl
   have hwitness := relation.topLevelWitnesses_or_relation top pp urs hk
-    (by
-      simpa only [CanonicalMemberConstraintRelation.model, hpolynomial] using hgoodY)
+    hgoodY
     (by simpa only [hpolynomial] using permutationExclusions)
     (by simpa only [hpolynomial] using lookupExclusions)
   rcases hwitness with hwitness | hrelation

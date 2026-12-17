@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.AGM.DecodeToOpened
-import Zcash.Snark.Soundness.Composition.StraightLineDecodeSupply
-import Zcash.Snark.Soundness.Circuit.Terminal
+module
+
+public import Zcash.Snark.Soundness.AGM.DecodeToOpened
+public import Zcash.Snark.Soundness.Composition.StraightLineDecodeSupply
+public import Zcash.Snark.Soundness.Circuit.Terminal
+
+@[expose] public section
 
 /-!
 # Straight-line terminal for any top-level circuit
@@ -19,8 +23,6 @@ open Zcash.Arithmetic (scalarFieldOrder)
 
 variable {G : Type} [AddCommGroup G] [Module Fp G]
   [DecidableEq G] [Inhabited G]
-
-local instance topLevelStraightLineInhabitedVesta : Inhabited VestaG := ⟨0⟩
 
 /-- Check every potentially nonzero fold-split witness by direct evaluation. -/
 def foldSplitAvoidance?

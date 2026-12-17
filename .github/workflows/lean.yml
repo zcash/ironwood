@@ -184,10 +184,16 @@ jobs:
       #
       # `MetaCheck` runs the census machinery's own negative regression suite, and
       # `SecurityCheck` the ledger-bridge regression checks.
+      #
+      # `--no-cache` stops Lake from trying to download a prebuilt archive for a dependency.
+      # Clean asks for one (`preferReleaseBuild`), and an archive does not exist for a pin
+      # between its release tags. Lake then warns that it is building from source, which
+      # `--wfail` rejects. Mathlib's cache is fetched by `lake exe cache get`, which the flag
+      # does not affect.
       - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9 # v1.5.0
         id: lake
         with:
-          build-args: "--wfail Zcash FixtureCheck CircuitCheck MetaCheck SecurityCheck CensusCheck"
+          build-args: "--wfail --no-cache Zcash FixtureCheck CircuitCheck MetaCheck SecurityCheck CensusCheck"
           # Caching is handled by the explicit layered restore/save steps
           # around this action; see the caching comment above.
           use-github-cache: "false"

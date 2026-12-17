@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.FiatShamir.Adversary.Adaptive
-import Zcash.Snark.Soundness.FiatShamir.Ordering
+module
+
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.Adaptive
+public import Zcash.Snark.Soundness.FiatShamir.Ordering
+
+@[expose] public section
 
 /-!
 # Pre-IPA squeeze points
@@ -14,29 +18,29 @@ variable {G : Type*}
 /-! Each squeeze has a small definition so prefix and length proofs need not unfold the absorb
 blocks in `deriveChallenges`. -/
 
-private def sqPt0 {shape : Shape} (init : List (TranscriptElt Fp G))
+def sqPt0 {shape : Shape} (init : List (TranscriptElt Fp G))
     (ps : ProofString shape Fp G) : List (TranscriptElt Fp G) :=
   init ++ absorbPoints2 ps.adviceCommitments ++ [.challenge]
 
-private def sqPt1 {shape : Shape} (init : List (TranscriptElt Fp G))
+def sqPt1 {shape : Shape} (init : List (TranscriptElt Fp G))
     (ps : ProofString shape Fp G) : List (TranscriptElt Fp G) :=
   sqPt0 init ps ++ absorbLookupPermuted ps.lookupPermutedInput ps.lookupPermutedTable
     ++ [.challenge]
 
-private def sqPt2 {shape : Shape} (init : List (TranscriptElt Fp G))
+def sqPt2 {shape : Shape} (init : List (TranscriptElt Fp G))
     (ps : ProofString shape Fp G) : List (TranscriptElt Fp G) :=
   sqPt1 init ps ++ [.challenge]
 
-private def sqPt3 {shape : Shape} (init : List (TranscriptElt Fp G))
+def sqPt3 {shape : Shape} (init : List (TranscriptElt Fp G))
     (ps : ProofString shape Fp G) : List (TranscriptElt Fp G) :=
   sqPt2 init ps ++ absorbPoints2 ps.permutationProduct ++ absorbPoints2 ps.lookupProduct
     ++ [TranscriptElt.point ps.vanishingRandom] ++ [.challenge]
 
-private def sqPt4 {shape : Shape} (init : List (TranscriptElt Fp G))
+def sqPt4 {shape : Shape} (init : List (TranscriptElt Fp G))
     (ps : ProofString shape Fp G) : List (TranscriptElt Fp G) :=
   sqPt3 init ps ++ absorbPoints ps.hPieces ++ [.challenge]
 
-private def sqEvalElts {shape : Shape} (ps : ProofString shape Fp G) :
+def sqEvalElts {shape : Shape} (ps : ProofString shape Fp G) :
     List (TranscriptElt Fp G) :=
   absorbScalars2 ps.instanceEvals ++ absorbScalars2 ps.adviceEvals
     ++ absorbScalars ps.fixedEvals ++ [TranscriptElt.scalar ps.vanishingRandomEval]
@@ -46,27 +50,27 @@ private def sqEvalElts {shape : Shape} (ps : ProofString shape Fp G) :
     ++ (List.ofFn (fun p =>
         (List.ofFn (fun l => absorbLookup (ps.lookupEvals p l))).flatten)).flatten
 
-private def sqPt5 {shape : Shape} (init : List (TranscriptElt Fp G))
+def sqPt5 {shape : Shape} (init : List (TranscriptElt Fp G))
     (ps : ProofString shape Fp G) : List (TranscriptElt Fp G) :=
   sqPt4 init ps ++ sqEvalElts ps ++ [.challenge]
 
-private def sqPt6 {shape : Shape} (init : List (TranscriptElt Fp G))
+def sqPt6 {shape : Shape} (init : List (TranscriptElt Fp G))
     (ps : ProofString shape Fp G) : List (TranscriptElt Fp G) :=
   sqPt5 init ps ++ [.challenge]
 
-private def sqPt7 {shape : Shape} (init : List (TranscriptElt Fp G))
+def sqPt7 {shape : Shape} (init : List (TranscriptElt Fp G))
     (ps : ProofString shape Fp G) : List (TranscriptElt Fp G) :=
   sqPt6 init ps ++ [TranscriptElt.point ps.multiopenQPrime] ++ [.challenge]
 
-private def sqPt8 {shape : Shape} (init : List (TranscriptElt Fp G))
+def sqPt8 {shape : Shape} (init : List (TranscriptElt Fp G))
     (ps : ProofString shape Fp G) : List (TranscriptElt Fp G) :=
   sqPt7 init ps ++ absorbScalars ps.multiopenU ++ [.challenge]
 
-private def sqPt9 {shape : Shape} (init : List (TranscriptElt Fp G))
+def sqPt9 {shape : Shape} (init : List (TranscriptElt Fp G))
     (ps : ProofString shape Fp G) : List (TranscriptElt Fp G) :=
   sqPt8 init ps ++ [TranscriptElt.point ps.ipaS] ++ [.challenge]
 
-private def sqPt10 {shape : Shape} (init : List (TranscriptElt Fp G))
+def sqPt10 {shape : Shape} (init : List (TranscriptElt Fp G))
     (ps : ProofString shape Fp G) : List (TranscriptElt Fp G) :=
   sqPt9 init ps ++ [.challenge]
 
@@ -1028,9 +1032,9 @@ theorem roChallenges_extendO_eq_chRecord {shape : Shape} {L : ℕ}
   rw [roChallenges_eq_chRecord,
     show (fun i => extendO O (preIpaSqueezePoints init ps i))
         = (fun i => O ⟨preIpaSqueezePoints init ps i, hpre i⟩) from
-      funext fun i => by simp only [extendO]; exact dif_pos (hpre i),
+      funext fun i => by simp only [extendO]; exact dite_eq_left (hpre i),
     show (fun j => extendO O (roundTranscriptFin (preIpaTranscript init ps) ps.ipaRounds j))
         = (fun j => O ⟨roundTranscriptFin (preIpaTranscript init ps) ps.ipaRounds j, hround j⟩)
-      from funext fun j => by simp only [extendO]; exact dif_pos (hround j)]
+      from funext fun j => by simp only [extendO]; exact dite_eq_left (hround j)]
 
 end Zcash.Snark

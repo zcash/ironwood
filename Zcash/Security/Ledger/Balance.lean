@@ -1,11 +1,15 @@
-import Mathlib.Algebra.Order.BigOperators.Group.List
-import Mathlib.Algebra.Order.BigOperators.Group.Multiset
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+public import Mathlib.Algebra.Order.BigOperators.Group.Multiset
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Mathlib.Data.List.GetD
-import Zcash.Security.Ledger.Effects
+public import Mathlib.Data.List.GetD
+public import Zcash.Security.Ledger.Effects
+
+@[expose] public section
 
 /-!
 # Balance-subset: every nonzero spend is a committed output
@@ -519,9 +523,9 @@ theorem nonZeroSpends_value_sum
     | cons a t ih =>
         rw [List.filter_cons]
         by_cases h : a.w.note_old.v ≠ 0
-        · rw [if_pos (by simpa using h), List.map_cons, List.sum_cons, ih,
+        · rw [ite_eq_left (by simpa using h), List.map_cons, List.sum_cons, ih,
             List.map_cons, List.sum_cons]
-        · rw [if_neg (by simpa using h), ih, List.map_cons, List.sum_cons]
+        · rw [ite_eq_right (by simpa using h), ih, List.map_cons, List.sum_cons]
           have h0 : a.w.note_old.v = 0 := by omega
           rw [h0]
           simp

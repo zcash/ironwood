@@ -1,3 +1,8 @@
+module
+
+
+@[expose] public section
+
 /-!
 # The `Nat` kernel for Vesta group arithmetic — the certificate's evaluation lane
 

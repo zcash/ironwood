@@ -1,11 +1,15 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Snark.Soundness.Canonical.ConstraintSatisfaction
-import Zcash.Snark.Soundness.Argument.LookupAssembly
-import Zcash.Snark.Soundness.Argument.PermutationRows
-import Zcash.Snark.Soundness.Pricing.GoodChallenge
+public import Zcash.Snark.Soundness.Canonical.ConstraintSatisfaction
+public import Zcash.Snark.Soundness.Argument.LookupAssembly
+public import Zcash.Snark.Soundness.Argument.PermutationRows
+public import Zcash.Snark.Soundness.Pricing.GoodChallenge
+
+@[expose] public section
 
 /-!
 # The verifier's lookup constraints, read row by row
@@ -71,7 +75,8 @@ theorem lookup_product_row_recurrence
   simp only [eval_mul, eval_sub, eval_add, eval_C, eval_one, eval_comp_rotate,
     _root_.mul_comm omega] at hzero
   rcases mul_eq_zero.mp hzero with hrec | hact
-  · exact sub_eq_zero.mp hrec
+  · rw [pow_succ]
+    exact sub_eq_zero.mp hrec
   · exact absurd hact hactive
 
 /-- Constraint four pins the first permuted-input value to the first permuted-table value. -/
@@ -184,7 +189,8 @@ theorem uniformChallenge_lookupColumnZeroBadSet
     (omega : Fp) (p : CPoly) (m : ℕ) :
     uniformChallenge.toOuterMeasure (lookupColumnZeroBadSet omega p m)
       ≤ (m : ℝ≥0∞) / (Fintype.card Fp : ℝ≥0∞) := by
-  simpa using uniformChallenge_additiveZeroBadSet (lookupColumnRows omega p m)
+  simpa [lookupColumnZeroBadSet] using
+    uniformChallenge_additiveZeroBadSet (lookupColumnRows omega p m)
 
 /-- The five deployed lookup constraints for coherent base polynomials, each known to vanish on the
 size-`n` evaluation domain.  This is the compact interface between family-level

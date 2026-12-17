@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementModel
-import Zcash.Snark.Soundness.Action.AdaptiveSurfaces
-import Zcash.Snark.Soundness.AGM.AdaptiveOnline
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementModel
+public import Zcash.Snark.Soundness.Action.AdaptiveSurfaces
+public import Zcash.Snark.Soundness.AGM.AdaptiveOnline
+
+@[expose] public section
 
 /-!
 # Adaptive-statement query accounting
@@ -350,10 +354,10 @@ theorem thetaSurface_table_le {pp : ProofParams}
       fallback output t (Function.update O t v) = fallback output t O)
     {epsilon : ENNReal}
     (hbad : ∀ t label O,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (bad t label O) ≤ epsilon)
+      (uniformPMF Fp).toOuterMeasure (bad t label O) ≤ epsilon)
     (hfallback : ∀ output t O,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (fallback output t O) ≤ epsilon) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+      (uniformPMF Fp).toOuterMeasure (fallback output t O) ≤ epsilon) :
+    (uniformPMF family.Coins).toOuterMeasure
       {O | O (family.thetaPoint basis ((family.adversary basis).run O)) ∈
         LabeledOracleComp.firstLabelOrFallbackBad (family.adversary basis)
           bad fallback (family.thetaPoint basis ((family.adversary basis).run O)) O} ≤
@@ -378,10 +382,10 @@ theorem preIpaSurface_table_le {pp : ProofParams}
       fallback output t (Function.update O t v) = fallback output t O)
     {epsilon : ENNReal}
     (hbad : ∀ t label O,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (bad t label O) ≤ epsilon)
+      (uniformPMF Fp).toOuterMeasure (bad t label O) ≤ epsilon)
     (hfallback : ∀ output t O,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (fallback output t O) ≤ epsilon) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+      (uniformPMF Fp).toOuterMeasure (fallback output t O) ≤ epsilon) :
+    (uniformPMF family.Coins).toOuterMeasure
       {O | O (family.preIpaPoint basis i ((family.adversary basis).run O)) ∈
         LabeledOracleComp.firstLabelOrFallbackBad (family.adversary basis)
           bad fallback (family.preIpaPoint basis i ((family.adversary basis).run O)) O} ≤
@@ -406,10 +410,10 @@ theorem ipaSurface_table_le {pp : ProofParams}
       fallback output t (Function.update O t v) = fallback output t O)
     {epsilon : ENNReal}
     (hbad : ∀ t label O,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (bad t label O) ≤ epsilon)
+      (uniformPMF Fp).toOuterMeasure (bad t label O) ≤ epsilon)
     (hfallback : ∀ output t O,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (fallback output t O) ≤ epsilon) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+      (uniformPMF Fp).toOuterMeasure (fallback output t O) ≤ epsilon) :
+    (uniformPMF family.Coins).toOuterMeasure
       {O | O (family.ipaPoint basis j ((family.adversary basis).run O)) ∈
         LabeledOracleComp.firstLabelOrFallbackBad (family.adversary basis)
           bad fallback (family.ipaPoint basis j ((family.adversary basis).run O)) O} ≤
@@ -444,10 +448,10 @@ theorem thetaFinalBadWithoutRelation_table_le {pp : ProofParams} {Relation : Typ
       fallback output t (Function.update O t v) = fallback output t O)
     {epsilon : ENNReal}
     (hbad : ∀ t label O,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (bad t label O) ≤ epsilon)
+      (uniformPMF Fp).toOuterMeasure (bad t label O) ≤ epsilon)
     (hfallback : ∀ output t O,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (fallback output t O) ≤ epsilon) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+      (uniformPMF Fp).toOuterMeasure (fallback output t O) ≤ epsilon) :
+    (uniformPMF family.Coins).toOuterMeasure
       {O | let output := (family.adversary basis).run O
         let t := family.thetaPoint basis output
         O t ∈ finalBad output t O ∧ finder O = none} ≤
@@ -483,10 +487,10 @@ theorem preIpaFinalBadWithoutRelation_table_le {pp : ProofParams} {Relation : Ty
       fallback output t (Function.update O t v) = fallback output t O)
     {epsilon : ENNReal}
     (hbad : ∀ t label O,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (bad t label O) ≤ epsilon)
+      (uniformPMF Fp).toOuterMeasure (bad t label O) ≤ epsilon)
     (hfallback : ∀ output t O,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (fallback output t O) ≤ epsilon) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+      (uniformPMF Fp).toOuterMeasure (fallback output t O) ≤ epsilon) :
+    (uniformPMF family.Coins).toOuterMeasure
       {O | let output := (family.adversary basis).run O
         let t := family.preIpaPoint basis i output
         O t ∈ finalBad output t O ∧ finder O = none} ≤
@@ -521,10 +525,10 @@ theorem ipaFinalBadWithoutRelation_table_le {pp : ProofParams} {Relation : Type*
       fallback output t (Function.update O t v) = fallback output t O)
     {epsilon : ENNReal}
     (hbad : ∀ t label O,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (bad t label O) ≤ epsilon)
+      (uniformPMF Fp).toOuterMeasure (bad t label O) ≤ epsilon)
     (hfallback : ∀ output t O,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (fallback output t O) ≤ epsilon) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+      (uniformPMF Fp).toOuterMeasure (fallback output t O) ≤ epsilon) :
+    (uniformPMF family.Coins).toOuterMeasure
       {O | let output := (family.adversary basis).run O
         let t := family.ipaPoint basis j output
         O t ∈ finalBad output t O ∧ finder O = none} ≤

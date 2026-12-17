@@ -1,5 +1,13 @@
-import Zcash.Snark.Fixtures.MultiAction.Honest.FiatShamir
-import Zcash.Snark.Soundness.Decoded.Vesta
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Honest.FiatShamir
+public import Zcash.Snark.Soundness.Decoded.Vesta
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.MultiAction.Honest.FiatShamir
+public meta import Zcash.Snark.Soundness.Decoded.Vesta
+
+@[expose] public section
 
 /-!
 # Negative fixtures for the multi-action capture
@@ -32,8 +40,8 @@ theorem capture_deployedAccepts :
     have hassemble : assemble vk derivedInstanceCommitment ps ch = m := by
       simp [assemble, hm]
     have hzero := assembledMsm_eval_eq_zero
-    rw [hassemble, Msm.evalNat_eq_eval_vesta] at hzero
-    exact hzero
+    rw [hassemble] at hzero
+    exact (Msm.evalNat_eq_eval_vesta capturedURS m).symm.trans hzero
   · rename_i hm
     have hsome := valid_capture_assembles
     rw [hm] at hsome

@@ -1,12 +1,16 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Snark.Verifier.Assemble
-import Zcash.Snark.Verifier.Deployed
-import Zcash.Snark.Verifier.KeyDigest
-import Zcash.Snark.Verifier.ProofBytes
-import Zcash.Snark.Soundness.Deployed.Verification
+public import Zcash.Snark.Verifier.Assemble
+public import Zcash.Snark.Verifier.Deployed
+public import Zcash.Snark.Verifier.KeyDigest
+public import Zcash.Snark.Verifier.ProofBytes
+public import Zcash.Snark.Soundness.Deployed.Verification
+
+@[expose] public section
 
 /-!
 # Conditional soundness and deployed acceptance

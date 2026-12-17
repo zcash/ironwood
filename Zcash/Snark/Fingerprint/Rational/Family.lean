@@ -1,8 +1,12 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Snark.Fingerprint.Rational.Representation
+public import Zcash.Snark.Fingerprint.Rational.Representation
+
+@[expose] public section
 
 /-!
 # The rational coefficient family

@@ -1,7 +1,14 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.GetD
-import Mathlib.Data.List.TakeDrop
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.GetD
+public import Mathlib.Data.List.TakeDrop
 import Mathlib.Tactic.NormNum
+-- `List.toChunks` and its loop are defined in a module that does not expose their bodies, and
+-- these lemmas are proved by unfolding them.
+import all Batteries.Data.List.Basic
+
+@[expose] public section
 
 /-!
 # Structural laws for `List.toChunks`
@@ -17,7 +24,7 @@ set_option maxHeartbeats 20000
 
 /-- Flattening the accumulator implementation of `List.toChunks` preserves its
 processed prefix and unprocessed suffix. -/
-theorem toChunksGo_flatten {α : Type} (n : ℕ)
+private theorem toChunksGo_flatten {α : Type} (n : ℕ)
     (xs : List α) (current : Array α) (chunks : Array (List α)) :
     (List.toChunks.go n xs current chunks).flatten =
       chunks.toList.flatten ++ current.toList ++ xs := by
@@ -48,7 +55,7 @@ theorem toChunks_flatten {α : Type} (chunkSize : ℕ) (xs : List α) :
           simp_all
           all_goals omega
 
-theorem toChunksGo_length {α : Type} (n : ℕ)
+private theorem toChunksGo_length {α : Type} (n : ℕ)
     (xs : List α) (current : Array α) (chunks : Array (List α))
     (hn : 0 < n) (hcurrentPos : 0 < current.size)
     (hcurrent : current.size ≤ n) :
@@ -70,7 +77,7 @@ theorem toChunksGo_length {α : Type} (n : ℕ)
       · next hfull =>
         have hsize : current.size = n := by
           simpa only [beq_iff_eq] using hfull
-        rw [ih _ _ (by simp) (by simpa using hn)]
+        rw [ih _ _ (by simp) (by simp; omega)]
         simp only [Array.size_push]
         change
           chunks.size + 1 + (1 + xs.length + n - 1) / n =
@@ -88,7 +95,7 @@ theorem toChunksGo_length {α : Type} (n : ℕ)
         have hne : current.size ≠ n := by
           simpa only [beq_iff_eq, Bool.not_eq_true] using hnotfull
         have hlt : current.size < n := by omega
-        rw [ih _ _ (by simp) (by simpa using hlt)]
+        rw [ih _ _ (by simp) (by simp; omega)]
         simp only [Array.size_push, List.length_cons]
         congr 1
         congr 1
@@ -116,7 +123,7 @@ theorem toChunks_length {α : Type} (n : ℕ) (xs : List α) (hn : 0 < n) :
           simp only [List.length_cons]
           omega
 
-theorem toChunksGo_dropLast_full {α : Type} (n : ℕ)
+private theorem toChunksGo_dropLast_full {α : Type} (n : ℕ)
     (xs : List α) (current : Array α) (chunks : Array (List α))
     (hn : 0 < n) (hcurrentPos : 0 < current.size)
     (hcurrent : current.size ≤ n)
@@ -135,17 +142,17 @@ theorem toChunksGo_dropLast_full {α : Type} (n : ℕ)
           simpa only [beq_iff_eq] using hfull
         apply ih
         · simp
-        · simpa using hn
+        · simp; omega
         · simpa [hsize] using hchunks
       · next hnotfull =>
         have hne : current.size ≠ n := by
           simpa only [beq_iff_eq, Bool.not_eq_true] using hnotfull
         apply ih
         · simp
-        · simpa using (show current.size < n by omega)
+        · simp; omega
         · exact hchunks
 
-theorem toChunksGo_all_le {α : Type} (n : ℕ)
+private theorem toChunksGo_all_le {α : Type} (n : ℕ)
     (xs : List α) (current : Array α) (chunks : Array (List α))
     (hn : 0 < n) (hcurrent : current.size ≤ n)
     (hchunks : chunks.toList.Forall fun chunk => chunk.length ≤ n) :
@@ -162,13 +169,13 @@ theorem toChunksGo_all_le {α : Type} (n : ℕ)
         have hsize : current.size = n := by
           simpa only [beq_iff_eq] using hfull
         apply ih
-        · simpa using hn
+        · simp; omega
         · simpa [hsize] using hchunks
       · next hnotfull =>
         have hne : current.size ≠ n := by
           simpa only [beq_iff_eq, Bool.not_eq_true] using hnotfull
         apply ih
-        · simpa using (show current.size < n by omega)
+        · simp; omega
         · exact hchunks
 
 theorem toChunks_all_le {α : Type} (n : ℕ) (xs : List α)

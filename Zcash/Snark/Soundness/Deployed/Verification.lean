@@ -1,5 +1,9 @@
-import Zcash.Snark.Verifier.AssembleSpec
-import Zcash.Snark.Soundness.Deployed.Fold
+module
+
+public import Zcash.Snark.Verifier.AssembleSpec
+public import Zcash.Snark.Soundness.Deployed.Fold
+
+@[expose] public section
 
 /-!
 # Deployed acceptance implies the explicit IPA verifier equation

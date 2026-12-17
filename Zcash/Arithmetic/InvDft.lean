@@ -1,5 +1,9 @@
-import Zcash.Arithmetic.FftSpec
-import CompElliptic.Curves.Pasta.Fast.Msm
+module
+
+public import Zcash.Arithmetic.FftSpec
+public import CompElliptic.Curves.Pasta.Fast.Msm
+
+@[expose] public section
 
 /-!
 # Committing against the derived Lagrange basis is an inverse DFT of the coefficients

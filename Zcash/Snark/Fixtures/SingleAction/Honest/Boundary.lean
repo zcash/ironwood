@@ -1,7 +1,11 @@
-import Zcash.Snark.Fixtures.SingleAction.Honest.FiatShamir
-import Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
-import Zcash.Snark.Keygen.InstanceCapture
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Snark.Fixtures.SingleAction.Honest.FiatShamir
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
+public import Zcash.Snark.Keygen.InstanceCapture
+public import Mathlib.Util.AssertNoSorry
+
+@[expose] public section
 
 /-!
 # The trust boundary at the Lean-derived key

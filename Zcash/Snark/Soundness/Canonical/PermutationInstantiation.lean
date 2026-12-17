@@ -1,7 +1,11 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.Multiopen.ConstraintResolver
-import Zcash.Snark.Soundness.Argument.PermutationRows
-import Zcash.Snark.Verifier.WellFormed
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.Multiopen.ConstraintResolver
+public import Zcash.Snark.Soundness.Argument.PermutationRows
+public import Zcash.Snark.Verifier.WellFormed
+
+@[expose] public section
 
 /-!
 # Instantiating permutation constraints with routed decoded polynomials
@@ -272,13 +276,13 @@ theorem permutationLastEval_isSome
     (List.mem_ofFn.mpr ⟨s, rfl⟩)
   simp only [id_eq] at hs
   by_cases hfinal : s.val + 1 = shape.numPermutationSets
-  · rw [if_pos hfinal] at hs
+  · rw [ite_eq_left hfinal] at hs
     have hnot : ¬s.val + 1 < shape.numPermutationSets := by omega
     simp only [hnot]
     cases h : (ps.permutationSetEvals p s).lastEval with
     | none => rfl
     | some v => simp [h] at hs
-  · rw [if_neg hfinal] at hs
+  · rw [ite_eq_right hfinal] at hs
     have hlt : s.val + 1 < shape.numPermutationSets := by omega
     simp only [hlt]
     cases h : (ps.permutationSetEvals p s).lastEval with
@@ -338,7 +342,7 @@ theorem eval_permutationSetsOfResolver
         cases h : (ps.permutationSetEvals p s).lastEval with
         | none => rfl
         | some v => simp [h, hnot] at hschedule
-      rw [if_pos hfinal, hnone]
+      rw [ite_eq_left hfinal, hnone]
       rfl
     · have hlt : s.val + 1 < shape.numPermutationSets := by omega
       obtain ⟨lastEval, hlast⟩ : ∃ lastEval,
@@ -354,7 +358,7 @@ theorem eval_permutationSetsOfResolver
         (mem_assembleQueries_of_mem_subProofPermutationQueries
           vk instanceCommitment ps ch p
           (permutation_last_query_mem vk ps ch p s hlt hlast))
-      rw [if_neg hfinal, hlast]
+      rw [ite_eq_right hfinal, hlast]
       simp only [Option.map_some, Option.some.injEq]
       rw [eval_comp_rotate, _root_.mul_comm]
       simpa only [rotateOmega] using hopenLast
@@ -674,7 +678,7 @@ theorem permutationLastEvalsWellFormed_of_assemble?_eq_some
   unfold assemble? at hm
   by_cases hwf : proofStringWellFormed ps = true
   · simpa [proofStringWellFormed] using hwf
-  · rw [if_neg hwf] at hm
+  · rw [ite_eq_right hwf] at hm
     exact absurd hm (by simp)
 
 /-- The decoded multiopen resolver simultaneously instantiates the permutation running products

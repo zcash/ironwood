@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.FiatShamir.PinnedSqueeze
+module
+
+public import Zcash.Snark.Soundness.FiatShamir.PinnedSqueeze
+
+@[expose] public section
 
 /-!
 # Additive pricing for pinned root events
@@ -31,7 +35,7 @@ structure PinnedRootEvent [DecidableEq T] (A : OracleComp T F P) where
   bad : P -> (T -> F) -> Set F
   budget : ENNReal
   measure_le : forall p O,
-    (PMF.uniformOfFintype F).toOuterMeasure (bad p O) <= budget
+    (uniformPMF F).toOuterMeasure (bad p O) <= budget
   pinned : forall (O : T -> F) (v : F),
     bad (A.run (Function.update O (point (A.run O)) v))
         (Function.update O (point (A.run O)) v) = bad (A.run O) O
@@ -47,7 +51,7 @@ def Landing [DecidableEq T] {A : OracleComp T F P} (event : PinnedRootEvent A)
 theorem landing_measure_le [Fintype T] [DecidableEq T]
     {A : OracleComp T F P} (event : PinnedRootEvent A) {Q : Nat}
     (hQ : A.QueryBound Q) :
-    (PMF.uniformOfFintype (T -> F)).toOuterMeasure {O : T -> F | event.Landing O}
+    (uniformPMF (T -> F)).toOuterMeasure {O : T -> F | event.Landing O}
       <= (Q + 1 : Nat) * event.budget := by
   exact xEscTable_measure_le A event.point event.bad event.pinned event.measure_le hQ
 
@@ -68,7 +72,7 @@ def Landing [DecidableEq T] {A : OracleComp T F P} {n : Nat}
 theorem landing_measure_le [Fintype T] [DecidableEq T]
     {A : OracleComp T F P} {n : Nat} (family : PinnedRootFamily A n) {Q : Nat}
     (hQ : A.QueryBound Q) :
-    (PMF.uniformOfFintype (T -> F)).toOuterMeasure {O : T -> F | family.Landing O}
+    (uniformPMF (T -> F)).toOuterMeasure {O : T -> F | family.Landing O}
       <= (Q + 1 : Nat) * ∑ i : Fin n, (family.event i).budget := by
   have hsub : {O : T -> F | family.Landing O} <=
       ⋃ i : Fin n, {O : T -> F | (family.event i).Landing O} := by
@@ -79,7 +83,7 @@ theorem landing_measure_le [Fintype T] [DecidableEq T]
   refine le_trans (MeasureTheory.measure_iUnion_le _) ?_
   rw [tsum_fintype]
   calc
-    (∑ i : Fin n, (PMF.uniformOfFintype (T -> F)).toOuterMeasure
+    (∑ i : Fin n, (uniformPMF (T -> F)).toOuterMeasure
         {O : T -> F | (family.event i).Landing O})
         <= ∑ i : Fin n, (Q + 1 : Nat) * (family.event i).budget :=
       Finset.sum_le_sum fun i _ => (family.event i).landing_measure_le hQ
@@ -106,7 +110,7 @@ noncomputable def tableReadingPinnedRootEvent [DecidableEq T] (p0 : P) {t0 t1 : 
     have hset : {v : F | v = O t1} = {O t1} := by
       ext v
       simp
-    rw [hset, PMF.toOuterMeasure_apply_singleton, PMF.uniformOfFintype_apply, one_div]
+    rw [hset, PMF.toOuterMeasure_apply_singleton, uniformPMF_apply, one_div]
   pinned := by
     intro O v
     ext u
@@ -115,7 +119,7 @@ noncomputable def tableReadingPinnedRootEvent [DecidableEq T] (p0 : P) {t0 t1 : 
 /-- The demonstration event is priced by the generic bound. -/
 theorem tableReadingPinnedRootEvent_landing_measure_le [Fintype T] [DecidableEq T]
     (p0 : P) {t0 t1 : T} (hne : t1 ≠ t0) :
-    (PMF.uniformOfFintype (T -> F)).toOuterMeasure
+    (uniformPMF (T -> F)).toOuterMeasure
         {O : T -> F | (tableReadingPinnedRootEvent (F := F) p0 hne).Landing O}
       <= (1 : Nat) * (1 / Fintype.card F) :=
   (tableReadingPinnedRootEvent (F := F) p0 hne).landing_measure_le

@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.DeployedRootSets
+module
+
+public import Zcash.Snark.Soundness.AGM.DeployedRootSets
+
+@[expose] public section
 
 /-!
 # Deterministic deployed decode outside the explicit AGM root sets
@@ -53,7 +57,7 @@ def deployedAlgebraicDecode_of_good_roots [DecidableEq G] [Inhabited G]
   have hx4 : ch.x4 ∉ szBadSet
       (algebraicBatchErrorPolynomial (evalVector urs.k ch.x3)
         batches.x4.coeffs (x4BatchEvals vk instanceCommitment ps ch)) := by
-    simpa only [deployedX4RootSet] using hgood4
+    simpa only [deployedX4RootSet, Finset.mem_coe] using hgood4
   have hvalues := deployedX4AlgebraicValues_of_good urs hk vk instanceCommitment ps ch batches.x4
     (evalVector urs.k ch.x3) hvalue hx4
   have hx3poly : ch.x3 ∉ szBadSet (deployedX3ErrorPolynomial urs hk vk instanceCommitment ps ch batches.x4) := by
@@ -95,7 +99,7 @@ def deployedAlgebraicDecode_of_good_roots [DecidableEq G] [Inhabited G]
   have hx1 : ch.x1 ∉ szBadSet (deployedX1RootPolynomial urs hk vk instanceCommitment ps ch batches i hi idx) := by
     intro hx
     apply hgood1 i hi
-    rw [deployedX1RootSet, dif_pos hi]
+    rw [deployedX1RootSet, dite_eq_left hi]
     exact ⟨idx, Finset.mem_univ _, hx⟩
   exact deployedMemberNodeBinding_of_good_challenges urs hk vk instanceCommitment ps ch batches.x4 hvalues
     i hi (batches.x1 i hi) (by

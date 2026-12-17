@@ -1,4 +1,8 @@
-import Zcash.Common.Oracle.OracleComp
+module
+
+public import Zcash.Common.Oracle.OracleComp
+
+@[expose] public section
 
 /-!
 # Returning a run's own reads with its output

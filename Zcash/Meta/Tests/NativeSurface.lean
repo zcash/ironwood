@@ -1,4 +1,11 @@
-import Zcash.Meta.AxiomCheck
+module
+
+public import Zcash.Meta.AxiomCheck
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Meta.AxiomCheck
+
+@[expose] public section
 
 /-!
 # Regression tests for the native-certificate evaluated surface

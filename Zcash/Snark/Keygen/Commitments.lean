@@ -1,11 +1,15 @@
-import CompElliptic.Curves.Pasta
-import CompElliptic.Curves.Pasta.Fast.Msm
-import Clean.Halo2.Keygen.Layout
-import Clean.Halo2.Compiler.PermutationRows
-import Zcash.Arithmetic
-import Zcash.Arithmetic.Domain
-import Zcash.Arithmetic.Fft
-import Zcash.Common.ParMap
+module
+
+public import CompElliptic.Curves.Pasta
+public import CompElliptic.Curves.Pasta.Fast.Msm
+public import Clean.Halo2.Keygen.Layout
+public import Clean.Halo2.Compiler.PermutationRows
+public import Zcash.Arithmetic
+public import Zcash.Arithmetic.Domain
+public import Zcash.Arithmetic.Fft
+public import Zcash.Common.ParMap
+
+@[expose] public section
 
 /-!
 # Key-generation commitments

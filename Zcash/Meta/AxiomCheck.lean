@@ -1,11 +1,14 @@
-import Lean.Util.CollectAxioms
-import Lean.Elab.Command
-import Lean.DeclarationRange
-import Lean.Compiler.ImplementedByAttr
-import Lean.Compiler.ExternAttr
-import Lean.Compiler.CSimpAttr
-import Mathlib.Util.AssertNoSorry
-import Zcash.Meta.EndpointCensus
+module
+
+public meta import Lean.Util.CollectAxioms
+public meta import Lean.Elab.Command
+public meta import Lean.DeclarationRange
+public meta import Lean.Compiler.ImplementedByAttr
+public meta import Lean.Compiler.ExternAttr
+public meta import Lean.Compiler.CSimpAttr
+public meta import Lean.Compiler.NoncomputableAttr
+public import Mathlib.Util.AssertNoSorry
+public meta import Zcash.Meta.EndpointCensus
 
 /-!
 # `assert_axioms` — a concise, build-checked trust-boundary bound
@@ -37,6 +40,8 @@ an unqualified name resolves through the census file's `open`s, so a same-base-n
 an opened namespace can silently capture an entry meant for a declaration that is not in scope
 at all — the assertion then reads as covering one theorem while checking another.
 -/
+
+public meta section
 
 open Lean Elab Command
 
@@ -166,7 +171,8 @@ def checkCompiledBodyDisclosure (n : Ident) : CommandElabM Unit := do
 /-- The declaration an alleged `native_decide` axiom names as its owner. The compiler-generated
 name has an `_native.native_decide` marker after the owning declaration; only the tail after that
 marker is toolchain-dependent. Taking the last marker also handles an owner whose own name contains
-those components. -/
+those components. In a module the auxiliary is private, so the name is read without its private
+prefix. -/
 def nativeAxiomOwner? (ax : Name) : Option Name :=
   let rec go (prefixRev rest : List Name) (ownerRev? : Option (List Name)) : Option Name :=
     match rest with
@@ -175,7 +181,7 @@ def nativeAxiomOwner? (ax : Name) : Option Name :=
       go (a :: prefixRev) (b :: tail) ownerRev?
     | _ => ownerRev?.map fun ownerRev =>
       ownerRev.reverse.foldl Name.append Name.anonymous
-  go [] ax.components none
+  go [] (privateToUserName ax).components none
 
 /-- A syntactically plausible `native_decide` auxiliary axiom. `checkNativeAllowance` additionally
 checks its owner, dependency, module, and source range before permitting it. -/
@@ -226,6 +232,14 @@ shapes its start is strictly after the owner's first token. -/
 def rangeStartsInside (outer inner : DeclarationRange) : Bool :=
   positionLT outer.pos inner.pos && positionLE inner.pos outer.endPos
 
+/-- The module that a private name belongs to, read from the name: a private name is its
+module's name between a `_private` component and a numeric one, then the name as written. -/
+def privateNameModule? (n : Name) : Option Name :=
+  match n.components with
+  | `_private :: rest =>
+    some ((rest.takeWhile fun c => !(c matches .num ..)).foldl Name.append Name.anonymous)
+  | _ => none
+
 /-- The `native_decide` axioms genuinely owned by `owner`: each must occur in the owner's own
 transitive axiom footprint, have the compiler-generated owner prefix, come from the same module,
 and start inside the owner's declaration. The range condition distinguishes an auxiliary emitted
@@ -239,6 +253,15 @@ def nativeAxiomsOwnedBy (owner : Name) : CommandElabM (Array Name) := do
     let sameModule := env.getModuleIdxFor? owner == env.getModuleIdxFor? ax
     let ownerRanges? ← findDeclarationRanges? owner
     let axRanges? ← findDeclarationRanges? ax
+    -- In a module the auxiliary axiom is private, and so is its source range: an importer sees
+    -- it only through the owning module's private scope. Say so, and name the import, instead
+    -- of reporting an axiom whose position could not be read as one emitted elsewhere.
+    if axRanges?.isNone then
+      let hint := match privateNameModule? ax with
+        | some m => s!": add `import all {m}` to this file"
+        | none => ""
+      throwError "the source range of '{ax}', which looks like a native_decide axiom owned by \
+        '{owner}', is not visible here{hint}"
     let rangeValid := match ownerRanges?, axRanges? with
       | some ownerRanges, some axRanges => rangeStartsInside ownerRanges.range axRanges.range
       | _, _ => false

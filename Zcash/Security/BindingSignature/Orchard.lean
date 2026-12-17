@@ -1,5 +1,9 @@
-import Zcash.Security.BindingSignature.Balance
-import CompElliptic.Fields.Pasta
+module
+
+public import Zcash.Security.BindingSignature.Balance
+public import CompElliptic.Fields.Pasta
+
+@[expose] public section
 
 /-!
 # Orchard no-overflow bound (spec §4.14)

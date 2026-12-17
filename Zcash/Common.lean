@@ -1,5 +1,7 @@
-import Zcash.Common.DiscreteLogRelation
-import Zcash.Common.ProgrammedBasis
-import Zcash.Common.RelationProbability
-import Zcash.Common.RelationProbabilityCoins
-import Zcash.Common.UniformMeasure
+module
+
+public import Zcash.Common.DiscreteLogRelation
+public import Zcash.Common.ProgrammedBasis
+public import Zcash.Common.RelationProbability
+public import Zcash.Common.RelationProbabilityCoins
+public import Zcash.Common.UniformMeasure

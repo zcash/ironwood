@@ -1,15 +1,47 @@
-import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
-import Zcash.Snark.Fixtures.SingleAction.Honest.FiatShamir
-import Zcash.Snark.Fixtures.SingleAction.Honest.StaticChecks
-import Zcash.Snark.Fixtures.SingleAction.Honest.VkMatch
-import Zcash.Snark.Fixtures.SingleAction.Honest.Negative
-import Zcash.Snark.Fixtures.SingleAction.Honest.Negative.Sweep
-import Zcash.Snark.Fixtures.SingleAction.Honest.Boundary
-import Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
-import Zcash.Snark.Fixtures.SingleAction.Honest.ProofBytes
-import Zcash.Snark.Fixtures.PinnedKey
-import Zcash.Meta.AxiomCheck
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+public import Zcash.Snark.Fixtures.SingleAction.Honest.FiatShamir
+public import Zcash.Snark.Fixtures.SingleAction.Honest.StaticChecks
+public import Zcash.Snark.Fixtures.SingleAction.Honest.VkMatch
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Negative
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Negative.Sweep
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Boundary
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
+public import Zcash.Snark.Fixtures.SingleAction.Honest.ProofBytes
+public import Zcash.Snark.Fixtures.PinnedKey
+public import Zcash.Meta.AxiomCheck
+public import Mathlib.Util.AssertNoSorry
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.FiatShamir
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.StaticChecks
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.VkMatch
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Negative
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Negative.Sweep
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Boundary
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.ProofBytes
+public meta import Zcash.Snark.Fixtures.PinnedKey
+public meta import Zcash.Meta.AxiomCheck
+-- The modules that own the compiled checks pinned below: the census reads where each
+-- check's axiom was emitted, which is in its owner's private scope.
+import all Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+import all Zcash.Snark.Fixtures.SingleAction.Honest.Negative
+import all Zcash.Snark.Fixtures.SingleAction.Honest.Negative.Sweep
+import all Zcash.Snark.Fixtures.SingleAction.Honest.StaticChecks
+import all Zcash.Snark.Fixtures.SingleAction.Honest.VkMatch
+import all Zcash.Snark.Keygen.Certificate
+import all CompElliptic.Curves.PastaOrder
+import all CompElliptic.Fields.Pasta
+import all Zcash.Snark.Fixtures.PinnedKey
+import all Zcash.Snark.Fixtures.SingleAction.Honest.FiatShamir
+import all Zcash.Snark.Fixtures.SingleAction.Honest.ProofBytes
+import all Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
+import all Zcash.Snark.Keygen.InstanceCapture
+
+@[expose] public section
 
 /-!
 # Checked trust boundary of the concrete fingerprint fixture
@@ -371,10 +403,10 @@ assert_axioms Zcash.Snark.Fixture.nonInteractiveFingerprint_matches_derived_inpu
 /-- info: 'Zcash.Snark.Fixture.nonInteractiveFingerprint_matches_derived' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
+ Zcash.Snark.Keygen.certificate._native.native_decide.ax_1_1,
  Zcash.Snark.Fixture.deriveChallenges_matches_captured_schedule._native.native_decide.ax_1_1,
  Zcash.Snark.Fixture.fingerprint_matches._native.native_decide.ax_1_1,
  Zcash.Snark.Fixture.instance_commitments_derived._native.native_decide.ax_1_1,
- Zcash.Snark.Keygen.certificate._native.native_decide.ax_1_1,
  CompElliptic.Curves.Pasta.Pallas.q_nsmul_Gpt._native.native_decide.ax_1_1,
  CompElliptic.Curves.Pasta.Vesta.p_nsmul_Gpt._native.native_decide.ax_1_1] -/
 #guard_msgs (whitespace := lax) in

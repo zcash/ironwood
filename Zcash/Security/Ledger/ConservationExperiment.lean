@@ -1,5 +1,9 @@
-import Zcash.Common.Oracle.LabeledOracleComp
-import Zcash.Security.Ledger.ValueRelationArm
+module
+
+public import Zcash.Common.Oracle.LabeledOracleComp
+public import Zcash.Security.Ledger.ValueRelationArm
+
+@[expose] public section
 
 /-!
 # The conservation experiment: both arms in one sample space
@@ -59,14 +63,14 @@ variable {issuance : ℕ → ℕ} {maxActions : ℕ}
 challenge table `Q → ZMod r`, and uniform logs `Fin m → ZMod r` of the `m` presented bases. -/
 noncomputable def challengeExperiment {ι : Type u} (p : PMF ι) :
     PMF (ι × ((Q → ZMod r) × (Fin m → ZMod r))) :=
-  p.bind fun j => (PMF.uniformOfFintype ((Q → ZMod r) × (Fin m → ZMod r))).map (Prod.mk j)
+  p.bind fun j => (uniformPMF ((Q → ZMod r) × (Fin m → ZMod r))).map (Prod.mk j)
 
 /-- The fixed-basis experiment distribution: the adversary's coins `j` and a uniform
 challenge table `Q → ZMod r`. No basis logs are sampled; the basis is a parameter of the
 events run over this distribution. -/
 noncomputable def challengeTableExperiment {ι : Type u} (p : PMF ι) :
     PMF (ι × (Q → ZMod r)) :=
-  p.bind fun j => (PMF.uniformOfFintype (Q → ZMod r)).map (Prod.mk j)
+  p.bind fun j => (uniformPMF (Q → ZMod r)).map (Prod.mk j)
 
 omit [Inhabited Q] in
 /-- The coins marginal of the fixed-basis experiment: mapping to the coin component
@@ -88,7 +92,7 @@ def sampledLedgerEvent {ι : Type u}
     (Event : ∀ P : Primitives (ZMod r) G IVK NK RHO PSI MHASH MENC MSG SIG,
       Set (ValidAnnotated P kv issuance maxActions)) :
     Set (ι × ((Q → ZMod r) × (Fin m → ZMod r))) :=
-  setOf fun x =>
+  Set.ofPred fun x =>
     ∃ hval : ValidLedger (kappaPrimitivesAt m gen v_idx r_idx queryOf P₀ toSig x.2.1 x.2.2)
         kv issuance maxActions (((LA x.1 (scalarBasis gen x.2.2)).run x.2.1).map Prod.fst),
       (⟨_, hval⟩ : ValidAnnotated (kappaPrimitivesAt m gen v_idx r_idx queryOf P₀ toSig
@@ -133,7 +137,7 @@ def ledgerEventAt {ι : Type u} (basis : Fin m → G)
     (Event : ∀ P : Primitives (ZMod r) G IVK NK RHO PSI MHASH MENC MSG SIG,
       Set (ValidAnnotated P kv issuance maxActions)) :
     Set (ι × (Q → ZMod r)) :=
-  setOf fun x =>
+  Set.ofPred fun x =>
     ∃ hval : ValidLedger (primitivesAtBasis m v_idx r_idx queryOf P₀ toSig basis x.2)
         kv issuance maxActions (((LA x.1 basis).run x.2).map Prod.fst),
       (⟨_, hval⟩ : ValidAnnotated (primitivesAtBasis m v_idx r_idx queryOf P₀ toSig basis x.2)
@@ -223,20 +227,20 @@ theorem conservationRelOrBadChallenge_measure_le (hne_idx : v_idx ≠ r_idx) (k 
     {qH : ℕ} (hQ : ∀ basis, (LA basis).QueryBound qH) {ε_dl : ℝ≥0∞}
     (hdl : TextbookDLWithCoinsAdvantageLE gen (fun basis table =>
       conservationRelFinder m v_idx r_idx queryOf P₀ toSig hne_idx k LA table basis) ε_dl) :
-    (PMF.uniformOfFintype ((Q → ZMod r) × (Fin m → ZMod r))).toOuterMeasure
+    (uniformPMF ((Q → ZMod r) × (Fin m → ZMod r))).toOuterMeasure
         (conservationRelOrBadChallenge m gen v_idx r_idx queryOf P₀ toSig hne_idx k LA)
       ≤ ε_dl + ((qH + 2 : ℕ) : ℝ≥0∞) / Fintype.card (ZMod r) := by
-  haveI : Nonempty (Fin m) := ⟨r_idx⟩
-  have hrel : (PMF.uniformOfFintype ((Q → ZMod r) × (Fin m → ZMod r))).toOuterMeasure
+  have : Nonempty (Fin m) := ⟨r_idx⟩
+  have hrel : (uniformPMF ((Q → ZMod r) × (Fin m → ZMod r))).toOuterMeasure
       {ω : (Q → ZMod r) × (Fin m → ZMod r) |
         (ω.2, ω.1) ∈ ↑(relSetWithCoins gen (fun basis table =>
           conservationRelFinder m v_idx r_idx queryOf P₀ toSig hne_idx k LA table basis))}
       ≤ ε_dl + 1 / Fintype.card (ZMod r) := by
-    have hswap : (PMF.uniformOfFintype ((Q → ZMod r) × (Fin m → ZMod r))).toOuterMeasure
+    have hswap : (uniformPMF ((Q → ZMod r) × (Fin m → ZMod r))).toOuterMeasure
         {ω : (Q → ZMod r) × (Fin m → ZMod r) |
           (ω.2, ω.1) ∈ ↑(relSetWithCoins gen (fun basis table =>
             conservationRelFinder m v_idx r_idx queryOf P₀ toSig hne_idx k LA table basis))}
-        = (PMF.uniformOfFintype ((Fin m → ZMod r) × (Q → ZMod r))).toOuterMeasure
+        = (uniformPMF ((Fin m → ZMod r) × (Q → ZMod r))).toOuterMeasure
           ↑(relSetWithCoins gen (fun basis table =>
             conservationRelFinder m v_idx r_idx queryOf P₀ toSig hne_idx k LA table basis)) := by
       rw [← map_uniformOfFintype_equiv (Equiv.prodComm (Q → ZMod r) (Fin m → ZMod r)),
@@ -244,7 +248,7 @@ theorem conservationRelOrBadChallenge_measure_le (hne_idx : v_idx ≠ r_idx) (k 
       congr 1
     rw [hswap]
     exact relationWithCoins_prob_le_of_textbookDL gen _ hdl
-  have hbad : (PMF.uniformOfFintype ((Q → ZMod r) × (Fin m → ZMod r))).toOuterMeasure
+  have hbad : (uniformPMF ((Q → ZMod r) × (Fin m → ZMod r))).toOuterMeasure
       {ω : (Q → ZMod r) × (Fin m → ZMod r) |
         ω.1 ∈ badFiber m gen r_idx (kappaComposite m v_idx r_idx queryOf P₀ toSig k LA) ω.2}
       ≤ ((qH + 1 : ℕ) : ℝ≥0∞) / Fintype.card (ZMod r) :=
@@ -288,10 +292,10 @@ theorem conservationRelOrBadChallengeAt_measure_le (hne_idx : v_idx ≠ r_idx) (
     {LA : (Fin m → G) → LabeledOracleComp Q (ZMod r) (fun _ => QueryRep (ZMod r) m)
       (List (Tx KW (ZMod r) G RHO PSI MHASH MENC MSG SIG P₀.depth × QueryRep (ZMod r) m))}
     {basis : Fin m → G} {qH : ℕ} (hQ : (LA basis).QueryBound qH) {ε_valuedlr : ℝ≥0∞}
-    (hrel : (PMF.uniformOfFintype (Q → ZMod r)).toOuterMeasure
+    (hrel : (uniformPMF (Q → ZMod r)).toOuterMeasure
         (conservationRelFiberAt m v_idx r_idx queryOf P₀ toSig hne_idx k LA basis)
       ≤ ε_valuedlr) :
-    (PMF.uniformOfFintype (Q → ZMod r)).toOuterMeasure
+    (uniformPMF (Q → ZMod r)).toOuterMeasure
         (conservationRelOrBadChallengeAt m v_idx r_idx queryOf P₀ toSig hne_idx k LA basis)
       ≤ ε_valuedlr + ((qH + 1 : ℕ) : ℝ≥0∞) / Fintype.card (ZMod r) :=
   le_trans (MeasureTheory.measure_union_le _ _)
@@ -485,7 +489,7 @@ theorem balanceConservationBefore_measure_le_experimentAt {ι : Type u} (p : PMF
     (halg : ∀ j : ι, AlgebraicAtBindingPointsAt m v_idx r_idx queryOf P₀ toSig basis (LA j))
     (hr : maxActions * (P₀.valueBound - 1) + P₀.vBalanceBound < r) (k : ℕ)
     {ε_valuedlr : ℝ≥0∞}
-    (hrel : ∀ j : ι, (PMF.uniformOfFintype (Q → ZMod r)).toOuterMeasure
+    (hrel : ∀ j : ι, (uniformPMF (Q → ZMod r)).toOuterMeasure
         (conservationRelFiberAt m v_idx r_idx queryOf P₀ toSig hne_idx k (LA j) basis)
       ≤ ε_valuedlr) :
     (challengeTableExperiment p).toOuterMeasure
@@ -512,7 +516,7 @@ theorem shieldedBalanceCapBefore_measure_le_experimentAt {ι : Type u} (p : PMF 
     (halg : ∀ j : ι, AlgebraicAtBindingPointsAt m v_idx r_idx queryOf P₀ toSig basis (LA j))
     (hr : maxActions * (P₀.valueBound - 1) + P₀.vBalanceBound < r) (k : ℕ)
     {ε_valuedlr : ℝ≥0∞}
-    (hrel : ∀ j : ι, (PMF.uniformOfFintype (Q → ZMod r)).toOuterMeasure
+    (hrel : ∀ j : ι, (uniformPMF (Q → ZMod r)).toOuterMeasure
         (conservationRelFiberAt m v_idx r_idx queryOf P₀ toSig hne_idx k (LA j) basis)
       ≤ ε_valuedlr) :
     (challengeTableExperiment p).toOuterMeasure
@@ -542,7 +546,7 @@ theorem valueRelationWithCoins_prob_le_of_textbookDL {ρ : Type*}
     (finder : (b : BasisIndex 0 ValueBaseIndex → G) → ρ →
       Option (AlgebraicRelationWitness (F := ZMod r) b))
     {ε : ℝ≥0∞} (hdl : TextbookDLWithCoinsAdvantageLE B finder ε) :
-    (PMF.uniformOfFintype ((BasisIndex 0 ValueBaseIndex → ZMod r) × ρ)).toOuterMeasure
+    (uniformPMF ((BasisIndex 0 ValueBaseIndex → ZMod r) × ρ)).toOuterMeasure
         (relSetWithCoins B finder)
       ≤ ε + 1 / Fintype.card (ZMod r) :=
   relationWithCoins_prob_le_of_textbookDL B finder hdl

@@ -1,12 +1,16 @@
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Data.Nat.Prime.Defs
-import Mathlib.Data.ZMod.Basic
+module
+
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Common.DiscreteLogRelation
+public import Zcash.Common.DiscreteLogRelation
+
+@[expose] public section
 
 /-!
 # Binding-signature balance: shared algebraic core

@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementTerminal
-import Zcash.Snark.Soundness.AGM.AdaptiveIpaSurfaces
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementTerminal
+public import Zcash.Snark.Soundness.AGM.AdaptiveIpaSurfaces
+
+@[expose] public section
 
 /-!
 # Statistical surfaces for adaptive Action statements
@@ -19,8 +23,6 @@ open Classical CompPoly.CPolynomial Keygen
 open Zcash.Circuits
 open Zcash.Circuits.Action
 open scoped ENNReal
-
-local instance adaptiveStatementSurfacesVestaInhabited : Inhabited VestaG := ⟨0⟩
 
 namespace ComputedAdaptiveActionStatementFSFamily
 
@@ -265,7 +267,7 @@ theorem decodeStatementPrePrefix?_isSome {pp : ProofParams}
         (family.runOutput basis O).inputs
       proof := (family.runOutput basis O).toAlgebraicWfProof.proof
       point_eq := by rfl }⟩
-  rw [decodeStatementPrePrefix?, dif_pos h]
+  rw [decodeStatementPrePrefix?, dite_eq_left h]
   rfl
 
 /-- Every actual output-selected IPA squeeze has a canonical decode. -/
@@ -282,7 +284,7 @@ theorem decodeStatementIpaPrefix?_isSome {pp : ProofParams}
         (family.runOutput basis O).inputs
       proof := (family.runOutput basis O).toAlgebraicWfProof.proof
       point_eq := by rfl }⟩
-  rw [decodeStatementIpaPrefix?, dif_pos h]
+  rw [decodeStatementIpaPrefix?, dite_eq_left h]
   rfl
 
 /-- Equal adaptive pre-IPA query points pin the complete canonical verifier prefix. -/
@@ -339,9 +341,9 @@ theorem DecodedStatementPrePrefix.boundedInstanceCommitment_eq_output {pp : Proo
   funext p column
   unfold boundedAdaptiveStatementInstanceCommitment
   by_cases hcolumn : column < (AdaptiveActionStatementShape pp).numInstanceColumns
-  · rw [if_pos hcolumn, if_pos hcolumn]
+  · rw [ite_eq_left hcolumn, ite_eq_left hcolumn]
     exact decoded.instanceCommitment_eq_output family basis O n ht p ⟨column, hcolumn⟩
-  · rw [if_neg hcolumn, if_neg hcolumn]
+  · rw [ite_eq_right hcolumn, ite_eq_right hcolumn]
 
 /-- Equal adaptive IPA query points likewise pin the canonical verifier prefix. -/
 theorem DecodedStatementIpaPrefix.initialTranscript_eq_output {pp : ProofParams}
@@ -411,9 +413,9 @@ theorem DecodedStatementIpaPrefix.boundedInstanceCommitment_eq_output {pp : Proo
   funext p column
   unfold boundedAdaptiveStatementInstanceCommitment
   by_cases hcolumn : column < (AdaptiveActionStatementShape pp).numInstanceColumns
-  · rw [if_pos hcolumn, if_pos hcolumn]
+  · rw [ite_eq_left hcolumn, ite_eq_left hcolumn]
     exact decoded.instanceCommitment_eq_output family basis O j ht p ⟨column, hcolumn⟩
-  · rw [if_neg hcolumn, if_neg hcolumn]
+  · rw [ite_eq_right hcolumn, ite_eq_right hcolumn]
 
 /-! ## Query-local coordinate sources -/
 
@@ -1014,7 +1016,7 @@ theorem statementIpaRoundRecord_ipaPoint_before {pp : ProofParams}
         (family.ipaPoint basis j (family.runOutput basis O)) O i =
       family.runIpaReads basis O i := by
   unfold statementIpaRoundRecord runIpaReads
-  rw [dif_pos hij]
+  rw [dite_eq_left hij]
   simp only [ipaReadsOfOutput, ipaReadVectorOfOutput, challengeReadVector_get]
   apply congrArg O
   apply Subtype.ext
@@ -1238,8 +1240,8 @@ theorem queriedIpaBad_eq_output_of_pinned {pp : ProofParams}
       (algebraicFullPrefixes_length_eq_adaptiveIpaRoundLen
         ((family.runOutput basis O).init (family.vkTranscriptRepr basis))
         (family.runOutput basis O).toAlgebraicWfProof j)
-  rw [if_pos hlen]
-  rw [if_pos hlen]
+  rw [ite_eq_left hlen]
+  rw [ite_eq_left hlen]
   rw [decodedIpaSurface_eq_output_of_pinned
     family basis O j decoded pinned
       (statementIpaPreRecord
@@ -1414,7 +1416,7 @@ theorem ipaBadWithoutRelation_table_le {pp : ProofParams}
     (family : ComputedAdaptiveActionStatementFSFamily pp)
     (basis : AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → VestaG)
     (j : Fin (AdaptiveActionStatementShape pp).k) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    (uniformPMF family.Coins).toOuterMeasure
       {O | let output := family.runOutput basis O
         let t := family.ipaPoint basis j output
         O t ∈ outputIpaFallbackBad family basis j output t O ∧
@@ -1710,8 +1712,7 @@ theorem adaptiveActionThetaSurfaceAtOf_measure_le {pp : ProofParams}
         (adaptiveActionSurfaceAtOf basis instanceCommitment 0 ps source earlier) ≤
       (TopLevelLookup.thetaBudget actionCircuit pp : ENNReal) /
         Fintype.card Fp := by
-  simpa [adaptiveActionSurfaceAtOf] using
-    (ActionTerminal.actionThetaBadSet_probability_bound pp basis
+  exact (ActionTerminal.actionThetaBadSet_probability_bound pp basis
       (adaptiveActionCommitmentPolynomialOf (adaptiveActionStatementVk pp basis)
         instanceCommitment ps source (chRecord (fun _ => 0) (fun _ => 0))))
 
@@ -1740,10 +1741,7 @@ theorem adaptiveActionBetaSurfaceAtOf_measure_le {pp : ProofParams}
           (actionCircuit.n - actionCircuit.blindingFactors - 2 + 1)) : Nat) : ENNReal) /
         Fintype.card Fp := by
   dsimp only
-  simpa [adaptiveActionSurfaceAtOf, Halo2.TopLevelCircuit.usableRowsAt,
-    Halo2.CircuitShape.withProofParams_numProofs,
-    Halo2.CircuitShape.withProofParams_numLookups] using
-    (ActionTerminal.actionBetaBadSets_probability_bound pp basis (earlier 0)
+  exact (ActionTerminal.actionBetaBadSets_probability_bound pp basis (earlier 0)
       (adaptiveActionCommitmentPolynomialOf (adaptiveActionStatementVk pp basis)
         instanceCommitment ps source
         (chRecord (fun i => if h : (i : Nat) < 1 then earlier ⟨i, h⟩ else 0)
@@ -1771,10 +1769,7 @@ theorem adaptiveActionGammaSurfaceAtOf_measure_le {pp : ProofParams}
         (2 * (actionCircuit.n - actionCircuit.blindingFactors - 2 + 1)) : Nat) : ENNReal) /
           Fintype.card Fp := by
   dsimp only
-  simpa [adaptiveActionSurfaceAtOf, Halo2.TopLevelCircuit.usableRowsAt,
-    Halo2.CircuitShape.withProofParams_numProofs,
-    Halo2.CircuitShape.withProofParams_numLookups] using
-    (ActionTerminal.actionGammaBadSets_probability_bound pp basis (earlier 0)
+  exact (ActionTerminal.actionGammaBadSets_probability_bound pp basis (earlier 0)
       (earlier ⟨1, by omega⟩)
       (adaptiveActionCommitmentPolynomialOf (adaptiveActionStatementVk pp basis)
         instanceCommitment ps source
@@ -1800,8 +1795,7 @@ theorem adaptiveActionYSurfaceAtOf_measure_le {pp : ProofParams}
       ((actionCircuit.n * model.constraints.length : Nat) : ENNReal) /
         Fintype.card Fp := by
   dsimp only
-  simpa [adaptiveActionSurfaceAtOf] using
-    (ActionTerminal.actionYBadSet_probability_bound
+  exact (ActionTerminal.actionYBadSet_probability_bound
       (adaptiveActionCommittedModelOf (adaptiveActionStatementVk pp basis)
         instanceCommitment ps source
         (chRecord (fun i => if h : (i : Nat) < 3 then earlier ⟨i, h⟩ else 0)
@@ -2055,14 +2049,12 @@ private theorem mem_queriedSemanticBad_of_pinned {pp : ProofParams}
           preIpaLen (AdaptiveActionStatementShape pp)
             (adaptiveStatementInitLength (AdaptiveActionStatementShape pp))
             (Fin.castLE (by omega) n) := by
-        simpa [ComputedAdaptiveActionStatementFSFamily.preIpaPoint,
-          AdaptiveActionStatementOutput.prefixesPre,
-          adaptiveStatementInitLength] using
-          (preIpaSqueezePoints_length_eq
+        exact (preIpaSqueezePoints_length_eq
             ((family.runOutput basis O).init (family.vkTranscriptRepr basis))
             (family.runOutput basis O).toAlgebraicWfProof.proof.1
-            (family.runOutput basis O).toAlgebraicWfProof.proof.2 (Fin.castLE (by omega) n))
-      rw [if_pos hlen]
+            (family.runOutput basis O).toAlgebraicWfProof.proof.2 (Fin.castLE (by omega) n)).trans
+          (by rw [AdaptiveActionStatementOutput.init_length])
+      rw [ite_eq_left hlen]
       rw [decodedSemanticSurface_eq_output_of_pinned family basis O n decoded pinned]
       unfold outputSemanticBad at hbad
       dsimp only at hbad
@@ -2082,7 +2074,7 @@ theorem semanticBadWithoutRelation_table_le {pp : ProofParams}
       (earlier : Fin (n : Nat) → Fp),
       uniformChallenge.toOuterMeasure
         (adaptiveActionSurfaceAtOf basis instanceCommitment n ps source earlier) ≤ epsilon) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    (uniformPMF family.Coins).toOuterMeasure
       {O | let output := family.runOutput basis O
         let n11 : Fin 11 := Fin.castLE (by omega) n
         let t := family.preIpaPoint basis n11 output
@@ -2105,7 +2097,7 @@ theorem semanticBadWithoutRelation_table_le {pp : ProofParams}
     unfold LabeledOracleComp.firstLabelOrFallbackBad
     cases hfind : (family.adversary basis).findLabel O
         (family.preIpaPoint basis (Fin.castLE (by omega) n) (family.runOutput basis O)) with
-    | none => simpa [hfind] using hbad
+    | none => exact hbad
     | some label =>
         have hat := family.semanticRepresentationRelationFinder_none_at basis O hnone n
         have hprov := selectedQueryRepresentationRelation?_eq_none
@@ -2119,7 +2111,7 @@ theorem semanticBadWithoutRelation_table_le {pp : ProofParams}
               Option.some.inj (pinned.found.symm.trans hfind)
             subst label
             exact mem_queriedSemanticBad_of_pinned family basis O n pinned
-              (by simpa using hbad)
+              hbad
   · exact fun t label O v => queriedSemanticBad_update_self
       family basis n t label O v
   · exact fun output t O v => outputSemanticBad_update_self
@@ -2559,14 +2551,12 @@ private theorem mem_queriedRootBad_of_pinned {pp : ProofParams}
       have hlen : (family.preIpaPoint basis n (family.runOutput basis O)).val.length =
           preIpaLen (AdaptiveActionStatementShape pp)
             (adaptiveStatementInitLength (AdaptiveActionStatementShape pp)) n := by
-        simpa [ComputedAdaptiveActionStatementFSFamily.preIpaPoint,
-          AdaptiveActionStatementOutput.prefixesPre,
-          adaptiveStatementInitLength] using
-          (preIpaSqueezePoints_length_eq
+        exact (preIpaSqueezePoints_length_eq
             ((family.runOutput basis O).init (family.vkTranscriptRepr basis))
             (family.runOutput basis O).toAlgebraicWfProof.proof.1
-            (family.runOutput basis O).toAlgebraicWfProof.proof.2 n)
-      rw [if_pos hlen]
+            (family.runOutput basis O).toAlgebraicWfProof.proof.2 n).trans
+          (by rw [AdaptiveActionStatementOutput.init_length])
+      rw [ite_eq_left hlen]
       rw [decodedRootSurface_eq_output_of_pinned family basis O n h5n decoded pinned]
       unfold outputRootBad statementPrefixBad at hbad
       split at hbad
@@ -2577,7 +2567,7 @@ theorem rootBadWithoutRelation_table_le {pp : ProofParams}
     (family : ComputedAdaptiveActionStatementFSFamily pp)
     (basis : AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → VestaG)
     (n : Fin 11) (h5n : 5 ≤ (n : Nat)) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    (uniformPMF family.Coins).toOuterMeasure
       {O | let output := family.runOutput basis O
         let t := family.preIpaPoint basis n output
         O t ∈ outputRootBad family basis n output t O ∧
@@ -2600,7 +2590,7 @@ theorem rootBadWithoutRelation_table_le {pp : ProofParams}
     unfold LabeledOracleComp.firstLabelOrFallbackBad
     cases hfind : (family.adversary basis).findLabel O
         (family.preIpaPoint basis n (family.runOutput basis O)) with
-    | none => simpa [hfind] using hbad
+    | none => exact hbad
     | some label =>
         have hat := family.preIpaRepresentationRelationFinder_none_at basis O hnone n h5n
         have hprov := selectedQueryRepresentationRelation?_eq_none
@@ -2614,7 +2604,7 @@ theorem rootBadWithoutRelation_table_le {pp : ProofParams}
               Option.some.inj (pinned.found.symm.trans hfind)
             subst label
             exact mem_queriedRootBad_of_pinned family basis O n h5n pinned
-              (by simpa using hbad)
+              hbad
   · exact fun t label O v => queriedRootBad_update_self
       family basis n h5n t label O v
   · exact fun output t O v => outputRootBad_update_self
@@ -2716,7 +2706,7 @@ theorem outputIpaSurface_eq_straightLine {pp : ProofParams}
   have hcover := output.proofData.adaptiveIpaCanonicalCovered j
   unfold outputIpaSurface
   dsimp only
-  rw [dif_pos hcover]
+  rw [dite_eq_left hcover]
   exact congrArg (fun polynomial : CPoly => (szBadSet polynomial : Set Fp))
     ((outputIpaPolynomial_prefix_step family basis j output nu chi' hcover).trans
       ((outputIpaPolynomial_chi_step family basis j output nu chi' chi hchi).trans
@@ -2742,7 +2732,7 @@ theorem outputIpaFallbackBad_actual {pp : ProofParams}
         ((family.runOutput basis O).init (family.vkTranscriptRepr basis))
         (family.runOutput basis O).toAlgebraicWfProof j)
   unfold outputIpaFallbackBad outputIpaBad
-  rw [if_pos hlen]
+  rw [ite_eq_left hlen]
   rw [statementIpaPreRecord_ipaPoint family basis O j]
   exact outputIpaSurface_eq_straightLine family basis j (family.runOutput basis O)
     (family.runPreIpaReads basis O)
@@ -2765,13 +2755,12 @@ theorem outputRootBad_actual {pp : ProofParams}
   have hlen : (family.preIpaPoint basis n (family.runOutput basis O)).val.length =
       preIpaLen (AdaptiveActionStatementShape pp)
         (adaptiveStatementInitLength (AdaptiveActionStatementShape pp)) n := by
-    simpa [preIpaPoint, AdaptiveActionStatementOutput.prefixesPre,
-      adaptiveStatementInitLength] using
-      (preIpaSqueezePoints_length_eq
+    exact (preIpaSqueezePoints_length_eq
         ((family.runOutput basis O).init (family.vkTranscriptRepr basis))
         (family.runOutput basis O).toAlgebraicWfProof.proof.1
-        (family.runOutput basis O).toAlgebraicWfProof.proof.2 n)
-  rw [if_pos hlen]
+        (family.runOutput basis O).toAlgebraicWfProof.proof.2 n).trans
+      (by rw [AdaptiveActionStatementOutput.init_length])
+  rw [ite_eq_left hlen]
   apply congrArg (outputRootSurface family basis n (family.runOutput basis O))
   funext i
   unfold runPreIpaReads
@@ -2799,13 +2788,12 @@ theorem outputSemanticBad_actual {pp : ProofParams}
   have hlen : (family.preIpaPoint basis n11 (family.runOutput basis O)).val.length =
       preIpaLen (AdaptiveActionStatementShape pp)
         (adaptiveStatementInitLength (AdaptiveActionStatementShape pp)) n11 := by
-    simpa [preIpaPoint, AdaptiveActionStatementOutput.prefixesPre,
-      adaptiveStatementInitLength] using
-      (preIpaSqueezePoints_length_eq
+    exact (preIpaSqueezePoints_length_eq
         ((family.runOutput basis O).init (family.vkTranscriptRepr basis))
         (family.runOutput basis O).toAlgebraicWfProof.proof.1
-        (family.runOutput basis O).toAlgebraicWfProof.proof.2 n11)
-  rw [if_pos hlen]
+        (family.runOutput basis O).toAlgebraicWfProof.proof.2 n11).trans
+      (by rw [AdaptiveActionStatementOutput.init_length])
+  rw [ite_eq_left hlen]
   apply congrArg (outputSemanticSurface family basis n (family.runOutput basis O))
   funext i
   unfold runPreIpaReads

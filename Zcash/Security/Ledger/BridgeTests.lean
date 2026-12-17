@@ -1,6 +1,13 @@
-import Zcash.Security.Ledger.Bridge
-import Zcash.Security.Ledger.SinsemillaDLR
-import Zcash.Meta.AxiomCheck
+module
+
+public import Zcash.Security.Ledger.Bridge
+public import Zcash.Security.Ledger.SinsemillaDLR
+public import Zcash.Meta.AxiomCheck
+-- The census reads the source range of a compiled check's axiom, which is in its owner's
+-- private scope.
+import all CompElliptic.Curves.PastaOrder
+
+@[expose] public section
 
 /-!
 # Regression checks for the Action-to-ledger boundary

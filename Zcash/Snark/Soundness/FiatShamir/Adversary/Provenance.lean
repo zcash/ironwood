@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.FiatShamir.Adversary.Algebraic
+module
+
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.Algebraic
+
+@[expose] public section
 
 /-!
 # Multiopen assembly provenance
@@ -354,8 +358,6 @@ theorem assembleQueries_points_mem (vk : VerifyingKey shape F G) (instanceCommit
 end QueryProvenance
 
 section MultiopenProvenance
-
-local instance : Inhabited VestaG := ⟨0⟩
 
 variable {shape : Shape} {basis : AugmentedIndex (2 ^ shape.k) → VestaG}
 

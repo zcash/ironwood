@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Constraint.ConstraintCore
-import Zcash.Snark.Soundness.Constraint.Constraints
-import Zcash.Snark.Verifier.QueryCommitment
+module
+
+public import Zcash.Snark.Soundness.Constraint.ConstraintCore
+public import Zcash.Snark.Soundness.Constraint.Constraints
+public import Zcash.Snark.Verifier.QueryCommitment
+
+@[expose] public section
 
 /-!
 # Deterministic constraint routing
@@ -34,13 +38,13 @@ theorem deployedAccepts_pipeline [DecidableEq G] [Inhabited G] {shape : Shape}
   unfold assemble? at hasm
   by_cases hwf : proofStringWellFormed ps = true
   swap
-  · rw [if_neg hwf] at hasm
+  · rw [ite_eq_right hwf] at hasm
     exact absurd hasm (by simp)
-  rw [if_pos hwf] at hasm
+  rw [ite_eq_left hwf] at hasm
   by_cases hxn : ch.x ^ vk.n = (1 : Fp)
-  · rw [if_pos hxn] at hasm
+  · rw [ite_eq_left hxn] at hasm
     exact absurd hasm (by simp)
-  rw [if_neg hxn] at hasm
+  rw [ite_eq_right hxn] at hasm
   rcases hcis : constructIntermediateSets?
       (assembleQueries vk instanceCommitment ps ch) with _ | grouped
   · rw [hcis] at hasm
@@ -50,17 +54,17 @@ theorem deployedAccepts_pipeline [DecidableEq G] [Inhabited G] {shape : Shape}
       (assembleQueries vk instanceCommitment ps ch) = false := by
     by_contra hd
     rw [Bool.not_eq_false] at hd
-    rw [constructIntermediateSets?, if_pos hd] at hcis
+    rw [constructIntermediateSets?, ite_eq_left hd] at hcis
     exact absurd hcis (by simp)
   have hgrouped : grouped =
       constructIntermediateSets (assembleQueries vk instanceCommitment ps ch) := by
-    rw [constructIntermediateSets?, if_neg (by rw [hdup]; exact Bool.false_ne_true)] at hcis
+    rw [constructIntermediateSets?, ite_eq_right (by rw [hdup]; exact Bool.false_ne_true)] at hcis
     exact (Option.some.inj hcis).symm
   by_cases hx3 : multiopenPointsAvoidX3 ch.x3 grouped = true
   swap
-  · rw [if_neg hx3] at hasm
+  · rw [ite_eq_right hx3] at hasm
     exact absurd hasm (by simp)
-  rw [if_pos hx3] at hasm
+  rw [ite_eq_left hx3] at hasm
   unfold assembleFinalMsm? at hasm
   rcases hop : assembleOpening? ch.x1 ch.x2 ch.x3 ch.x4 ps.multiopenQPrime
       (List.ofFn ps.multiopenU) grouped (Msm.zero shape.k Fp G) with _ | opened
@@ -69,7 +73,7 @@ theorem deployedAccepts_pipeline [DecidableEq G] [Inhabited G] {shape : Shape}
   by_cases hguard : (List.ofFn ps.multiopenU).length = grouped.sets.length ∧
       grouped.points.length = grouped.sets.length
   · exact ⟨hdup, hgrouped ▸ hguard.1⟩
-  · rw [if_neg hguard] at hop
+  · rw [ite_eq_right hguard] at hop
     exact absurd hop (by simp)
 
 omit [AddCommGroup G] [Module Fp G] in
@@ -168,7 +172,7 @@ theorem lagrangeBasisPoly_eval (omega : Fp) (n : Nat) (i : Int) (x : Fp)
       (omega ^ i / (n : Fp)) *
         ∑ k ∈ Finset.range n, (omega ^ i) ^ (n - 1 - k) * x ^ k := by
     rw [lagrangeBasisPoly]
-    simp [eval_finsetSum]
+    simp [eval_sum]
   have hsub : x - omega ^ i ≠ 0 := sub_ne_zero.mpr hxa
   have hsum : (∑ k ∈ Finset.range n, (omega ^ i) ^ (n - 1 - k) * x ^ k) =
       (x ^ n - 1) / (x - omega ^ i) := by

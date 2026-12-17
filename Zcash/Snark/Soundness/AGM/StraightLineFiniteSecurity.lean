@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.StraightLineConstraint
-import Zcash.Snark.Soundness.Composition.DirectPathCost
+module
+
+public import Zcash.Snark.Soundness.Composition.StraightLineConstraint
+public import Zcash.Snark.Soundness.Composition.DirectPathCost
+
+@[expose] public section
 
 /-!
 # Finite-security profiles for the primary straight-line AGM reduction
@@ -34,8 +38,6 @@ evaluated at, not a proven bound on the protocol.
 namespace Zcash.Snark
 
 open scoped ENNReal
-
-local instance vestaInhabitedStraightLineFiniteSecurity : Inhabited VestaG := ⟨0⟩
 
 variable {shape : Shape}
 
@@ -121,7 +123,7 @@ theorem straightLineConstraintFailure_prob_le_of_dlogProfile
     {epsilonX : ENNReal}
     (schedule : DeployedConstraintXSqueezeSchedule family.toRootFamily epsilonX)
     (profile : StraightLineConstraintDlogProfile B family) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -150,7 +152,7 @@ theorem straightLineConstraintFailure_prob_le_of_generatorRO_dlogProfile
     (schedule : DeployedConstraintXSqueezeSchedule family.toRootFamily epsilonX)
     (profile : StraightLineConstraintDlogProfile B family) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
@@ -192,27 +194,27 @@ theorem straightLineConstraintSemanticFailure_prob_le_of_generatorRO_dlogProfile
     (hsemantic : family.StraightLineConstraintSemanticUpgradeContained
       semanticDecoded badY badBeta badGamma badTheta)
     (hY : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badY) <= yBound)
     (hBeta : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badBeta) <= betaBound)
     (hGamma : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badGamma) <= gammaBound)
     (hTheta : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badTheta) <= thetaBound) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'

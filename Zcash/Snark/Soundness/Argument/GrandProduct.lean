@@ -1,10 +1,14 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Set
-import CompPoly.Univariate.ToPoly
-import Zcash.Common.CPolynomial
+public import CompPoly.Univariate.ToPoly
+public import Zcash.Common.CPolynomial
+
+@[expose] public section
 
 /-!
 # The grand-product-to-multiset kernel (permutation & lookup soundness)

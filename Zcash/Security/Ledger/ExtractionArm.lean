@@ -1,11 +1,15 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Mathlib.Probability.Distributions.Uniform
-import Zcash.Security.Ledger.Capstone
-import Zcash.Security.Ledger.Value
-import Zcash.Security.RedDSA.Extraction
+public import Mathlib.Probability.Distributions.Uniform
+public import Zcash.Security.Ledger.Capstone
+public import Zcash.Security.Ledger.Value
+public import Zcash.Security.RedDSA.Extraction
+
+@[expose] public section
 
 /-!
 # The transaction-balance premiss with a fallible extractor

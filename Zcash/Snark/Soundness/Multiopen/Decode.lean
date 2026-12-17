@@ -1,10 +1,14 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Snark.Soundness.Ipa.IpaSoundness
-import Zcash.Snark.Soundness.Relation.KnowledgeSoundness
-import Zcash.Snark.Verifier.Assemble
+public import Zcash.Snark.Soundness.Ipa.IpaSoundness
+public import Zcash.Snark.Soundness.Relation.KnowledgeSoundness
+public import Zcash.Snark.Verifier.Assemble
+
+@[expose] public section
 
 /-!
 # Polynomial and Vandermonde primitives for the multiopen decode
@@ -33,7 +37,7 @@ integration layers.
 
 namespace Zcash.Snark
 
-open CompPoly.CPolynomial (eval C X toPoly eval_finsetSum)
+open CompPoly.CPolynomial (eval C X toPoly eval_sum)
 
 variable {G : Type*} [AddCommGroup G] [Module Fp G]
 
@@ -48,7 +52,7 @@ def coeffsToPoly {n : ℕ} (a : Fin n → Fp) : CPoly :=
 /-- Evaluating `coeffsToPoly` is the same linear form as committing to the powers evaluation vector. -/
 theorem coeffsToPoly_eval {k : ℕ} (a : Fin (2 ^ k) → Fp) (x : Fp) :
     eval x (coeffsToPoly a) = commitGen (evalVector k x) a := by
-  rw [coeffsToPoly, eval_finsetSum]
+  rw [coeffsToPoly, eval_sum]
   simp [commitGen, evalVector, smul_eq_mul]
 
 /-- Right inverse of the Vandermonde inverse: the row functional reconstructing a sample. -/

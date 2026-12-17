@@ -1,4 +1,11 @@
-import Zcash.Snark.Fixtures.SingleAction.Random.Fixture
+module
+
+public import Zcash.Snark.Fixtures.SingleAction.Random.Fixture
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.SingleAction.Random.Fixture
+
+@[expose] public section
 
 /-!
 # Shape and VK faithfulness checks for the random single-action capture

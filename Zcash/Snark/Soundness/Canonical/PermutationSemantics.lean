@@ -1,8 +1,12 @@
-import Zcash.Snark.Soundness.Canonical.PermutationInstantiation
-import Zcash.Snark.Soundness.Argument.PermutationConstruction
-import Zcash.Snark.Soundness.Pricing.GoodChallenge
-import Zcash.Snark.Soundness.Canonical.DomainSelectors
-import Zcash.Snark.Verifier.FieldSupport
+module
+
+public import Zcash.Snark.Soundness.Canonical.PermutationInstantiation
+public import Zcash.Snark.Soundness.Argument.PermutationConstruction
+public import Zcash.Snark.Soundness.Pricing.GoodChallenge
+public import Zcash.Snark.Soundness.Canonical.DomainSelectors
+public import Zcash.Snark.Verifier.FieldSupport
+
+@[expose] public section
 
 /-!
 # Semantic endpoint for resolver-backed permutation constraints
@@ -482,7 +486,7 @@ def ResolverPermutationCycle.ofKeygenColumns
         (fullSigma (widenPermutationChunkCell hactive source)).1
         (fullSigma (widenPermutationChunkCell hactive source)).2.1
         (fullSigma (widenPermutationChunkCell hactive source)).2.2 := by
-          simpa [source] using heval
+          simpa [source, widenPermutationChunkCell] using heval
     _ = chunkRowName vk.omega vk.delta vk.chunkLen
         (widenPermutationChunkCell hactive (sigma source)).1
         (widenPermutationChunkCell hactive (sigma source)).2.1

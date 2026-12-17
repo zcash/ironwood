@@ -1,7 +1,11 @@
-import Zcash.Snark.Fixtures.MultiAction.Honest.FiatShamir
-import Zcash.Snark.Fixtures.MultiAction.Honest.Transcript
-import Zcash.Snark.Fixtures.MultiAction.Honest.VkCertificate
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Honest.FiatShamir
+public import Zcash.Snark.Fixtures.MultiAction.Honest.Transcript
+public import Zcash.Snark.Fixtures.MultiAction.Honest.VkCertificate
+public import Mathlib.Util.AssertNoSorry
+
+@[expose] public section
 
 /-!
 # The trust boundary at the Lean-derived key (multi-action)

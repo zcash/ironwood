@@ -1,4 +1,8 @@
-import Zcash.Circuits.Action.TopLevel
+module
+
+public import Zcash.Circuits.Action.TopLevel
+
+@[expose] public section
 
 /-!
 # Reduced compilation input for the Orchard Action circuit

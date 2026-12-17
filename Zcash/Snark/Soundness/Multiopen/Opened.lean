@@ -1,12 +1,16 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Set
-import Zcash.Snark.Soundness.Main
-import Zcash.Snark.Soundness.Multiopen.Decode
-import Zcash.Snark.Soundness.Multiopen.Deployed
-import Zcash.Snark.Soundness.Multiopen.Compat
+public import Zcash.Snark.Soundness.Main
+public import Zcash.Snark.Soundness.Multiopen.Decode
+public import Zcash.Snark.Soundness.Multiopen.Deployed
+public import Zcash.Snark.Soundness.Multiopen.Compat
+
+@[expose] public section
 
 /-!
 # Opened batch and member-decode interfaces
@@ -60,7 +64,7 @@ theorem vandermonde_decode_map {M : Type*} [AddCommMonoid M] [Module Fp M] {n : 
   simp only [hF, Finset.smul_sum, _root_.smul_smul]
   rw [Finset.sum_comm]
   simp only [← Finset.sum_smul, hμ, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq,
-    Finset.mem_univ, if_true]
+    Finset.mem_univ, ite_true]
 
 /-- Vandermonde reconstruction in any `Fp`-module: the power combination of the decoded columns
 returns each family member. -/
@@ -72,7 +76,7 @@ theorem vandermonde_reconstruct_map {M : Type*} [AddCommMonoid M] [Module Fp M] 
   simp only [Finset.smul_sum, _root_.smul_smul]
   rw [Finset.sum_comm]
   simp only [← Finset.sum_smul, hμ, ite_smul, one_smul, zero_smul, Finset.sum_ite_eq,
-    Finset.mem_univ, if_true]
+    Finset.mem_univ, ite_true]
 
 /-! ## The opened batch family and its canonical decode -/
 

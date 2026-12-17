@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.FiatShamir.Adversary.Algebraic
+module
+
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.Algebraic
+
+@[expose] public section
 
 /-!
 # Online AGM data for rewind-free multiopen unbatching

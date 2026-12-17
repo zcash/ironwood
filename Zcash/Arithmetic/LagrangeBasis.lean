@@ -1,6 +1,10 @@
-import Mathlib.Algebra.Field.GeomSum
-import Zcash.Arithmetic.Domain
-import Zcash.Common.CPolynomial
+module
+
+public import Mathlib.Algebra.Field.GeomSum
+public import Zcash.Arithmetic.Domain
+public import Zcash.Common.CPolynomial
+
+@[expose] public section
 
 /-!
 # The closed form of the Lagrange basis over the evaluation domain
@@ -17,8 +21,8 @@ which is where the verifier-side vocabulary lives.
 
 namespace Zcash.Arithmetic
 
-open CompPoly.CPolynomial (C X coeff coeff_C_mul coeff_finsetSum coeff_X_pow eval eval_mul
-  eval_C eval_finsetSum eval_pow eval_X natDegree natDegree_C_mul_le natDegree_X_pow_le
+open CompPoly.CPolynomial (C X coeff coeff_C_mul coeff_finset_sum coeff_X_pow eval eval_mul
+  eval_C eval_sum eval_pow eval_X natDegree natDegree_C_mul_le natDegree_X_pow_le
   natDegree_sum_le_of_forall_le)
 open CompElliptic.Curves.Pasta
 /-- `ℓ_i` in closed coefficient form: `n⁻¹ · Σ_{t < n} ω^{-i·t} Xᵗ`. -/
@@ -30,9 +34,9 @@ theorem lagrangeBasisClosed_coeff (k : ℕ) (i : Fin (2 ^ k)) (t : Fin (2 ^ k)) 
     (lagrangeBasisClosed k i).coeff (t : ℕ) =
       (2 ^ k : Fp)⁻¹ * (omegaOf k)⁻¹ ^ ((i : ℕ) * (t : ℕ)) := by
   classical
-  rw [lagrangeBasisClosed, coeff_C_mul, coeff_finsetSum]
+  rw [lagrangeBasisClosed, coeff_C_mul, coeff_finset_sum]
   rw [Finset.sum_eq_single t]
-  · rw [coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one]
+  · rw [coeff_C_mul, coeff_X_pow, ite_eq_left rfl, mul_one]
   · intro b _ hbt
     rw [coeff_C_mul, coeff_X_pow]
     simp only [mul_ite, mul_one, mul_zero, ite_eq_right_iff]
@@ -66,7 +70,7 @@ theorem lagrangeBasisClosed_eval (k : ℕ) (hk : k ≤ 32) (i j : Fin (2 ^ k)) :
   set zeta : Fp := omegaOf k ^ (j : ℕ) * ((omegaOf k)⁻¹) ^ (i : ℕ) with hzeta
   have heval : (lagrangeBasisClosed k i).eval (omegaOf k ^ (j : ℕ)) =
       (2 ^ k : Fp)⁻¹ * ∑ t : Fin (2 ^ k), zeta ^ (t : ℕ) := by
-    rw [lagrangeBasisClosed, eval_mul, eval_C, eval_finsetSum]
+    rw [lagrangeBasisClosed, eval_mul, eval_C, eval_sum]
     congr 1
     refine Finset.sum_congr rfl fun t _ => ?_
     rw [eval_mul, eval_C, eval_pow, eval_X, hzeta, mul_pow]
@@ -84,7 +88,7 @@ theorem lagrangeBasisClosed_eval (k : ℕ) (hk : k ≤ 32) (i j : Fin (2 ^ k)) :
     rw [show ((2 ^ k : ℕ) : Fp) = (2 ^ k : Fp) by push_cast; ring,
       inv_mul_cancel₀ hn]
     simp
-  · rw [if_neg hij]
+  · rw [ite_eq_right hij]
     have hz1 : zeta ≠ 1 := by
       rw [hzeta, inv_pow]
       intro h1

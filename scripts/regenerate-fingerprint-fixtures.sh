@@ -194,6 +194,13 @@ mkdir -p "$WORK_DIR/out"
       circuit::fingerprint::fingerprint_capture -- --nocapture
 )
 
+# The pinned exporter writes each capture as a non-module Lean file, and a module cannot import
+# a non-module file. Until the pinned Halo 2 commit has the exporter emit modules itself
+# (zcash/halo2#1037), rewrite each generated capture into the module that would be emitted. The
+# rewrite fails on a capture that is already a module, which is the signal to delete this step
+# and the script it runs.
+python3 scripts/patch_fixture_to_module.py "$WORK_DIR"/out/*.Fixture.lean
+
 status=0
 stashed=0
 for pair in "${pairs[@]}"; do

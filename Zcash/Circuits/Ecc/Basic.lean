@@ -1,8 +1,12 @@
-import Clean.Halo2
-import Clean.Circuit
+module
+
+public import Clean.Halo2
+public import Clean.Circuit
 import Clean.Utils.Tactics
-import Zcash.Circuits.Specs.Pallas
-import Zcash.Circuits.Ecc.Defs
+public import Zcash.Circuits.Specs.Pallas
+public import Zcash.Circuits.Ecc.Defs
+
+@[expose] public section
 
 namespace Zcash.Circuits
 

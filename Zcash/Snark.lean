@@ -1,3 +1,5 @@
+module
+
 -- The Orchard SNARK verifier: transcription and soundness.
 --
 -- Library layout:
@@ -50,31 +52,55 @@
 
 -- The arithmetic tier the verifier is stated over. The umbrella also re-exports `Fp` and `URS`
 -- at the `Zcash` root, which is how they resolve unqualified across the repository.
-import Zcash.Arithmetic
-import Zcash.Arithmetic.Msm
-import Zcash.Arithmetic.FastMsm
+public import Zcash.Arithmetic
+public import Zcash.Arithmetic.Msm
+public import Zcash.Arithmetic.FastMsm
 -- The `Zcash.Snark`-namespace compatibility alias for the byte-locked fixture captures. Kept in
 -- the closure so the captures still elaborate; no editable module depends on it.
-import Zcash.Snark.Core
-import Zcash.Snark.Core.ProofString
-import Zcash.Snark.Core.Challenges
+public import Zcash.Snark.Core
+public import Zcash.Snark.Core.ProofString
+public import Zcash.Snark.Core.Challenges
 -- The deployed verifier group. The captures state their points in `VestaG` (and open the
 -- CompElliptic Pasta namespaces this module carries), so the umbrella must supply it; it was
 -- hoisted out of `Soundness/Decoded/Vesta.lean` exactly so that supplying it does not pull
 -- the soundness stack back onto the capture lanes (issue #153).
-import Zcash.Snark.Core.Vesta
-import Zcash.Snark.Fingerprint.SchwartzZippel
-import Zcash.Snark.Verifier.Ipa
-import Zcash.Snark.Verifier.Checks
-import Zcash.Snark.Verifier.Queries
-import Zcash.Snark.Verifier.Expressions
-import Zcash.Snark.Verifier.Assemble
-import Zcash.Snark.Verifier.Instances
-import Zcash.Snark.Verifier.FiatShamir
-import Zcash.Snark.Verifier.Deployed
-import Zcash.Snark.Verifier.Parametric
-import Zcash.Snark.Verifier.GroupingRef
-import Zcash.Snark.Fingerprint.Match
+public import Zcash.Snark.Core.Vesta
+public import Zcash.Snark.Fingerprint.SchwartzZippel
+public import Zcash.Snark.Verifier.Ipa
+public import Zcash.Snark.Verifier.Checks
+public import Zcash.Snark.Verifier.Queries
+public import Zcash.Snark.Verifier.Expressions
+public import Zcash.Snark.Verifier.Assemble
+public import Zcash.Snark.Verifier.Instances
+public import Zcash.Snark.Verifier.FiatShamir
+public import Zcash.Snark.Verifier.Deployed
+public import Zcash.Snark.Verifier.Parametric
+public import Zcash.Snark.Verifier.GroupingRef
+public import Zcash.Snark.Fingerprint.Match
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Arithmetic
+public meta import Zcash.Arithmetic.Msm
+public meta import Zcash.Arithmetic.FastMsm
+public meta import Zcash.Snark.Core
+public meta import Zcash.Snark.Core.ProofString
+public meta import Zcash.Snark.Core.Challenges
+public meta import Zcash.Snark.Core.Vesta
+public meta import Zcash.Snark.Fingerprint.SchwartzZippel
+public meta import Zcash.Snark.Verifier.Ipa
+public meta import Zcash.Snark.Verifier.Checks
+public meta import Zcash.Snark.Verifier.Queries
+public meta import Zcash.Snark.Verifier.Expressions
+public meta import Zcash.Snark.Verifier.Assemble
+public meta import Zcash.Snark.Verifier.Instances
+public meta import Zcash.Snark.Verifier.FiatShamir
+public meta import Zcash.Snark.Verifier.Deployed
+public meta import Zcash.Snark.Verifier.Parametric
+public meta import Zcash.Snark.Verifier.GroupingRef
+public meta import Zcash.Snark.Fingerprint.Match
+
+@[expose] public section
+
 -- The quantified random match — the sample space, the good event's enumerated denominator
 -- factors, and the rational-representation walk (`Fingerprint/SampleSpace`, `Fingerprint/
 -- Rational/`, `Fingerprint/Epsilon`) — is deliberately NOT re-exported, for the same reason

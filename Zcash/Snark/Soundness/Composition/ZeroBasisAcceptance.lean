@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Main
-import Zcash.Snark.Soundness.AGM.Adapter
-import Zcash.Common.DiscreteLogRelation
+module
+
+public import Zcash.Snark.Soundness.Main
+public import Zcash.Snark.Soundness.AGM.Adapter
+public import Zcash.Common.DiscreteLogRelation
+
+@[expose] public section
 
 /-!
 # Acceptance at the zero basis, structurally

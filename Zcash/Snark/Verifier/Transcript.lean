@@ -1,8 +1,12 @@
-import CompElliptic.Encodings.Pasta
-import Mathlib.Data.Nat.Digits.Lemmas
-import Zcash.Common.Hash.Blake2b
-import Zcash.Snark.Core.Vesta
-import Zcash.Snark.Verifier.FiatShamir
+module
+
+public import CompElliptic.Encodings.Pasta
+public import Mathlib.Data.Nat.Digits.Lemmas
+public import Zcash.Common.Hash.Blake2b
+public import Zcash.Snark.Core.Vesta
+public import Zcash.Snark.Verifier.FiatShamir
+
+@[expose] public section
 
 /-!
 # Halo2's transcript byte layer

@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Multiopen.ValueCheckDeployed
+module
+
+public import Zcash.Snark.Soundness.Multiopen.ValueCheckDeployed
+
+@[expose] public section
 
 /-!
 # Deployed multiopen algebra
@@ -207,7 +211,7 @@ theorem deployedSetsForEval_reverse_getD_u [DecidableEq G] [Inhabited G] {shape 
     simp only [deployedSetsForEval, deployedX4Pairs, List.getElem_map, List.getElem_zip]
   -- reduce `x4BatchEvals ⟨k⟩` (k < count) and both reverses to forward `getD (count−1−k)`
   rw [x4BatchEvals]
-  simp only [hk, if_true]
+  simp only [hk, ite_true]
   rw [List.getD_eq_getElem?_getD (l := (deployedSetsForEval vk instanceCommitment ps ch).reverse),
       List.getElem?_reverse (by rw [hlenS]; exact hk), hlenS,
       ← List.getD_eq_getElem?_getD,
@@ -249,7 +253,7 @@ theorem lagrangePoly_natDegree_le {points evals : List Fp}
     (hnode : Function.Injective (fun i : Fin points.length => points[i])) :
     (lagrangePoly points evals).natDegree ≤ points.length := by
   rcases Nat.eq_zero_or_pos points.length with h0 | hpos
-  · haveI : IsEmpty (Fin points.length) := by rw [h0]; exact Fin.isEmpty
+  · have : IsEmpty (Fin points.length) := by rw [h0]; exact Fin.isEmpty
     rw [natDegree_toPoly, toPoly_lagrangePoly, Finset.univ_eq_empty,
       Lagrange.interpolate_empty, Polynomial.natDegree_zero]
     exact Nat.zero_le _
@@ -406,7 +410,7 @@ theorem rotatedFeed_eval {n : ℕ} (omega : Fp) (layout : List (ℕ × ℤ))
     (col : Fin n → CPoly) {j : ℕ} (hj : j < n) (x : Fp) :
     (rotatedFeed omega layout col j).eval x
       = (col ⟨j, hj⟩).eval (rotateOmega omega x (layout.getD j (0, 0)).2) := by
-  simp only [rotatedFeed, dif_pos hj, eval_comp, eval_mul, eval_C, eval_X, rotateOmega]
+  simp only [rotatedFeed, dite_eq_left hj, eval_comp, eval_mul, eval_C, eval_X, rotateOmega]
   exact congrArg (fun t => (col ⟨j, hj⟩).eval t)
     (_root_.mul_comm (omega ^ (layout.getD j (0, 0)).2) x)
 
@@ -414,7 +418,7 @@ theorem rotatedFeed_eval {n : ℕ} (omega : Fp) (layout : List (ℕ × ℤ))
 theorem rotatedFeed_eval_of_ge {n : ℕ} (omega : Fp) (layout : List (ℕ × ℤ))
     (col : Fin n → CPoly) {j : ℕ} (hj : n ≤ j) (x : Fp) :
     (rotatedFeed omega layout col j).eval x = 0 := by
-  simp only [rotatedFeed, dif_neg (Nat.not_lt.mpr hj), eval_zero]
+  simp only [rotatedFeed, dite_eq_right (Nat.not_lt.mpr hj), eval_zero]
 
 
 

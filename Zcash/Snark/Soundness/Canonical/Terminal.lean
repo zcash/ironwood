@@ -1,7 +1,11 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
-import Zcash.Snark.Soundness.Constraint.VanishingSlotFold
-import Zcash.Snark.Verifier.FieldSupport
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
+public import Zcash.Snark.Soundness.Constraint.VanishingSlotFold
+public import Zcash.Snark.Verifier.FieldSupport
+
+@[expose] public section
 
 /-!
 # Canonical decoded-model constraint terminal
@@ -153,7 +157,7 @@ facts.
 The fixed, advice, and instance feed equations are all reconstructed from the
 same opening family; they are not independent terminal premises.
 -/
-def ofOpenings
+theorem ofOpenings
     {shape : Shape}
     [FieldDomainParams Fp]
     {urs : URS G} {hk : shape.k = urs.k}

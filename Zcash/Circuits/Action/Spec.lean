@@ -1,5 +1,9 @@
-import Zcash.Circuits.Action.PublicInput
-import Zcash.Circuits.Action.RealBases
+module
+
+public import Zcash.Circuits.Action.PublicInput
+public import Zcash.Circuits.Action.RealBases
+
+@[expose] public section
 
 /-!
 # The Orchard Action specification

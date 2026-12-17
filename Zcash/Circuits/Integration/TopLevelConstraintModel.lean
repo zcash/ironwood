@@ -1,7 +1,11 @@
-import Zcash.Snark.Keygen.Pipeline
-import Zcash.Snark.Soundness.Canonical.ConstraintModel
-import Zcash.Circuits.Integration.PermutationCompiler
-import Zcash.Circuits.Integration.Assignment
+module
+
+public import Zcash.Snark.Keygen.Pipeline
+public import Zcash.Snark.Soundness.Canonical.ConstraintModel
+public import Zcash.Circuits.Integration.PermutationCompiler
+public import Zcash.Circuits.Integration.Assignment
+
+@[expose] public section
 
 /-!
 # Circuit-derived canonical constraint models
@@ -181,12 +185,12 @@ theorem resolverPermutationDomain
       (top.constraintModel pp urs ch poly).lLast
       (top.constraintModel pp urs ch poly).lBlind
       top.n (top.usableRowsAt top.domainExponent) := by
-  simpa only [top.toVerifierKey_n,
-    top.toVerifierKey_blindingFactors,
-    top.usableRowsAt_domainExponent] using
-    ResolverPermutationDomain.ofCanonicalConstraintModel
-      (top.toVerifierKey urs) ch poly
-      (top.toVerifierKey_blindingFactors_lt_n urs)
+  have h := ResolverPermutationDomain.ofCanonicalConstraintModel (numProofs := pp.numProofs)
+    (top.toVerifierKey urs) ch poly
+    (top.toVerifierKey_blindingFactors_lt_n urs)
+  simp only [top.toVerifierKey_n, top.toVerifierKey_blindingFactors] at h
+  rw [top.usableRowsAt_domainExponent]
+  exact h
 
 /-- Assemble a semantic permutation cycle from a circuit-derived keygen
 permutation while keeping circuit-owned domain and chunk constants in their

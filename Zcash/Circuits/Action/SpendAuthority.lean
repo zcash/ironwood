@@ -1,10 +1,14 @@
-import Clean.Halo2
-import Clean.Halo2.Subcircuit
-import Clean.Utils.Tactics.ProvableStructDeriving
-import Zcash.Circuits.Ecc.Basic
-import Zcash.Circuits.Ecc.Add
-import Zcash.Circuits.Ecc.MulFixed.FullWidth
-import Clean.Halo2.CircuitTypeDeriving
+module
+
+public import Clean.Halo2
+public import Clean.Halo2.Subcircuit
+public import Clean.Utils.Tactics.ProvableStructDeriving
+public import Zcash.Circuits.Ecc.Basic
+public import Zcash.Circuits.Ecc.Add
+public import Zcash.Circuits.Ecc.MulFixed.FullWidth
+public import Clean.Halo2.CircuitTypeDeriving
+
+@[expose] public section
 
 /-!
 # Orchard-protocol spend authority
@@ -30,12 +34,12 @@ namespace Zcash.Circuits.Action.SpendAuthority
 open Halo2
 open Ecc.MulFixed (FixedBase)
 
-/-- The input of the spend-authority block: the randomizer's nat-valued reading program
+/-- The input of the spend-authority block: the randomizer's limb-valued reading program
 `alpha` (a prover hint — Rust `Value<pallas::Scalar>`; the `FullWidth` child derives its
 85 window witnesses from it, and the scalar is the extraction data) and the
 already-assigned authorizing key point `ak_P`. -/
 structure Input (F : Type) where
-  alpha : UnconstrainedNat F
+  alpha : UnconstrainedLimbs 4 F
   akP : Point F
 deriving CircuitType
 
@@ -57,6 +61,9 @@ def keygenRequirements (G : FixedBase) : KeygenRequirements Fp
         cfg.1.superConfig.addConfig.yQR] : List AnyColumn)
   inputCells _ _ input :=
     [input.akP.x.cell, input.akP.y.cell]
+  readCells _ _ input :=
+    ((Ecc.MulFixed.FullWidth.scalarWindows input.alpha).toList.flatMap
+      (Witgen.valueBuilderReads (value := field))).map (·.cell)
 
 def synthesisSummary
     (cfg : Ecc.MulFixed.FullWidth.Config × Ecc.Add.Config) :
@@ -83,7 +90,7 @@ theorem synthesisSummary_instanceRowExtent_eq
     (synthesisSummary cfg).instanceRowExtent = 0 := by
   simp only [synthesisSummary, synthesis_summary_norm]
 
-theorem synthesize_copyCellsAssignedFrom
+theorem synthesize_consumedCellsAssignedFrom
     (G : FixedBase)
     (cfg : Ecc.MulFixed.FullWidth.Config × Ecc.Add.Config)
     (input : Var Input Fp) (self : RegionIndex)
@@ -93,40 +100,52 @@ theorem synthesize_copyCellsAssignedFrom
         let alphaCommitment ←
           (Ecc.MulFixed.FullWidth.circuit G).call cfg.1 input.alpha
         Ecc.Add.addFormal.call cfg.2 { p := alphaCommitment, q := input.akP })
-      |>.operations self).CopyCellsAssignedFrom self
-        [input.akP.x.cell, input.akP.y.cell] := by
+      |>.operations self).AssignedFrom RegionOperation.Consumes self
+        ([input.akP.x.cell, input.akP.y.cell] ++
+          ((Ecc.MulFixed.FullWidth.scalarWindows input.alpha).toList.flatMap
+            (Witgen.valueBuilderReads (value := field))).map AssignedCell.cell) := by
+  let initial := [input.akP.x.cell, input.akP.y.cell] ++
+    ((Ecc.MulFixed.FullWidth.scalarWindows input.alpha).toList.flatMap
+      (Witgen.valueBuilderReads (value := field))).map AssignedCell.cell
   let fullWidthOps := ((Ecc.MulFixed.FullWidth.circuit G).call
     cfg.1 input.alpha).operations self
   let fullWidthOutput := (Ecc.MulFixed.FullWidth.circuit G).output
     cfg.1 input.alpha self
-  have hfullWidth : fullWidthOps.CopyCellsAssignedFrom self
-      [input.akP.x.cell, input.akP.y.cell] := by
-    apply (Ecc.MulFixed.FullWidth.circuit G).call_copyCellsAssignedFrom
+  have hfullWidth : fullWidthOps.AssignedFrom RegionOperation.Consumes self initial := by
+    apply (Ecc.MulFixed.FullWidth.circuit G).call_consumedCellsAssignedFrom
       cfg.1 configuredFullWidth input.alpha self
     intro cell hcell
-    rw [Ecc.MulFixed.FullWidth.circuit_inputCells_eq] at hcell
-    contradiction
+    simp only [FormalCircuit.Configured.inputCells, FormalCircuit.Configured.readCells,
+      FormalCircuit.Configured.readRelativeCellsAt, Ecc.MulFixed.FullWidth.circuit,
+      FormalCircuit.keygenRequirements, ElaboratedCircuit.keygenRequirements,
+      KeygenRequirements.readRelativeCellsAt, List.nil_append, List.map_nil,
+      List.append_nil] at hcell
+    exact List.mem_append_right _ hcell
   have houtput := Ecc.MulFixed.FullWidth.circuit_call_output_cells_assigned
     G cfg.1 input.alpha self
   have hadd : ((Ecc.Add.addFormal.call cfg.2
       { p := fullWidthOutput, q := input.akP }).operations (self + 2))
-      |>.CopyCellsAssignedFrom (self + 2)
-        ([input.akP.x.cell, input.akP.y.cell] ++
-          fullWidthOps.assignedCellsFrom self) := by
-    apply Ecc.Add.addFormal.call_copyCellsAssignedFrom
+      |>.AssignedFrom RegionOperation.Consumes (self + 2)
+        (initial ++ fullWidthOps.assignedCellsFrom self) := by
+    apply Ecc.Add.addFormal.call_consumedCellsAssignedFrom
       cfg.2 configuredAdd { p := fullWidthOutput, q := input.akP } (self + 2)
     intro cell hcell
-    rw [Ecc.Add.addFormal_inputCells] at hcell
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hcell
+    simp only [FormalCircuit.Configured.inputCells, FormalCircuit.Configured.readCells,
+      FormalCircuit.Configured.readRelativeCellsAt, Ecc.Add.addFormal,
+      FormalRegionCircuit.toFormal, Ecc.Add.add, Ecc.Add.addElaborated,
+      FormalCircuit.keygenRequirements, ElaboratedCircuit.keygenRequirements,
+      ElaboratedRegionCircuit.keygenRequirements,
+      KeygenRequirements.readRelativeCellsAt, List.map_nil, List.append_nil,
+      List.mem_cons, List.not_mem_nil, or_false] at hcell
     rcases hcell with rfl | rfl | rfl | rfl
     · exact List.mem_append_right _ houtput.1
     · exact List.mem_append_right _ houtput.2
-    · simp
-    · simp
+    · exact List.mem_append_left _ (List.mem_append_left _ (by simp))
+    · exact List.mem_append_left _ (List.mem_append_left _ (by simp))
   have hall := hfullWidth.append (by
-    simpa only [fullWidthOps, FormalCircuit.call_regionCount', Nat.add_zero] using hadd)
+    simpa only [fullWidthOps, FormalCircuit.call_regionCount', Ecc.MulFixed.FullWidth.circuit_regionCount, Nat.add_zero] using hadd)
   simpa only [Circuit.operations_bind, Circuit.operations_pure,
-    FormalCircuit.call_regionCount', FormalCircuit.output_call',
+    FormalCircuit.call_regionCount', Ecc.MulFixed.FullWidth.circuit_regionCount, FormalCircuit.output_call',
     FormalCircuit.nextRegionIndex_call', Nat.add_zero, fullWidthOps,
     fullWidthOutput] using hall
 
@@ -150,14 +169,37 @@ def circuit (G : FixedBase) : FormalCircuit Fp
   elaborated :=
     { keygenRequirements := keygenRequirements G
       registered := by
-        intro cfg counts hconfig input self
-        simp only [Circuit.operations_bind, Circuit.operations_pure,
-          Operations.KeygenRegistered.append, circuit_norm]
-        constructor
-        · apply (Ecc.MulFixed.FullWidth.circuit G).call_keygenRegistered
-            cfg.1 hconfig.1 input.alpha self <;> keygen_registration
-        · apply Ecc.Add.addFormal.call_keygenRegistered
-            cfg.2 hconfig.2 _ (self + 2) <;> keygen_registration
+          intro cfg counts hconfig input self
+          simp only [Circuit.operations_bind,
+            Operations.KeygenRegistered.append, FormalCircuit.call_regionCount',
+            Ecc.MulFixed.FullWidth.circuit_regionCount, circuit_norm]
+          constructor
+          · apply (Ecc.MulFixed.FullWidth.circuit G).call_keygenRegistered
+                cfg.1 hconfig.1 input.alpha self
+            · intro gate h
+              simp only [keygenRequirements, Configure.delta_pure, List.append_nil, List.mem_append]
+              exact Or.inl h
+            · intro argument h
+              simp only [keygenRequirements, Configure.delta_pure, List.append_nil, List.mem_append]
+              exact Or.inl h
+            · intro column h
+              simp only [keygenRequirements, List.mem_append]
+              exact Or.inl (Or.inl h)
+            · keygen_registration
+            · keygen_registration
+          · apply Ecc.Add.addFormal.call_keygenRegistered
+                cfg.2 hconfig.2 _ (self + 2)
+            · intro gate h
+              simp only [keygenRequirements, Configure.delta_pure, List.append_nil, List.mem_append]
+              exact Or.inr h
+            · intro argument h
+              simp only [keygenRequirements, Configure.delta_pure, List.append_nil, List.mem_append]
+              exact Or.inr h
+            · intro column h
+              simp only [keygenRequirements, List.mem_append]
+              exact Or.inl (Or.inr h)
+            · keygen_registration
+            · keygen_registration
       lookupSelectorsAnchoredBy_of_registered := by
         intro cfg counts hconfig input self anchor _ hregistered
         have hlookups :
@@ -172,15 +214,28 @@ def circuit (G : FixedBase) : FormalCircuit Fp
       lookupSelectorAssignmentsAgree_of_registered := by
         intro cfg counts hconfig input self program operations _hregistered
         simp only [operations, program, Configure.output_pure,
-          Circuit.operations_bind, Circuit.operations_pure,
+          Circuit.operations_bind,
           FormalCircuit.output_call', FormalCircuit.nextRegionIndex_call',
-          FormalCircuit.call_regionCount',
-          Ecc.MulFixed.FullWidth.circuit_regionCount,
+          FormalCircuit.call_regionCount', Ecc.MulFixed.FullWidth.circuit_regionCount,
           keygen_norm, keygen_spine]
-      copyCellsAssigned := by
+      adviceColumnRequirements cfg :=
+        (Ecc.MulFixed.FullWidth.circuit G).elaborated.adviceColumnRequirements cfg.1 ∧
+        Ecc.Add.addFormal.elaborated.adviceColumnRequirements cfg.2
+      consumedCellsAssigned := by
         intro cfg _ hconfig input self
-        simpa only [keygen_norm, keygen_spine, circuit_norm] using
-          synthesize_copyCellsAssignedFrom G cfg input self hconfig.1 hconfig.2
+        simpa only [keygen_norm, keygen_spine, circuit_norm, Operations.ConsumedCellsAssigned,
+          KeygenRequirements.readRelativeCellsAt, List.map_nil, List.append_nil] using
+          synthesize_consumedCellsAssignedFrom G cfg input self hconfig.1 hconfig.2
+      adviceWritesConsistent := by
+        intro cfg _ hconfig hadvice input self
+        rcases hadvice with ⟨hfwAdv, haddAdv⟩
+        simp only [Configure.output_pure, Circuit.operations_bind,
+          Operations.adviceWritesConsistentFrom_append, FormalCircuit.call_regionCount',
+          Ecc.MulFixed.FullWidth.circuit_regionCount, circuit_norm]
+        exact ⟨(Ecc.MulFixed.FullWidth.circuit G).call_adviceWritesConsistent cfg.1
+            hconfig.1 hfwAdv input.alpha self,
+          Ecc.Add.addFormal.call_adviceWritesConsistent cfg.2
+            hconfig.2 haddAdv _ (self + 2)⟩
       fixedWritesLawful := by
         intro cfg counts hconfig input self
         apply Operations.FixedWritesLawful.ofRegionAssignmentsAgree
@@ -197,7 +252,7 @@ def circuit (G : FixedBase) : FormalCircuit Fp
                   (self + 2))
         · simp only [circuit_norm, synthesis_summary_norm]
       lookupActivationsWellFormed cfg input self := by
-        simp only [Circuit.operations_bind, Circuit.operations_pure,
+        simp only [Circuit.operations_bind,
           Operations.LookupActivationsWellFormed, List.forall_append,
           circuit_norm]
         exact ⟨(Ecc.MulFixed.FullWidth.circuit G)
@@ -213,9 +268,9 @@ def circuit (G : FixedBase) : FormalCircuit Fp
         simp only [synthesisSummary, circuit_norm, synthesis_summary_norm]
       output_eq := by
         intro cfg input i
-        simp only [Circuit.output_bind, Circuit.output_pure,
+        simp only [Circuit.output_bind,
           FormalCircuit.output_call', FormalCircuit.nextRegionIndex_call',
-          FormalCircuit.call_regionCount', circuit_norm,
+          FormalCircuit.call_regionCount', Ecc.MulFixed.FullWidth.circuit_regionCount, circuit_norm,
           Ecc.Add.addFormal_output_cells] }
 
   EnvAssumptions := fun (fcfg, _) env =>
@@ -234,11 +289,13 @@ def circuit (G : FixedBase) : FormalCircuit Fp
   soundness := by
     circuit_proof_start2 [Ecc.MulFixed.FullWidth.circuit, Ecc.Add.addFormal]
     have hAl := alphaCommitment_spec env_assumptions
-    have hAddS := rk_spec ⟨by rw [hAl]; exact G.smul_valid _, assumptions⟩
-    rw [Ecc.Add.addFormal_output_cells] at rk_eq
+    have hAddS := out_spec ⟨by rw [hAl]; exact G.smul_valid _, assumptions⟩
     have hrk : ({ x := output_x, y := output_y } : Point Fp) =
-        eval (⟨place, env⟩ : Placed Environment Fp) rk := by
-      rw [← rk_eq]
+        eval (⟨place, env⟩ : Placed Environment Fp)
+          (Ecc.Add.addFormal.output cfg
+            { p := alphaCommitment, q := { x := input_var_akP_x, y := input_var_akP_y } }
+            (i₀ + 2)) := by
+      rw [Ecc.Add.addFormal_output_cells]
       simp only [Point.eval_eq, circuit_norm]
       simp_all
     rw [hrk, hAddS.2, hAl]
@@ -272,13 +329,12 @@ theorem circuit_call_output_cells_assigned
     config.1 input.alpha region
   have hadd := Ecc.Add.addFormal_call_output_cells_assigned config.2
     { p := product, q := input.akP } (region + 2)
-  simp only [circuit, Circuit.operations_bind, Circuit.operations_pure,
+  simp only [circuit, Circuit.operations_bind,
     FormalCircuit.output_call', FormalCircuit.nextRegionIndex_call',
-    FormalCircuit.call_regionCount', Operations.assignedCellsFrom_append,
-    Ecc.MulFixed.FullWidth.circuit_regionCount, Ecc.Add.addFormal_output_cells,
-    List.mem_append, AssignedCell.of_cell, Nat.add_assoc,
+    FormalCircuit.call_regionCount', Ecc.MulFixed.FullWidth.circuit_regionCount, Operations.assignedCellsFrom_append, Ecc.Add.addFormal_output_cells,
+    List.mem_append, AssignedCell.of_cell,
     product] at hadd ⊢
-  exact ⟨Or.inr (Or.inl hadd.1), Or.inr (Or.inl hadd.2)⟩
+  exact ⟨Or.inr hadd.1, Or.inr hadd.2⟩
 
 @[synthesis_summary_norm]
 theorem circuit_synthesisSummary_eq (G : FixedBase)

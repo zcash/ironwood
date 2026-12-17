@@ -1,7 +1,11 @@
-import Zcash.Snark.Keygen.Certificate
-import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
-import Zcash.Snark.Fixtures.PostNu63Random
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Snark.Keygen.Certificate
+public import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
+public import Zcash.Snark.Fixtures.PostNu63Random
+public import Mathlib.Util.AssertNoSorry
+
+@[expose] public section
 
 /-!
 # The random two-action verifying key, certified derived

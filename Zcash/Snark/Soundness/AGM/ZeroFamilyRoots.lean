@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.ZeroFamily
+module
+
+public import Zcash.Snark.Soundness.AGM.ZeroFamily
+
+@[expose] public section
 
 /-!
 # The zero family's deployed root layer
@@ -18,8 +22,6 @@ namespace Zcash.Snark
 open Zcash.Common
 
 open Zcash.Arithmetic (Msm)
-
-local instance vestaInhabitedZeroFamilyRoots : Inhabited VestaG := ⟨0⟩
 
 variable {shape : Shape}
 
@@ -338,12 +340,12 @@ theorem deployedX1AllRootSet_of_zeroCols
             (((deployedSetsForEval vk ic ps ch).getD (i : ℕ) ([], [], 0)).1.getD idx 0))} := by
   unfold deployedX1AllRootSet
   ext x
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   refine exists_congr fun i => ?_
   unfold deployedX1RootSet
   by_cases hi : (i : ℕ) < deployedX4PairCount vk ic ps ch
-  · rw [dif_pos hi]
-    simp only [Set.mem_setOf_eq, Finset.mem_univ, true_and]
+  · rw [dite_eq_left hi]
+    simp only [Set.mem_ofPred_eq, Finset.mem_univ, true_and]
     constructor
     · rintro ⟨idx, hidx⟩
       refine ⟨hi, (idx : ℕ), idx.isLt, ?_⟩
@@ -357,7 +359,7 @@ theorem deployedX1AllRootSet_of_zeroCols
       rw [hx1 (i : ℕ) hi]
       rw [List.getD_eq_getElem _ _ hidx0] at hidx
       exact hidx
-  · rw [dif_neg hi]
+  · rw [dite_eq_right hi]
     simp only [Set.mem_empty_iff_false, false_iff]
     rintro ⟨hi', -⟩
     exact hi hi'
@@ -731,7 +733,7 @@ theorem zeroX1RootSet_blind :
   have hq := fun i : ℕ => deployedSetQueries_x1_blind vkS ch v i
   have hpts := fun i : ℕ => deployedSetsForEval_fst_x1_blind vkS ch v i
   ext x
-  simp only [zeroX1RootSet, Set.mem_setOf_eq]
+  simp only [zeroX1RootSet, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨i, hi, idx, hidx, hx⟩
     rw [hcount] at hi

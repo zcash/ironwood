@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementTerminal
-import Zcash.Snark.Verifier.KeyDigest
-import Zcash.Snark.Verifier.ProofBytes
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementTerminal
+public import Zcash.Snark.Verifier.KeyDigest
+public import Zcash.Snark.Verifier.ProofBytes
+
+@[expose] public section
 
 /-!
 # Byte acceptance for the adaptive Action family
@@ -16,8 +20,6 @@ namespace Zcash.Snark
 open Halo2 Keygen
 open Zcash.Circuits
 open Zcash.Circuits.Action
-
-local instance byteAcceptanceVestaInhabited : Inhabited VestaG := ⟨0⟩
 
 /-- The exact Action public-instance columns selected by an adaptive-statement output. -/
 def adaptiveActionStatementRawInstances (pp : ProofParams)
@@ -163,7 +165,7 @@ theorem ComputedAdaptiveActionStatementFSFamily.runRecord_halo2Coins
       preIpaLen (AdaptiveActionStatementShape pp)
           (adaptiveStatementInitLength (AdaptiveActionStatementShape pp)) 10 +
         3 * (AdaptiveActionStatementShape pp).k at hpre
-    rw [dif_pos hpre]
+    rw [dite_eq_left hpre]
     rfl
   · funext j
     simp only [extendO]
@@ -178,7 +180,7 @@ theorem ComputedAdaptiveActionStatementFSFamily.runRecord_halo2Coins
       preIpaLen (AdaptiveActionStatementShape pp)
           (adaptiveStatementInitLength (AdaptiveActionStatementShape pp)) 10 +
         3 * (AdaptiveActionStatementShape pp).k at hround
-    rw [dif_pos hround]
+    rw [dite_eq_left hround]
     rfl
 
 /-- Lean byte acceptance specialized to the exact raw statement and typed algebraic proof selected

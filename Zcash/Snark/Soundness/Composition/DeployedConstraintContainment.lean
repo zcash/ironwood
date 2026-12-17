@@ -1,8 +1,12 @@
-import Zcash.Snark.Soundness.AGM.OnlineConstraint
-import Zcash.Snark.Soundness.Composition.DeployedRootContainment
-import Zcash.Snark.Verifier.FieldSupport
-import Zcash.Snark.Verifier.WellFormed
-import Zcash.Arithmetic.Domain
+module
+
+public import Zcash.Snark.Soundness.AGM.OnlineConstraint
+public import Zcash.Snark.Soundness.Composition.DeployedRootContainment
+public import Zcash.Snark.Verifier.FieldSupport
+public import Zcash.Snark.Verifier.WellFormed
+public import Zcash.Arithmetic.Domain
+
+@[expose] public section
 
 /-!
 # Composite constraint bound for the rewind-free AGM path
@@ -23,8 +27,6 @@ open ComputedDeployedRootFSFamily
 open scoped ENNReal
 
 variable {shape : Shape}
-
-local instance vestaInhabitedDeployedConstraintContainment : Inhabited VestaG := ⟨0⟩
 
 /-- **The total pre-`x` constraint difference**: built from the run's own pre-`x`
 representation source over the family's retained list.  It mentions no root witness, batch
@@ -71,7 +73,7 @@ def deployedConstraintOutcomeOfRoot
       (family.vk basis) (family.instanceCommitment basis) pnu.1.proof.1
       (chRecord (wrappedPreIpaReads pnu) (runRounds family.toFamily basis coins)) := by
     simpa [pnu, deployedRootRunOutput, wrappedAdversary_run_fst,
-      wrappedPreIpaReads_run] using hdeployed
+      wrappedPreIpaReads_run, runProof, runRecord] using hdeployed
   let checks := DeployedConstraintChecks.of_accepts_chRecord
     (ursOfAugmentedBasis shape.k basis) rfl (family.vk basis)
     (family.instanceCommitment basis) pnu.1.proof.1 (wrappedPreIpaReads pnu)
@@ -112,7 +114,7 @@ theorem deployedConstraintOutcomeOfRoot_relation_eq_online
       (family.vk basis) (family.instanceCommitment basis) pnu.1.proof.1
       (chRecord (wrappedPreIpaReads pnu) (runRounds family.toFamily basis coins)) := by
     simpa [pnu, deployedRootRunOutput, wrappedAdversary_run_fst,
-      wrappedPreIpaReads_run] using hdeployed
+      wrappedPreIpaReads_run, runProof, runRecord] using hdeployed
   let checks := DeployedConstraintChecks.of_accepts_chRecord
     (ursOfAugmentedBasis shape.k basis) rfl (family.vk basis)
     (family.instanceCommitment basis) pnu.1.proof.1 (wrappedPreIpaReads pnu)
@@ -199,7 +201,7 @@ theorem deployedConstraintXPinning_of_prefixDetermined
   intro basis O v
   apply hcausal basis _ O
   intro t ht
-  rw [Function.update_apply, if_neg]
+  rw [Function.update_apply, ite_eq_right]
   intro hEq
   have hlen : (algebraicFullPrefixesPre family.init
       ((family.adversary basis).run O) 4).val.length =
@@ -294,7 +296,7 @@ bound and is unchanged when the run's own `x` answer is reprogrammed.  It may co
 structure DeployedConstraintXSqueezeSchedule (family : ComputedDeployedRootFSFamily shape)
     (epsilonX : ENNReal) where
   measure_le : forall basis O,
-    (PMF.uniformOfFintype Fp).toOuterMeasure
+    (uniformPMF Fp).toOuterMeasure
       (deployedConstraintXBadSet family basis O) <= epsilonX
   pinned : DeployedConstraintXPinning family
 
@@ -322,8 +324,8 @@ theorem deployedConstraintBadX_subset_landing
   change coins (algebraicFullPrefixesPre family.init
       ((family.adversary basis).run coins) 4) ∈
     deployedConstraintXBadSet family basis coins
-  simpa [deployedConstraintBadXEvent, deployedRootRunOutput, wrappedPreIpaRecord, chRecord,
-    wrappedPreIpaReads_run, runReads, runProof] using hx
+  simpa [deployedConstraintBadXEvent, deployedConstraintXBadSet, deployedRootRunOutput,
+    wrappedPreIpaRecord, chRecord, wrappedPreIpaReads_run, runReads, runProof] using hx
 
 /-- The exact constraint bad-root event has the direct additive cost `(Q + 1) * epsilonX`.
 There is no multiopen rewind, continuation threshold, or fourth-root loss. -/
@@ -333,7 +335,7 @@ theorem deployedConstraintBadX_prob_le
     (family : ComputedDeployedRootFSFamily shape) {epsilonX : ENNReal}
     (schedule : DeployedConstraintXSqueezeSchedule family epsilonX) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+      (uniformPMF family.toFamily.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           deployedConstraintBadXEvent family)
       <= (family.Q + 1 : Nat) * epsilonX := by
@@ -345,10 +347,10 @@ theorem deployedConstraintBadX_prob_le
           (orchardGeneratorROBasis query setup, coins) ∈
             deployedConstraintBadXEvent family}) x.1} := by
     ext p
-    simp only [Set.mem_preimage, Set.mem_setOf_eq]
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq]
   rw [hset]
   refine independentProductPMF_fiber_bound (orchardGeneratorROSetup query)
-    (PMF.uniformOfFintype family.toFamily.Coins)
+    (uniformPMF family.toFamily.Coins)
     (fun setup => {coins : family.toFamily.Coins |
       (orchardGeneratorROBasis query setup, coins) ∈
         deployedConstraintBadXEvent family}) ?_
@@ -415,29 +417,29 @@ theorem snarkConstraintsSemanticDeployed_prob_le_of_compressed_bound
     (hsemantic : DeployedConstraintSemanticUpgradeContained family
       compressedDecoded semanticDecoded badY badBeta badGamma badTheta)
     (hcompressed : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+      (uniformPMF family.toFamily.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           snarkExtractionFailureEventDeployed family.toFamily compressedDecoded)
       <= compressedBound)
     (hY : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+      (uniformPMF family.toFamily.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badY) <= yBound)
     (hBeta : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+      (uniformPMF family.toFamily.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badBeta) <= betaBound)
     (hGamma : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+      (uniformPMF family.toFamily.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badGamma) <= gammaBound)
     (hTheta : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+      (uniformPMF family.toFamily.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badTheta) <= thetaBound) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+      (uniformPMF family.toFamily.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           snarkExtractionFailureEventDeployed family.toFamily semanticDecoded)
       <= compressedBound + (yBound + (betaBound + (gammaBound + thetaBound))) := by
   let mu := (independentProductPMF (orchardGeneratorROSetup query)
-    (PMF.uniformOfFintype family.toFamily.Coins)).toOuterMeasure
+    (uniformPMF family.toFamily.Coins)).toOuterMeasure
   let basisCoins : ((↥(Set.range query) -> VestaG) × family.toFamily.Coins) ->
       ((AugmentedIndex (2 ^ shape.k) -> VestaG) × family.toFamily.Coins) :=
     fun p => (orchardGeneratorROBasis query p.1, p.2)

@@ -1,8 +1,19 @@
-import Clean.Halo2.Keygen
-import Zcash.Circuits.Fixtures.ActionSelMap
-import Zcash.Circuits.Fixtures.Json
-import Zcash.Circuits.Specs.SinsemillaGenerators
-import Zcash.Circuits.Action.Circuit
+module
+
+public import Clean.Halo2.Keygen
+public import Zcash.Circuits.Fixtures.ActionSelMap
+public import Zcash.Circuits.Fixtures.Json
+public import Zcash.Circuits.Specs.SinsemillaGenerators
+public import Zcash.Circuits.Action.Circuit
+
+-- `#eval` below executes compiled code from these modules.
+public meta import Clean.Halo2.Keygen
+public meta import Zcash.Circuits.Fixtures.ActionSelMap
+public meta import Zcash.Circuits.Fixtures.Json
+public meta import Zcash.Circuits.Specs.SinsemillaGenerators
+public meta import Zcash.Circuits.Action.Circuit
+
+@[expose] public section
 
 /-!
 # VK-match test: the full Orchard Action circuit `configure`

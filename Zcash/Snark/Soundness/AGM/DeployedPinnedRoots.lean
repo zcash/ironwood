@@ -1,9 +1,13 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.AGM.DeployedRootDecode
-import Zcash.Snark.Soundness.AGM.OnlineMembers
-import Zcash.Snark.Soundness.AGM.ShiftRecovery
-import Zcash.Snark.Soundness.Composition.DeployedRuntime
-import Zcash.Snark.Soundness.FiatShamir.PinnedRoots
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.AGM.DeployedRootDecode
+public import Zcash.Snark.Soundness.AGM.OnlineMembers
+public import Zcash.Snark.Soundness.AGM.ShiftRecovery
+public import Zcash.Snark.Soundness.Composition.DeployedRuntime
+public import Zcash.Snark.Soundness.FiatShamir.PinnedRoots
+
+@[expose] public section
 
 /-!
 # The deployed pinned AGM root family
@@ -24,8 +28,6 @@ open Zcash.Common
 open Zcash.Arithmetic (card_Fp scalarFieldOrder)
 open Classical
 open scoped ENNReal
-
-local instance vestaInhabitedDeployedPinnedRoots : Inhabited VestaG := ⟨0⟩
 
 variable {shape : Shape}
 
@@ -226,10 +228,10 @@ theorem deployedRootBad_measure_le (family : ComputedAlgebraicFSFamily shape)
     (O : BTranscript Fp VestaG
       (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp)
     (i : Fin 6) :
-    (PMF.uniformOfFintype Fp).toOuterMeasure
+    (uniformPMF Fp).toOuterMeasure
         (deployedRootBad family outcome basis pnu O i) <= deployedRootEventBudget shape i := by
   let actual := (wrappedAdversary family basis).run O
-  change (PMF.uniformOfFintype Fp).toOuterMeasure
+  change (uniformPMF Fp).toOuterMeasure
       (deployedRootBad family outcome basis actual O i) <= deployedRootEventBudget shape i
   cases hout : outcome basis O with
   | inl witness =>
@@ -329,7 +331,7 @@ theorem deployedRootSqueezeInvariance_of_prefixDetermined
   intro basis i O v
   apply hcausal basis i _ O
   intro t ht
-  rw [Function.update_apply, if_neg]
+  rw [Function.update_apply, ite_eq_right]
   intro hEq
   have hlen : (deployedRootPoint family
       ((wrappedAdversary family basis).run O) i).val.length =

@@ -1,4 +1,8 @@
-import Mathlib.Algebra.Group.Nat.Defs
+module
+
+public import Mathlib.Algebra.Group.Nat.Defs
+
+@[expose] public section
 
 /-!
 # The verifier group `E_q` and the uniform reference string

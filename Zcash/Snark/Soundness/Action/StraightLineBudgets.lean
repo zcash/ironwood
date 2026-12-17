@@ -1,9 +1,13 @@
-import Zcash.Snark.Soundness.Action.StraightLineEvent
-import Zcash.Snark.Soundness.StraightLine.Event
-import Zcash.Snark.Soundness.Composition.SequentialLift
-import Zcash.Snark.Soundness.Composition.ChallengeReads
-import Zcash.Snark.Soundness.Composition.SemanticChallengeRemainder
-import Zcash.Circuits.Integration.PermutationCompiler
+module
+
+public import Zcash.Snark.Soundness.Action.StraightLineEvent
+public import Zcash.Snark.Soundness.StraightLine.Event
+public import Zcash.Snark.Soundness.Composition.SequentialLift
+public import Zcash.Snark.Soundness.Composition.ChallengeReads
+public import Zcash.Snark.Soundness.Composition.SemanticChallengeRemainder
+public import Zcash.Circuits.Integration.PermutationCompiler
+
+@[expose] public section
 
 /-!
 # Pricing the Action semantic failure events from sequential cuts
@@ -88,8 +92,6 @@ open Zcash.Circuits.Action
 open Zcash.Arithmetic (scalarFieldOrder)
 open Classical MeasureTheory
 open scoped ENNReal
-
-local instance vestaInhabitedStraightLineActionBudgets : Inhabited VestaG := ⟨0⟩
 
 variable (pp : ProofParams)
   (family : ComputedStraightLineDeployedFSFamily (actionCircuit.shape.withProofParams pp))
@@ -178,11 +180,11 @@ theorem actionThetaFailure_probability_bound {T : Type*} [DecidableEq T]
           view ((cut.pre basis).run O) id)
     {epsilon : ENNReal}
     (hbad : ∀ (basis : AugmentedIndex actionCircuit.n → VestaG)
-      (s : cut.State), (PMF.uniformOfFintype Fp).toOuterMeasure
+      (s : cut.State), (uniformPMF Fp).toOuterMeasure
       ↑(TopLevelLookup.thetaBadSet actionCircuit pp
         (ursOfAugmentedBasis actionCircuit.domainExponent basis) (view s)) ≤ epsilon) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype (BTranscript Fp VestaG
+      (uniformPMF (BTranscript Fp VestaG
         (preIpaLen (actionCircuit.shape.withProofParams pp) family.init.length 10
           + 3 * actionCircuit.domainExponent) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
@@ -248,7 +250,7 @@ theorem actionBetaFailure_probability_bound {T : Type*} [DecidableEq T]
       thetaOf ((cut.pre basis).run O))
     {epsilon : ENNReal}
     (hbad : ∀ (basis : AugmentedIndex actionCircuit.n → VestaG)
-      (s : cut.State), (PMF.uniformOfFintype Fp).toOuterMeasure
+      (s : cut.State), (uniformPMF Fp).toOuterMeasure
       (↑(allResolverPermutationBetaBadSet pp.numProofs (vkAt basis) (view s)
         (actionCircuit.usableRowsAt actionCircuit.domainExponent)) ∪
         ↑(allResolverLookupBetaBadSet pp.numProofs (vkAt basis)
@@ -256,7 +258,7 @@ theorem actionBetaFailure_probability_bound {T : Type*} [DecidableEq T]
             (k := actionCircuit.domainExponent)) (view s)
           (actionCircuit.n - actionCircuit.blindingFactors - 2))) ≤ epsilon) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype (BTranscript Fp VestaG
+      (uniformPMF (BTranscript Fp VestaG
         (preIpaLen (actionCircuit.shape.withProofParams pp) family.init.length 10
           + 3 * actionCircuit.domainExponent) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
@@ -331,7 +333,7 @@ theorem actionGammaFailure_probability_bound {T : Type*} [DecidableEq T]
       betaOf ((cut.pre basis).run O))
     {epsilon : ENNReal}
     (hbad : ∀ (basis : AugmentedIndex actionCircuit.n → VestaG)
-      (s : cut.State), (PMF.uniformOfFintype Fp).toOuterMeasure
+      (s : cut.State), (uniformPMF Fp).toOuterMeasure
       (↑(allResolverPermutationGammaBadSet pp.numProofs (vkAt basis)
           (semanticChRecord (thetaOf s) (betaOf s)) (view s)
             (actionCircuit.usableRowsAt actionCircuit.domainExponent)) ∪
@@ -340,7 +342,7 @@ theorem actionGammaFailure_probability_bound {T : Type*} [DecidableEq T]
             (k := actionCircuit.domainExponent)) (view s)
           (actionCircuit.n - actionCircuit.blindingFactors - 2))) ≤ epsilon) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype (BTranscript Fp VestaG
+      (uniformPMF (BTranscript Fp VestaG
         (preIpaLen (actionCircuit.shape.withProofParams pp) family.init.length 10
           + 3 * actionCircuit.domainExponent) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
@@ -394,13 +396,13 @@ theorem actionXYFailureEvent_subset
   · have hin := not_not.mp hx
     rw [hmodelX basis O h, hy basis O, hvanishing basis O h, hprojX] at hin
     exact Set.mem_union_left _ (Finset.mem_coe.mpr (by
-      simpa only [actionCircuit.toVerifierKey_n] using hin))
+      exact hin))
   · rw [not_forall] at hy'
     obtain ⟨j, hj⟩ := hy'
     have hin := not_not.mp hj
     rw [hmodelY basis O h, hprojY] at hin
     exact Set.mem_union_right _ (Set.mem_iUnion.mpr ⟨j, Finset.mem_coe.mpr (by
-      simpa only [actionCircuit.toVerifierKey_n] using hin)⟩)
+      exact hin)⟩)
 
 /-- Probability bound for the fused `x`/`y` failure event: each half pays its own state-surface
 price. -/
@@ -425,7 +427,7 @@ theorem actionXYFailure_probability_bound {T : Type*} [DecidableEq T]
         vanishingOf ((cutX.pre basis).run O))
     {epsilonX epsilonY : ENNReal}
     (hbadX : ∀ (_basis : AugmentedIndex actionCircuit.n → VestaG)
-      (s : cutX.State), (PMF.uniformOfFintype Fp).toOuterMeasure
+      (s : cutX.State), (uniformPMF Fp).toOuterMeasure
       ↑(szBadSet (combineConstraints (modelX s).fixedCols (modelX s).adviceCols
         (modelX s).instanceCols (modelX s).gates (modelX s).sets (modelX s).chunks
         (modelX s).lookups (modelX s).beta (modelX s).gamma (modelX s).delta
@@ -433,11 +435,11 @@ theorem actionXYFailure_probability_bound {T : Type*} [DecidableEq T]
         (modelX s).lBlind -
         vanishingOf s * (X ^ actionCircuit.n - 1))) ≤ epsilonX)
     (hbadY : ∀ (_basis : AugmentedIndex actionCircuit.n → VestaG)
-      (s : cutY.State), (PMF.uniformOfFintype Fp).toOuterMeasure
+      (s : cutY.State), (uniformPMF Fp).toOuterMeasure
       (⋃ j, ↑(szBadSet (foldSplitWitness (modelY s).constraints actionCircuit.n j))) ≤
         epsilonY) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype (BTranscript Fp VestaG
+      (uniformPMF (BTranscript Fp VestaG
         (preIpaLen (actionCircuit.shape.withProofParams pp) family.init.length 10
           + 3 * actionCircuit.domainExponent) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
@@ -463,7 +465,7 @@ size. -/
 theorem actionThetaBadSet_probability_bound
     (basis : AugmentedIndex actionCircuit.n → VestaG)
     (poly : CommitmentId → CPoly) :
-    (PMF.uniformOfFintype Fp).toOuterMeasure
+    (uniformPMF Fp).toOuterMeasure
       ↑(TopLevelLookup.thetaBadSet actionCircuit pp
         (ursOfAugmentedBasis actionCircuit.domainExponent basis) poly) ≤
       (TopLevelLookup.thetaBudget actionCircuit pp : ℝ≥0∞) /
@@ -476,7 +478,7 @@ counts. -/
 theorem actionBetaBadSets_probability_bound
     (basis : AugmentedIndex actionCircuit.n → VestaG)
     (theta : Fp) (poly : CommitmentId → CPoly) :
-    (PMF.uniformOfFintype Fp).toOuterMeasure
+    (uniformPMF Fp).toOuterMeasure
       (↑(allResolverPermutationBetaBadSet pp.numProofs (vkAt basis) poly
         (actionCircuit.usableRowsAt actionCircuit.domainExponent)) ∪
         ↑(allResolverLookupBetaBadSet pp.numProofs (vkAt basis)
@@ -501,8 +503,7 @@ theorem actionBetaBadSets_probability_bound
       (allResolverPermutationBetaBadSet_measure_le pp.numProofs (vkAt basis) poly
         (actionCircuit.usableRowsAt actionCircuit.domainExponent))
       (by
-        simpa only [TopLevelCircuit.lookupCount] using
-          allResolverLookupBetaBadSet_measure_le pp.numProofs (vkAt basis)
+        exact allResolverLookupBetaBadSet_measure_le pp.numProofs (vkAt basis)
             (semanticChRecord theta 0
               (k := actionCircuit.domainExponent)) poly
             (actionCircuit.n - actionCircuit.blindingFactors - 2)))
@@ -512,7 +513,7 @@ counts. -/
 theorem actionGammaBadSets_probability_bound
     (basis : AugmentedIndex actionCircuit.n → VestaG)
     (theta beta : Fp) (poly : CommitmentId → CPoly) :
-    (PMF.uniformOfFintype Fp).toOuterMeasure
+    (uniformPMF Fp).toOuterMeasure
       (↑(allResolverPermutationGammaBadSet pp.numProofs (vkAt basis)
           (semanticChRecord theta beta (k := actionCircuit.domainExponent)) poly
           (actionCircuit.usableRowsAt actionCircuit.domainExponent)) ∪
@@ -534,8 +535,7 @@ theorem actionGammaBadSets_probability_bound
         (semanticChRecord theta beta (k := actionCircuit.domainExponent)) poly
         (actionCircuit.usableRowsAt actionCircuit.domainExponent))
       (by
-        simpa only [TopLevelCircuit.lookupCount] using
-          allResolverLookupGammaBadSet_measure_le pp.numProofs (vkAt basis)
+        exact allResolverLookupGammaBadSet_measure_le pp.numProofs (vkAt basis)
             (semanticChRecord theta beta
               (k := actionCircuit.domainExponent))
             poly (actionCircuit.n - actionCircuit.blindingFactors - 2)))
@@ -544,7 +544,7 @@ theorem actionGammaBadSets_probability_bound
 size. -/
 theorem actionYBadSet_probability_bound
     (constraints : List (CPoly)) (hn : actionCircuit.n ≠ 0) :
-    (PMF.uniformOfFintype Fp).toOuterMeasure
+    (uniformPMF Fp).toOuterMeasure
       (⋃ j, ↑(szBadSet (foldSplitWitness constraints actionCircuit.n j))) ≤
       ((actionCircuit.n * constraints.length : ℕ) : ℝ≥0∞) /
         (Fintype.card Fp : ℝ≥0∞) := by
@@ -759,7 +759,7 @@ theorem ActionSequentialCuts.theta_probability_bound {T : Type*} [DecidableEq T]
     {Ntheta : ℕ}
     (hbudget : TopLevelLookup.thetaBudget actionCircuit pp ≤ Ntheta) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype (BTranscript Fp VestaG
+      (uniformPMF (BTranscript Fp VestaG
         (preIpaLen (actionCircuit.shape.withProofParams pp) family.init.length 10
           + 3 * actionCircuit.domainExponent) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
@@ -790,7 +790,7 @@ theorem ActionSequentialCuts.beta_probability_bound {T : Type*} [DecidableEq T]
             (actionCircuit.n - actionCircuit.blindingFactors - 2 + 1) +
           (actionCircuit.n - actionCircuit.blindingFactors - 2 + 1)) ≤ Nbeta) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype (BTranscript Fp VestaG
+      (uniformPMF (BTranscript Fp VestaG
         (preIpaLen (actionCircuit.shape.withProofParams pp) family.init.length 10
           + 3 * actionCircuit.domainExponent) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
@@ -818,7 +818,7 @@ theorem ActionSequentialCuts.gamma_probability_bound {T : Type*} [DecidableEq T]
       pp.numProofs * actionCircuit.lookupCount *
         (2 * (actionCircuit.n - actionCircuit.blindingFactors - 2 + 1)) ≤ Ngamma) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype (BTranscript Fp VestaG
+      (uniformPMF (BTranscript Fp VestaG
         (preIpaLen (actionCircuit.shape.withProofParams pp) family.init.length 10
           + 3 * actionCircuit.domainExponent) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
@@ -843,7 +843,7 @@ theorem ActionSequentialCuts.xy_probability_bound {T : Type*} [DecidableEq T]
     (hn : actionCircuit.n ≠ 0)
     (hyn : actionCircuit.n * L ≤ Ny) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype (BTranscript Fp VestaG
+      (uniformPMF (BTranscript Fp VestaG
         (preIpaLen (actionCircuit.shape.withProofParams pp) family.init.length 10
           + 3 * actionCircuit.domainExponent) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'

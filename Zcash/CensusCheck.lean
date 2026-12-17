@@ -1,8 +1,12 @@
-import Zcash.TrustBoundary
-import Zcash.Snark.Fixtures.SingleAction.Honest.TrustBoundary
-import Zcash.Snark.Fixtures.SingleAction.Random.TrustBoundary
-import Zcash.Snark.Fixtures.MultiAction.Honest.TrustBoundary
-import Zcash.Snark.Fixtures.MultiAction.Random.TrustBoundary
+module
+
+public import Zcash.TrustBoundary
+public import Zcash.Snark.Fixtures.SingleAction.Honest.TrustBoundary
+public import Zcash.Snark.Fixtures.SingleAction.Random.TrustBoundary
+public import Zcash.Snark.Fixtures.MultiAction.Honest.TrustBoundary
+public import Zcash.Snark.Fixtures.MultiAction.Random.TrustBoundary
+
+@[expose] public section
 
 /-!
 # Endpoint-census completeness at the elaborated environment

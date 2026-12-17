@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.AGM.PinnedRootWitness
-import Zcash.Snark.Soundness.Composition.StraightLineDeployed
+module
+
+public import Zcash.Snark.Soundness.AGM.PinnedRootWitness
+public import Zcash.Snark.Soundness.Composition.StraightLineDeployed
+
+@[expose] public section
 
 /-!
 # The straight-line deployed family interface is inhabited
@@ -28,8 +32,6 @@ open Zcash.Common
 
 open scoped ENNReal
 open CompPoly.CPolynomial
-
-local instance vestaInhabitedStraightLineWitness : Inhabited VestaG := ⟨0⟩
 
 /-! ## The constraint difference of the zero data vanishes -/
 

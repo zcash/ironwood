@@ -1,10 +1,14 @@
+module
+
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Security.Ledger.Spendability
-import Zcash.Common.DiscreteLogRelation
+public import Zcash.Security.Ledger.Spendability
+public import Zcash.Common.DiscreteLogRelation
+
+@[expose] public section
 
 /-!
 # The nullifier-binding reduction

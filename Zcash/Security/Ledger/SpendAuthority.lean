@@ -1,8 +1,12 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Security.Ledger.Model
+public import Zcash.Security.Ledger.Model
+
+@[expose] public section
 
 /-!
 # Spend Authority: forgery or break

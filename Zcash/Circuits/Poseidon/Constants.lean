@@ -1,12 +1,16 @@
-import Clean.Circuit
-import Zcash.Circuits.Ecc.Defs
-import Zcash.Circuits.Ecc.DoubleAndAdd
-import Zcash.Circuits.Ecc.AddTheorems
-import Zcash.Circuits.Ecc.AddIncompleteTheorems
-import Zcash.Circuits.Ecc.MulAssignTheorems
-import Zcash.Circuits.Ecc.MulFixed.Theorems
-import Zcash.Circuits.Ecc.MulFixed.BaseFieldElemTheorems
-import Zcash.Circuits.Ecc.MulFixed.ShortTheorems
+module
+
+public import Clean.Circuit
+public import Zcash.Circuits.Ecc.Defs
+public import Zcash.Circuits.Ecc.DoubleAndAdd
+public import Zcash.Circuits.Ecc.AddTheorems
+public import Zcash.Circuits.Ecc.AddIncompleteTheorems
+public import Zcash.Circuits.Ecc.MulAssignTheorems
+public import Zcash.Circuits.Ecc.MulFixed.Theorems
+public import Zcash.Circuits.Ecc.MulFixed.BaseFieldElemTheorems
+public import Zcash.Circuits.Ecc.MulFixed.ShortTheorems
+
+@[expose] public section
 
 /-!
 # P128Pow5T3 constants for Orchard Poseidon
@@ -16,8 +20,6 @@ This module mirrors `halo2_poseidon/src/fp.rs` for the Pallas-base constants use
 -/
 
 namespace Zcash.Circuits.Poseidon.Permute
-
-open Clean
 
 /-- Width-3 Poseidon state used by Orchard's `P128Pow5T3`. -/
 structure State (F : Type) where

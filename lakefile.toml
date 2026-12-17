@@ -10,20 +10,21 @@ autoImplicit = false
 [[require]]
 name = "Clean"
 git = "https://github.com/Verified-zkEVM/clean"
-rev = "e4f973bf"
+# Clean main, at the merge of Verified-zkEVM/clean#535.
+rev = "5555f218821b9c0555d63a8710a03141282a87de"
 
 [[require]]
 name = "CompElliptic"
 git = "https://github.com/daira/CompElliptic"
-# CompElliptic main, at the merge of the Weil-bound reduction (PR #29).
-rev = "2c0444035a84db957f27f06433715058d1e890ad"
+# CompElliptic main, at the merge of the module system (PR #41).
+rev = "0e4ea9b77811f0e1996a8105ec021a37ad275b26"
 
 # mathlib last, so that its pinned versions of the common transitive dependencies
 # (batteries, aesop, Qq, proofwidgets, ...) take precedence over CompPoly's.
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.30.0"
+rev = "v4.35.0"
 
 # `Zcash.lean` is this library's only import root, so the root glob alone builds exactly its
 # transitive closure. Since `Zcash/Snark.lean` stopped re-exporting `Soundness/` (the

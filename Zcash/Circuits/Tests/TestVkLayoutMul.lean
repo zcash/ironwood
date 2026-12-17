@@ -1,8 +1,19 @@
-import Zcash.Circuits.Fixtures.Layout
-import Zcash.Circuits.Fixtures.MulLayout
-import Zcash.Circuits.Fixtures.MulSelMap
-import Zcash.Circuits.Fixtures.MulPost
-import Zcash.Circuits.Ecc.Mul
+module
+
+public import Zcash.Circuits.Fixtures.Layout
+public import Zcash.Circuits.Fixtures.MulLayout
+public import Zcash.Circuits.Fixtures.MulSelMap
+public import Zcash.Circuits.Fixtures.MulPost
+public import Zcash.Circuits.Ecc.Mul
+
+-- `#guard` below executes compiled code from these modules.
+public meta import Zcash.Circuits.Fixtures.Layout
+public meta import Zcash.Circuits.Fixtures.MulLayout
+public meta import Zcash.Circuits.Fixtures.MulSelMap
+public meta import Zcash.Circuits.Fixtures.MulPost
+public meta import Zcash.Circuits.Ecc.Mul
+
+@[expose] public section
 
 /-!
 # VK-match test (Phase 2): variable-base scalar mul — LAYOUT (permutation σ + fixed values)

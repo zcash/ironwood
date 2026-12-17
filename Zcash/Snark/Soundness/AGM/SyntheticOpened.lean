@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.AGM.DeployedValueUnbatch
-import Zcash.Snark.Soundness.Multiopen.Opened
+module
+
+public import Zcash.Snark.Soundness.AGM.DeployedValueUnbatch
+public import Zcash.Snark.Soundness.Multiopen.Opened
+
+@[expose] public section
 
 /-!
 # Offline compatibility with the opened-batch interface

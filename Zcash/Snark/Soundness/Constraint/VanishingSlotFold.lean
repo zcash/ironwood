@@ -1,6 +1,10 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.Constraint.ConstraintCore
-import Zcash.Snark.Soundness.Multiopen.Deployed
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.Constraint.ConstraintCore
+public import Zcash.Snark.Soundness.Multiopen.Deployed
+
+@[expose] public section
 
 /-!
 # The routed vanishing-slot fold, carrying its break as data

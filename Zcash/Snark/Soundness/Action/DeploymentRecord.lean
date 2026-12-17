@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementProfile
-import Zcash.Snark.Soundness.Action.ByteAcceptance
-import Zcash.Snark.Soundness.Oracle.Challenge255
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementProfile
+public import Zcash.Snark.Soundness.Action.ByteAcceptance
+public import Zcash.Snark.Soundness.Oracle.Challenge255
+
+@[expose] public section
 
 /-!
 # The deployment-instantiation record
@@ -41,8 +45,6 @@ open Zcash.Common
 open scoped ENNReal
 open Halo2
 open Zcash.Circuits.Action
-
-local instance deploymentRecordVestaInhabited : Inhabited VestaG := ⟨0⟩
 
 /-- One deployment interpretation of the adaptive Action capstones: the deployed challenge law,
 basis law, key digest, acceptance predicate, DLOG profile, and complete finite failure observer,
@@ -196,7 +198,7 @@ structure ActionDeploymentInstantiation {T : Type*} [DecidableEq T] (pp : ProofP
         (OracleComp.dedup [] (failureObserver basis)).runFreshPMF uniformChallenge).toOuterMeasure
           {true} =
       (independentProductPMF (orchardGeneratorROSetup query)
-        (PMF.uniformOfFintype family.Coins)).toOuterMeasure
+        (uniformPMF family.Coins)).toOuterMeasure
           ((fun p ↦ (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
             family.adaptiveStatementKnowledgeFailureEvent hchar)
   /-- The assumed discrete-log advantage at each query/group-work budget — the value the

@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Decoded.Vesta
-import Zcash.Snark.Soundness.FiatShamir.Adversary.Algebraic
+module
+
+public import Zcash.Snark.Soundness.Decoded.Vesta
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.Algebraic
+
+@[expose] public section
 
 /-!
 # Composing the algebraic AGM extraction with the deployed decoded capstone
@@ -34,13 +38,6 @@ namespace Zcash.Snark
 -- Sealing them keeps those checks syntactic; the proofs below use their equation lemmas.
 attribute [local irreducible] deployedSetQueries deployedSetCommIds deployedX4PairCount
   x4BatchCommitments x4BatchEvals
-
--- Match the instance set `AlgebraicWfProof.multiopen_repr` is stated against
--- (`FiatShamir.Adversary.Algebraic` uses the same concrete `Inhabited VestaG`); a local `[Inhabited]`
--- binder would be a *different* instance term, forcing the `multiopenCommitment` fold through `whnf`.
--- Named (not anonymous) to avoid an auto-generated-name collision with the identical
--- `local instance` in `FiatShamir.Adversary.Provenance` when both are imported into `TrustBoundary`.
-local instance vestaInhabitedCompositionBridge : Inhabited VestaG := ⟨0⟩
 
 variable {shape : Shape} {basis : AugmentedIndex (2 ^ shape.k) → VestaG}
 

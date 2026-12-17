@@ -1,7 +1,11 @@
-import Clean.Halo2.Compiler.FieldSupport
-import Zcash.Circuits.Integration.PolynomialEnvironment
-import Zcash.Snark.Keygen.Pipeline
-import Zcash.Common.Satisfying
+module
+
+public import Clean.Halo2.Compiler.FieldSupport
+public import Zcash.Circuits.Integration.PolynomialEnvironment
+public import Zcash.Snark.Keygen.Pipeline
+public import Zcash.Common.Satisfying
+
+@[expose] public section
 
 /-! # Encoding compiled fixed values and public inputs in polynomial assignments
 
@@ -38,7 +42,8 @@ theorem polynomialEnvironmentOfCommitments_eq_environment
     | advice =>
         simp only [top.toVerifierKey_omega, polynomialAssignment_advice]
     | fixed =>
-        simpa only [top.toVerifierKey_omega] using hfixed ⟨column.index⟩ row
+        simp only [top.toVerifierKey_omega]
+        exact hfixed ⟨column.index⟩ row
     | «instance» =>
         simp only [top.toVerifierKey_omega, polynomialAssignment_instance]
   · simp only [TopLevelCircuit.usableRowsAt]
@@ -85,7 +90,7 @@ theorem publicInputEncoding_of_publicInputRowPolynomials
     (values := top.publicInputRows input cell.1) top.omega_pow_injective domainRow
   calc
     _ = (top.publicInputRows input cell.1).getD cell.2 0 := by
-      simpa only [domainRow, cell] using hrow
+      simpa [domainRow, cell] using hrow
     _ = _ := top.publicInputRows_getD_cell input index
 
 end Halo2.TopLevelCircuit

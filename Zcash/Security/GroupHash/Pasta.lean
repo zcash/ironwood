@@ -1,11 +1,15 @@
-import CompElliptic.CurveForms.ShortWeierstrass
-import CompElliptic.Fields.Pasta
-import CompElliptic.Hashing.PastaSSWU
-import CompElliptic.Hashing.SignedLift
-import CompElliptic.Hashing.TwoTermUniformity
-import CompElliptic.Hashing.WellDistributed
-import Zcash.Security.GroupHash.Sampler
-import Zcash.Security.GroupHash.Simulator
+module
+
+public import CompElliptic.CurveForms.ShortWeierstrass
+public import CompElliptic.Fields.Pasta
+public import CompElliptic.Hashing.PastaSSWU
+public import CompElliptic.Hashing.SignedLift
+public import CompElliptic.Hashing.TwoTermUniformity
+public import CompElliptic.Hashing.WellDistributed
+public import Zcash.Security.GroupHash.Sampler
+public import Zcash.Security.GroupHash.Simulator
+
+@[expose] public section
 
 /-!
 # The single-query bias at the deployed Pasta group hashes
@@ -61,7 +65,7 @@ open CompElliptic.Fields.Pasta (PallasBaseField VestaBaseField)
 theorem pallas_eq_zeroRepaired_off_zero :
     ∀ u : PallasBaseField, u ≠ 0 → Pallas.mapToCurve u
       = zeroRepaired Pallas.mapToCurve u :=
-  fun _ hu => (if_neg hu).symm
+  fun _ hu => (ite_eq_right hu).symm
 
 /-- **The deployed-map regularity premiss for Pallas**: from a Weil-type bound
 with constant `C` on the zero-repaired mapping, the deployed mapping's
@@ -86,7 +90,7 @@ theorem pallas_weightedBias_real_le {C β : ℝ}
     (hbound : ((Fintype.card (SWPoint Pallas.curve) : ℝ) - 1) * C^4
       / (Fintype.card PallasBaseField : ℝ)^2 ≤ β^2) :
     Zcash.Common.PMFWeightedBiasLE
-      (PMF.uniformOfFintype (PallasBaseField × PallasBaseField))
+      (uniformPMF (PallasBaseField × PallasBaseField))
       (idealLaw Pallas.mapToCurve)
       (ENNReal.ofReal (β + (4 * Fintype.card PallasBaseField - 2)
         / (Fintype.card PallasBaseField : ℝ)^2)) :=
@@ -99,7 +103,7 @@ theorem pallas_weightedBias_ideal_le {C β : ℝ}
     (hbound : ((Fintype.card (SWPoint Pallas.curve) : ℝ) - 1) * C^4
       / (Fintype.card PallasBaseField : ℝ)^2 ≤ β^2) :
     Zcash.Common.PMFWeightedBiasLE (idealLaw Pallas.mapToCurve)
-      (PMF.uniformOfFintype (PallasBaseField × PallasBaseField))
+      (uniformPMF (PallasBaseField × PallasBaseField))
       (ENNReal.ofReal (β + (4 * Fintype.card PallasBaseField - 2)
         / (Fintype.card PallasBaseField : ℝ)^2)) :=
   weightedBias_ideal_le _ (pallas_regularityDistance_le h hβ hbound)
@@ -111,7 +115,7 @@ theorem pallas_weightedBias_ideal_le {C β : ℝ}
 theorem vesta_eq_zeroRepaired_off_zero :
     ∀ u : VestaBaseField, u ≠ 0 → Vesta.mapToCurve u
       = zeroRepaired Vesta.mapToCurve u :=
-  fun _ hu => (if_neg hu).symm
+  fun _ hu => (ite_eq_right hu).symm
 
 /-- **The deployed-map regularity premiss for Vesta**: from a Weil-type bound
 with constant `C` on the zero-repaired mapping, the deployed mapping's
@@ -136,7 +140,7 @@ theorem vesta_weightedBias_real_le {C β : ℝ}
     (hbound : ((Fintype.card (SWPoint Vesta.curve) : ℝ) - 1) * C^4
       / (Fintype.card VestaBaseField : ℝ)^2 ≤ β^2) :
     Zcash.Common.PMFWeightedBiasLE
-      (PMF.uniformOfFintype (VestaBaseField × VestaBaseField))
+      (uniformPMF (VestaBaseField × VestaBaseField))
       (idealLaw Vesta.mapToCurve)
       (ENNReal.ofReal (β + (4 * Fintype.card VestaBaseField - 2)
         / (Fintype.card VestaBaseField : ℝ)^2)) :=
@@ -149,7 +153,7 @@ theorem vesta_weightedBias_ideal_le {C β : ℝ}
     (hbound : ((Fintype.card (SWPoint Vesta.curve) : ℝ) - 1) * C^4
       / (Fintype.card VestaBaseField : ℝ)^2 ≤ β^2) :
     Zcash.Common.PMFWeightedBiasLE (idealLaw Vesta.mapToCurve)
-      (PMF.uniformOfFintype (VestaBaseField × VestaBaseField))
+      (uniformPMF (VestaBaseField × VestaBaseField))
       (ENNReal.ofReal (β + (4 * Fintype.card VestaBaseField - 2)
         / (Fintype.card VestaBaseField : ℝ)^2)) :=
   weightedBias_ideal_le _ (vesta_regularityDistance_le h hβ hbound)

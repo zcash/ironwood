@@ -1,7 +1,11 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.AGM.DeployedRootDecode
-import Zcash.Snark.Soundness.Constraint.ConstraintRouting
-import Zcash.Snark.Soundness.Composition.Quotient
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.AGM.DeployedRootDecode
+public import Zcash.Snark.Soundness.Constraint.ConstraintRouting
+public import Zcash.Snark.Soundness.Composition.Quotient
+
+@[expose] public section
 
 /-!
 # Constraint supply from rewind-free deployed AGM decoding
@@ -748,9 +752,9 @@ def permSetsBindingOfMemberPolynomials [DecidableEq G] [Inhabited G] {shape : Sh
           have hb := hbindAt ql.point hptl
           rw [hqlpt] at hb hevl
           rw [hb, hevl, hqlev]
-        simp only [Option.map_some, Function.comp_apply, if_pos hlast]
+        simp only [Option.map_some, Function.comp_apply, ite_eq_left hlast]
         rw [eval_comp_rotate, ← hbl, rotateOmega, _root_.mul_comm]
-      · simp only [Option.map_some, Function.comp_apply, if_neg hlast, eval_C]
+      · simp only [Option.map_some, Function.comp_apply, ite_eq_right hlast, eval_C]
 
 open Classical in
 /-- Lookup carriers from rewind-free member polynomials. -/
@@ -941,10 +945,10 @@ def permCommonBindingOfMemberPolynomials [DecidableEq G] [Inhabited G] {shape : 
     have hall := route.all_queries
       (deployedCanonicalQuery vk instanceCommitment ps ch
         (target c) (point c) (value c)) (selector.canonical_mem c) rfl
-    rw [dif_pos h, finFn, dif_pos h]
+    rw [dite_eq_left h, finFn, dite_eq_left h]
     rw [src.eval_at_point route.setIndex route.setIndex_lt route.memberIndex ch.x hall.1]
     exact hall.2
-  · rw [dif_neg h, finFn, dif_neg h, eval_zero]
+  · rw [dite_eq_right h, finFn, dite_eq_right h, eval_zero]
 
 /-! ## Complete deterministic constraint supply -/
 
@@ -1322,8 +1326,8 @@ def deployedConstraintOutcomeOfDecode
       src.poly (cSet ⟨n, h⟩) (hcSet ⟨n, h⟩) (cMem ⟨n, h⟩)
       else 0) = _
     by_cases h : n < shape.numPermutationColumns
-    · rw [dif_pos h, committedPermCommonFeed, dif_pos h, hcommonBase]
-    · rw [dif_neg h, committedPermCommonFeed, dif_neg h]
+    · rw [dite_eq_left h, committedPermCommonFeed, dite_eq_left h, hcommonBase]
+    · rw [dite_eq_right h, committedPermCommonFeed, dite_eq_right h]
   have hsetsCanonical : setsC = committedPermSets poly vk ps := by
     funext q
     rw [hsetsC, committedPermSets]

@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Pricing.ChallengePricing
-import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
-import Zcash.Snark.Soundness.Composition.StraightLineConstraint
+module
+
+public import Zcash.Snark.Soundness.Pricing.ChallengePricing
+public import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
+public import Zcash.Snark.Soundness.Composition.StraightLineConstraint
+
+@[expose] public section
 
 /-!
 # The semantic challenge remainder
@@ -221,30 +225,30 @@ theorem semanticSurfaces_prob_le {T' : Type*} [DecidableEq T']
             ((family.adversary basis).run O) 3) v)) 3 =
         algebraicFullPrefixesPre family.init ((family.adversary basis).run O) 3)
     (hTheta : ∀ basis t nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (badTheta basis t nu) ≤ epsTheta)
+      (uniformPMF Fp).toOuterMeasure (badTheta basis t nu) ≤ epsTheta)
     (hBeta : ∀ basis t nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (badBeta basis t nu) ≤ epsBeta)
+      (uniformPMF Fp).toOuterMeasure (badBeta basis t nu) ≤ epsBeta)
     (hGamma : ∀ basis t nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (badGamma basis t nu) ≤ epsGamma)
+      (uniformPMF Fp).toOuterMeasure (badGamma basis t nu) ≤ epsGamma)
     (hY : ∀ basis t nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (badY basis t nu) ≤ epsY) :
+      (uniformPMF Fp).toOuterMeasure (badY basis t nu) ≤ epsY) :
     (independentProductPMF (orchardGeneratorROSetup query)
-        (PMF.uniformOfFintype (BTranscript Fp VestaG
+        (uniformPMF (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           thetaSurface family badTheta) ≤ (family.Q + 1 : ℕ) * epsTheta ∧
       (independentProductPMF (orchardGeneratorROSetup query)
-        (PMF.uniformOfFintype (BTranscript Fp VestaG
+        (uniformPMF (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           betaSurface family badBeta) ≤ (family.Q + 1 : ℕ) * epsBeta ∧
       (independentProductPMF (orchardGeneratorROSetup query)
-        (PMF.uniformOfFintype (BTranscript Fp VestaG
+        (uniformPMF (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           gammaSurface family badGamma) ≤ (family.Q + 1 : ℕ) * epsGamma ∧
       (independentProductPMF (orchardGeneratorROSetup query)
-        (PMF.uniformOfFintype (BTranscript Fp VestaG
+        (uniformPMF (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           ySurface family badY) ≤ (family.Q + 1 : ℕ) * epsY :=
@@ -322,7 +326,7 @@ theorem straightLineConstraintSemanticFailure_prob_le_of_surfaces
       (ySurface family.toFamily badY) (betaSurface family.toFamily badBeta)
       (gammaSurface family.toFamily badGamma) (thetaSurface family.toFamily badTheta))
     (hcompressed : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
@@ -332,15 +336,15 @@ theorem straightLineConstraintSemanticFailure_prob_le_of_surfaces
     (hdetGamma : PrefixDeterminedAt family.toFamily 2)
     (hdetY : PrefixDeterminedAt family.toFamily 3)
     (hTheta : ∀ basis t nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (badTheta basis t nu) ≤ epsTheta)
+      (uniformPMF Fp).toOuterMeasure (badTheta basis t nu) ≤ epsTheta)
     (hBeta : ∀ basis t nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (badBeta basis t nu) ≤ epsBeta)
+      (uniformPMF Fp).toOuterMeasure (badBeta basis t nu) ≤ epsBeta)
     (hGamma : ∀ basis t nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (badGamma basis t nu) ≤ epsGamma)
+      (uniformPMF Fp).toOuterMeasure (badGamma basis t nu) ≤ epsGamma)
     (hY : ∀ basis t nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (badY basis t nu) ≤ epsY) :
+      (uniformPMF Fp).toOuterMeasure (badY basis t nu) ≤ epsY) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'

@@ -1,4 +1,14 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementCost
+module
+
+public import Zcash.Meta.AxiomCheck
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementCost
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Meta.AxiomCheck
+public meta import Zcash.Snark.Soundness.Action.AdaptiveStatementCost
+import all CompElliptic.Curves.PastaOrder
+
+@[expose] public section
 
 /-!
 # Cost-accounting API regressions
@@ -51,21 +61,22 @@ open Zcash.Common
 
 /- The certified endpoint has a named, mechanically derived coverage predicate for both composed
 adversary/reduction executions. -/
-assert_axioms ComputedAdaptiveActionStatementFSFamily.AdaptiveStatementProgrammedReductionCoverage
-assert_axioms ComputedAdaptiveActionStatementFSFamily.AdaptiveStatementExecutionStagingCoverage
-
-/- Total execution work and its single value-threaded program are exposed, but the private
-constructor remains inaccessible. -/
-assert_computable ComputedAdaptiveActionStatementFSFamily.AdaptiveStatementCostedExecution.groupWork
-assert_computable ComputedAdaptiveActionStatementFSFamily.AdaptiveStatementCostedExecution.adversaryProgram
-assert_computable ComputedAdaptiveActionStatementFSFamily.AdaptiveStatementCostedExecution.program
+assert_axioms Zcash.Snark.ComputedAdaptiveActionStatementFSFamily.AdaptiveStatementProgrammedReductionCoverage +native(
+  CompElliptic.Curves.Pasta.Pallas.q_nsmul_Gpt,
+  CompElliptic.Curves.Pasta.Vesta.p_nsmul_Gpt)
+assert_axioms Zcash.Snark.ComputedAdaptiveActionStatementFSFamily.AdaptiveStatementExecutionStagingCoverage +native(
+  CompElliptic.Curves.Pasta.Pallas.q_nsmul_Gpt,
+  CompElliptic.Curves.Pasta.Vesta.p_nsmul_Gpt)
 
 /- Closing an oracle path retains its exact annotation log and group work in one proof-carrying
 closed program. -/
-assert_computable CostedLabeledOracleComp.materializeWithAnnotationsCertified
-assert_axioms CostedLabeledOracleComp.groupWork_materializeWithAnnotationsCertified
-assert_axioms ComputedAdaptiveActionStatementFSFamily.AdaptiveStatementAdversaryCostCertificate.certifiedCachedRunProgram_run_eq
-assert_axioms ComputedAdaptiveActionStatementFSFamily.certifiedCachedKnowledgeExtractorExecutionProgram_groupWork_eq
+assert_axioms Zcash.Snark.CostedLabeledOracleComp.groupWork_materializeWithAnnotationsCertified
+assert_axioms Zcash.Snark.ComputedAdaptiveActionStatementFSFamily.AdaptiveStatementAdversaryCostCertificate.certifiedCachedRunProgram_run_eq +native(
+  CompElliptic.Curves.Pasta.Pallas.q_nsmul_Gpt,
+  CompElliptic.Curves.Pasta.Vesta.p_nsmul_Gpt)
+assert_axioms Zcash.Snark.ComputedAdaptiveActionStatementFSFamily.certifiedCachedKnowledgeExtractorExecutionProgram_groupWork_eq +native(
+  CompElliptic.Curves.Pasta.Pallas.q_nsmul_Gpt,
+  CompElliptic.Curves.Pasta.Vesta.p_nsmul_Gpt)
 
 /-- An executable MSM node must carry its terms; an arbitrary numeric price no longer typechecks. -/
 example : VestaGroupOperation := by

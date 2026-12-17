@@ -1,10 +1,14 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Snark.Core.Vesta
-import Zcash.Snark.Soundness.Main
-import Zcash.Snark.Soundness.Multiopen.Deployed
+public import Zcash.Snark.Core.Vesta
+public import Zcash.Snark.Soundness.Main
+public import Zcash.Snark.Soundness.Multiopen.Deployed
+
+@[expose] public section
 
 /-!
 # Vesta support for the straight-line soundness stack

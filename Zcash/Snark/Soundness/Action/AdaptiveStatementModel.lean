@@ -1,7 +1,11 @@
-import Zcash.Circuits.Action.FieldSupport
-import Zcash.Circuits.Integration.TopLevelInstanceCommitment
-import Zcash.Snark.Soundness.AGM.AdaptiveOnline
-import Zcash.Snark.Verifier.Deployed
+module
+
+public import Zcash.Circuits.Action.FieldSupport
+public import Zcash.Circuits.Integration.TopLevelInstanceCommitment
+public import Zcash.Snark.Soundness.AGM.AdaptiveOnline
+public import Zcash.Snark.Verifier.Deployed
+
+@[expose] public section
 
 /-!
 # Adaptive-statement Action soundness model
@@ -48,8 +52,6 @@ open Zcash.Common
 open Halo2 Keygen
 open Zcash.Circuits
 open Zcash.Circuits.Action
-
-local instance adaptiveStatementVestaInhabited : Inhabited VestaG := ⟨0⟩
 
 /-- The Action verifier shape used by an adaptive-statement experiment. -/
 abbrev AdaptiveActionStatementShape (pp : ProofParams) : Shape :=
@@ -110,8 +112,8 @@ theorem adaptiveActionStatementInstanceCommitment_eq_bounded (pp : ProofParams)
   funext p column
   unfold boundedAdaptiveStatementInstanceCommitment
   by_cases hcolumn : column < (AdaptiveActionStatementShape pp).numInstanceColumns
-  · rw [if_pos hcolumn]
-  · rw [if_neg hcolumn]
+  · rw [ite_eq_left hcolumn]
+  · rw [ite_eq_right hcolumn]
     have hne : column ≠ 0 := by
       intro hzero
       subst column

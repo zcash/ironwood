@@ -1,5 +1,13 @@
-import Zcash.Snark.Fixtures.MultiAction.Honest.FiatShamir
-import Zcash.Snark.Fixtures.Shared.TamperSweep
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Honest.FiatShamir
+public import Zcash.Snark.Fixtures.Shared.TamperSweep
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.MultiAction.Honest.FiatShamir
+public meta import Zcash.Snark.Fixtures.Shared.TamperSweep
+
+@[expose] public section
 
 /-!
 # Tamper sensitivity sweep for the multi-action capture

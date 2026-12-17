@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementSemantic
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementSemantic
+
+@[expose] public section
 
 /-!
 # Complete semantic terminal for adaptive Action statements
@@ -14,8 +18,6 @@ open Classical Halo2 CompPoly.CPolynomial Keygen
 open Zcash.Circuits
 open Zcash.Circuits.Action
 open Zcash.Arithmetic (scalarFieldOrder)
-
-local instance adaptiveStatementCompleteVestaInhabited : Inhabited VestaG := ⟨0⟩
 
 namespace ComputedAdaptiveActionStatementFSFamily
 
@@ -206,7 +208,7 @@ def preXIdentityOutcome?V {pp : ProofParams}
       have hraw := adaptiveStatementAcceptedPolynomialV_eq_stage_nonterminal
         family basis view (4 : Fin 5) id havailable ⟨hvanishing, hrandom⟩
         witness rawDecode hbatches hchar haccepts hfacts
-      simpa only [polynomial, decode, output, data, ch] using hraw
+      exact hraw
     have hmodelStage : model = adaptiveActionCommittedModel pp basis output.inputs
         data.algebraicProof.erase
         (semanticRepresentationTarget output (4 : Fin 5) ++
@@ -239,12 +241,12 @@ def preXIdentityOutcome?V {pp : ProofParams}
       unfold difference at hzero
       rw [adaptiveActionPreXDifference_eq] at hzero
       exact sub_eq_zero.mp (by
-        simpa only [preXPoly, piecePoly, adaptiveActionStatementVk] using hzero)
+        exact hzero)
     have hsatisfiedRaw : model.CircuitSat ch.y preXPoly
         (adaptiveActionStatementVk pp basis).n
         (proof.aMulti (view.pre)) := by
       rw [hmodel]
-      simpa only [proof, output] using hidentity
+      exact hidentity
     have hsatisfied : model.CircuitSat ch.y preXPoly actionCircuit.n
         (proof.aMulti (view.pre)) := by
       simpa only [adaptiveActionStatementVk, actionCircuit.toVerifierKey_n] using hsatisfiedRaw
@@ -386,7 +388,7 @@ theorem preXIdentityOutcomeV_isSome_of {pp : ProofParams}
   obtain ⟨hpermutationProof, hpermutationEq⟩ := Option.isSome_iff_exists.mp hpSome
   obtain ⟨hlookupProof, hlookupEq⟩ := Option.isSome_iff_exists.mp hlSome
   unfold preXIdentityOutcome?V
-  rw [dif_pos hsupport]
+  rw [dite_eq_left hsupport]
   dsimp only
   rw [hgoodYEq, hpermutationEq, hlookupEq]
   dsimp only
@@ -570,7 +572,7 @@ theorem identityRelationFinder_isSome_of {pp : ProofParams}
   · simp_all
   · rw [hacceptsEq]
     dsimp only
-    rw [dif_pos hz, dif_neg hattack, hout]
+    rw [dite_eq_left hz, dite_eq_right hattack, hout]
     dsimp only
     rw [hrootsEq]
     dsimp only
@@ -614,7 +616,7 @@ theorem terminalRelationFinderV_isSome_of {pp : ProofParams}
   unfold terminalRelationFinderV terminalRelationFinderWithAcceptanceV
   rw [hacceptsEq]
   dsimp only
-  rw [dif_pos hz, dif_neg hattack, hout]
+  rw [dite_eq_left hz, dite_eq_right hattack, hout]
   dsimp only
   rw [hrootsEq]
   dsimp only

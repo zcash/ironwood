@@ -1,4 +1,8 @@
-import Zcash.Common.Oracle.OracleComp
+module
+
+public import Zcash.Common.Oracle.OracleComp
+
+@[expose] public section
 
 /-!
 # Labeled adaptive oracle computations
@@ -304,11 +308,11 @@ theorem firstLabelOrFallbackBad_measure_le
       fallback a t (Function.update O t v) = fallback a t O)
     {epsilon : ENNReal}
     (hbad : ∀ t label O,
-      (PMF.uniformOfFintype F).toOuterMeasure (bad t label O) ≤ epsilon)
+      (uniformPMF F).toOuterMeasure (bad t label O) ≤ epsilon)
     (hfallback : ∀ a t O,
-      (PMF.uniformOfFintype F).toOuterMeasure (fallback a t O) ≤ epsilon)
+      (uniformPMF F).toOuterMeasure (fallback a t O) ≤ epsilon)
     {Q : ℕ} (hQ : A.QueryBound Q) :
-    (PMF.uniformOfFintype (T → F)).toOuterMeasure
+    (uniformPMF (T → F)).toOuterMeasure
       {O : T → F | O (xpt (A.run O)) ∈
         firstLabelOrFallbackBad A bad fallback (xpt (A.run O)) O} ≤
       (Q + 1 : ℕ) * epsilon := by
@@ -349,11 +353,11 @@ theorem finalBadWithoutRelation_measure_le
       fallback a t (Function.update O t v) = fallback a t O)
     {epsilon : ENNReal}
     (hbad : ∀ t label O,
-      (PMF.uniformOfFintype F).toOuterMeasure (bad t label O) ≤ epsilon)
+      (uniformPMF F).toOuterMeasure (bad t label O) ≤ epsilon)
     (hfallback : ∀ a t O,
-      (PMF.uniformOfFintype F).toOuterMeasure (fallback a t O) ≤ epsilon)
+      (uniformPMF F).toOuterMeasure (fallback a t O) ≤ epsilon)
     {Q : ℕ} (hQ : A.QueryBound Q) :
-    (PMF.uniformOfFintype (T → F)).toOuterMeasure
+    (uniformPMF (T → F)).toOuterMeasure
       {O : T → F | O (xpt (A.run O)) ∈
           finalBad (A.run O) (xpt (A.run O)) O ∧ finder O = none} ≤
       (Q + 1 : ℕ) * epsilon := by

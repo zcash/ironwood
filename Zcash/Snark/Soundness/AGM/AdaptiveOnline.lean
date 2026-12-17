@@ -1,5 +1,9 @@
-import Zcash.Common.Oracle.LabeledOracleComp
-import Zcash.Snark.Soundness.AGM.OnlineMembers
+module
+
+public import Zcash.Common.Oracle.LabeledOracleComp
+public import Zcash.Snark.Soundness.AGM.OnlineMembers
+
+@[expose] public section
 
 /-!
 # Arbitrary adaptive online-AGM random-oracle adversaries
@@ -236,7 +240,7 @@ theorem ProofString.commitmentPointsBefore_covered
       (by simpa [h7] using hP))
     omega
   · by_cases h9 : (n : ℕ) < 9
-    · simp only [if_neg h7, if_pos h9, List.mem_append, List.mem_singleton] at hP
+    · simp only [ite_eq_right h7, ite_eq_left h9, List.mem_append, List.mem_singleton] at hP
       rcases hP with hpre | hq
       · apply lift_mem (i := 5) (ps.preX1CommitmentPoints_coveredAtX1 init P hpre)
         omega
@@ -245,7 +249,7 @@ theorem ProofString.commitmentPointsBefore_covered
         · apply mem_transcriptGroupPoints_of_mem_point
           exact qPrime_mem_preX3Transcript init ps
         · omega
-    · simp only [if_neg h7, if_neg h9, List.mem_append, List.mem_cons] at hP
+    · simp only [ite_eq_right h7, ite_eq_right h9, List.mem_append, List.mem_cons] at hP
       rcases hP with hpre | hq | hs
       · apply lift_mem (i := 5) (ps.preX1CommitmentPoints_coveredAtX1 init P hpre)
         omega
@@ -283,7 +287,7 @@ theorem AlgebraicProofString.representationsBefore_covered
   · apply lift_mem (i := 5) (aps.preX1Points_coveredAtX1 init ap (by simpa [h7] using hap))
     omega
   · by_cases h9 : (n : ℕ) < 9
-    · simp only [if_neg h7, if_pos h9, List.mem_append, List.mem_singleton] at hap
+    · simp only [ite_eq_right h7, ite_eq_left h9, List.mem_append, List.mem_singleton] at hap
       rcases hap with hpre | hq
       · apply lift_mem (i := 5) (aps.preX1Points_coveredAtX1 init ap hpre)
         omega
@@ -294,7 +298,7 @@ theorem AlgebraicProofString.representationsBefore_covered
             preX3Transcript init aps.erase
           exact qPrime_mem_preX3Transcript init aps.erase
         · omega
-    · simp only [if_neg h7, if_neg h9, List.mem_append, List.mem_cons] at hap
+    · simp only [ite_eq_right h7, ite_eq_right h9, List.mem_append, List.mem_cons] at hap
       rcases hap with hpre | hq | hs
       · apply lift_mem (i := 5) (aps.preX1Points_coveredAtX1 init ap hpre)
         omega

@@ -1,8 +1,12 @@
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-!
 # The verifier's challenges

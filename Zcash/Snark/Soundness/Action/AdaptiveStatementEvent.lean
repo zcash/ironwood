@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementComplete
-import Zcash.Snark.Soundness.Action.AdaptiveStatementProvenance
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementComplete
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementProvenance
+
+@[expose] public section
 
 /-!
 # Adaptive-statement Action event composition
@@ -17,8 +21,6 @@ open Zcash.Circuits
 open Zcash.Circuits.Action
 open scoped ENNReal
 
-local instance adaptiveStatementEventVestaInhabited : Inhabited VestaG := ⟨0⟩
-
 namespace ComputedAdaptiveActionStatementFSFamily
 
 /-- The identity stage after a completed provenance pass.  The empty provenance result already
@@ -34,8 +36,7 @@ def identityRelationFinderAfterProvenanceNone {pp : ProofParams}
     Option (AlgebraicRelationWitness (F := Fp) basis) :=
   let view := runView family basis O
   family.identityRelationFinderV basis view
-    (by simpa only [runView_output, runView_pre, runView_rounds,
-      family.runRecord_eq_chRecord] using hchar basis O)
+    (by exact hchar basis O)
     none
     (fun _ => family.semanticStageFacts_of_sourceFinder_none basis O
       ((family.provenanceRelationFinder_eq_none_iff basis O).1 hprovenance).2.2.2.2)
@@ -269,7 +270,8 @@ theorem BatchWitnessV.goodRoots_of_not_rootEvent {pp : ProofParams}
       (family.runOutput basis O).proofData.adaptivePreX1MembersCovered (adaptiveStrictPrefixRecord 5 (family.runPreIpaReads basis O))
     rw [adaptiveX1AllRootSet_strictPrefix]
     rw [hsets.1]
-    simpa [runView_output, runView_pre, runView_rounds, runPreIpaRecord] using hx1
+    simp only [runView_output, runView_pre, chRecord, runPreIpaReads] at hx1 ⊢
+    exact hx1
   · intro hx2
     apply hroot
     refine ⟨(4 : Fin 6), ?_⟩
@@ -286,7 +288,8 @@ theorem BatchWitnessV.goodRoots_of_not_rootEvent {pp : ProofParams}
       (family.runOutput basis O).proofData.adaptivePreX1MembersCovered (adaptiveStrictPrefixRecord 6 (family.runPreIpaReads basis O))
     rw [adaptiveX2RootSet_strictPrefix]
     rw [hsets.2.1]
-    simpa [runView_output, runView_pre, runView_rounds, runPreIpaRecord] using hx2
+    simp only [runView_output, runView_pre, chRecord, runPreIpaReads] at hx2 ⊢
+    exact hx2
   · intro hx3
     apply hroot
     refine ⟨(3 : Fin 6), ?_⟩
@@ -302,9 +305,11 @@ theorem BatchWitnessV.goodRoots_of_not_rootEvent {pp : ProofParams}
       family.fixedRepresentations basis))
       [(family.runOutput basis O).proofData.algebraicProof.multiopenQPrime] (family.runOutput basis O).proofData.adaptivePreX1MembersCovered
       ⟨(family.runOutput basis O).proofData.algebraicProof.multiopenQPrime, by simp, rfl⟩ (adaptiveStrictPrefixRecord 7 (family.runPreIpaReads basis O))
-    rw [adaptiveX3RootSet_strictPrefix]
+    refine (congrArg (family.runPreIpaReads basis O 7 ∈ ·)
+      (adaptiveX3RootSet_strictPrefix _ _ _ _ _ _ _ _)).mpr ?_
     rw [hsets.2.2.1]
-    simpa [runView_output, runView_pre, runView_rounds, runPreIpaRecord] using hx3
+    simp only [runView_output, runView_pre, chRecord, runPreIpaReads] at hx3 ⊢
+    exact hx3
   · intro hx4
     apply hroot
     refine ⟨(2 : Fin 6), ?_⟩
@@ -320,9 +325,11 @@ theorem BatchWitnessV.goodRoots_of_not_rootEvent {pp : ProofParams}
       family.fixedRepresentations basis))
       [(family.runOutput basis O).proofData.algebraicProof.multiopenQPrime] (family.runOutput basis O).proofData.adaptivePreX1MembersCovered
       ⟨(family.runOutput basis O).proofData.algebraicProof.multiopenQPrime, by simp, rfl⟩ (adaptiveStrictPrefixRecord 8 (family.runPreIpaReads basis O))
-    rw [adaptiveX4RootSet_strictPrefix]
+    refine (congrArg (family.runPreIpaReads basis O 8 ∈ ·)
+      (adaptiveX4RootSet_strictPrefix _ _ _ _ _ _ _ _)).mpr ?_
     rw [hsets.2.2.2.1]
-    simpa [runView_output, runView_pre, runView_rounds, runPreIpaRecord] using hx4
+    simp only [runView_output, runView_pre, chRecord, runPreIpaReads] at hx4 ⊢
+    exact hx4
   · intro hxi
     apply hroot
     refine ⟨(0 : Fin 6), ?_⟩
@@ -340,9 +347,11 @@ theorem BatchWitnessV.goodRoots_of_not_rootEvent {pp : ProofParams}
       (family.runOutput basis O).proofData.adaptivePreX1MembersCovered
       ⟨(family.runOutput basis O).proofData.algebraicProof.multiopenQPrime, by simp, rfl⟩
       ⟨(family.runOutput basis O).proofData.algebraicProof.ipaS, by simp, rfl⟩ (adaptiveStrictPrefixRecord 9 (family.runPreIpaReads basis O))
-    rw [adaptiveXiRootSet_strictPrefix]
+    refine (congrArg (family.runPreIpaReads basis O 9 ∈ ·)
+      (adaptiveXiRootSet_strictPrefix _ _ _ _ _ _ _ _ _ _)).mpr ?_
     rw [hsets.2.2.2.2.1]
-    simpa [runView_output, runView_pre, runView_rounds, runPreIpaRecord, runProof] using hxi
+    simp only [runView_output, runView_pre, chRecord, runPreIpaReads] at hxi ⊢
+    exact hxi
   · intro hz
     apply hroot
     refine ⟨(1 : Fin 6), ?_⟩
@@ -360,9 +369,11 @@ theorem BatchWitnessV.goodRoots_of_not_rootEvent {pp : ProofParams}
       (family.runOutput basis O).proofData.adaptivePreX1MembersCovered
       ⟨(family.runOutput basis O).proofData.algebraicProof.multiopenQPrime, by simp, rfl⟩
       ⟨(family.runOutput basis O).proofData.algebraicProof.ipaS, by simp, rfl⟩ (adaptiveStrictPrefixRecord 10 (family.runPreIpaReads basis O))
-    rw [adaptiveZRootSet_strictPrefix]
+    refine (congrArg (family.runPreIpaReads basis O 10 ∈ ·)
+      (adaptiveZRootSet_strictPrefix _ _ _ _ _ _ _ _ _ _)).mpr ?_
     rw [hsets.2.2.2.2.2]
-    simpa [runView_output, runView_pre, runView_rounds, runPreIpaRecord, runProof] using hz
+    simp only [runView_output, runView_pre, chRecord, runPreIpaReads] at hz ⊢
+    exact hz
 
 /-! ## Surface pricing -/
 
@@ -370,7 +381,7 @@ theorem BatchWitnessV.goodRoots_of_not_rootEvent {pp : ProofParams}
 theorem zeroEvent_table_le {pp : ProofParams}
     (family : ComputedAdaptiveActionStatementFSFamily pp)
     (basis : AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → VestaG) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    (uniformPMF family.Coins).toOuterMeasure
       {O | family.runPreIpaReads basis O 10 = 0} ≤
         (family.Q + 1 : Nat) * (1 / Fintype.card Fp) := by
   have hzero := fsAdvantageFull_zero_slice_le (family.adversary basis).erase
@@ -382,13 +393,14 @@ theorem zeroEvent_table_le {pp : ProofParams}
         (family.fixedRepresentations basis)) j =>
       output.prefixes (family.vkTranscriptRepr basis) j)
     10 (family.queryBound basis)
-  simpa only [fsWinsFull, true_and, runPreIpaReads, runOutput] using hzero
+  simp only [fsWinsFull, true_and] at hzero
+  exact hzero
 
 /-- Union the round-local IPA prices without another adaptive-query loss. -/
 theorem ipaEvent_table_le {pp : ProofParams}
     (family : ComputedAdaptiveActionStatementFSFamily pp)
     (basis : AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → VestaG) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    (uniformPMF family.Coins).toOuterMeasure
       {O | ∃ j : Fin (AdaptiveActionStatementShape pp).k,
         let output := family.runOutput basis O
         let t := family.ipaPoint basis j output
@@ -413,7 +425,7 @@ theorem ipaEvent_table_le {pp : ProofParams}
   rw [tsum_fintype]
   calc
     ∑ j : Fin (AdaptiveActionStatementShape pp).k,
-        (PMF.uniformOfFintype family.Coins).toOuterMeasure
+        (uniformPMF family.Coins).toOuterMeasure
           {O | let output := family.runOutput basis O
             let t := family.ipaPoint basis j output
             O t ∈ outputIpaFallbackBad family basis j output t O ∧
@@ -428,7 +440,7 @@ theorem ipaEvent_table_le {pp : ProofParams}
 theorem rootEvent_table_le {pp : ProofParams}
     (family : ComputedAdaptiveActionStatementFSFamily pp)
     (basis : AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → VestaG) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    (uniformPMF family.Coins).toOuterMeasure
       {O | ∃ i : Fin 6,
         let n := deployedRootChallengeIndex i
         let output := family.runOutput basis O
@@ -455,7 +467,7 @@ theorem rootEvent_table_le {pp : ProofParams}
   refine le_trans (MeasureTheory.measure_iUnion_le _) ?_
   rw [tsum_fintype]
   calc
-    ∑ i : Fin 6, (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    ∑ i : Fin 6, (uniformPMF family.Coins).toOuterMeasure
         {O | let n := deployedRootChallengeIndex i
           let output := family.runOutput basis O
           let t := family.preIpaPoint basis n output
@@ -489,7 +501,7 @@ theorem semanticEvent_table_le {pp : ProofParams}
       (earlier : Fin (n : Nat) → Fp),
       uniformChallenge.toOuterMeasure
         (adaptiveActionSurfaceAtOf basis instanceCommitment n ps source earlier) ≤ epsilon n) :
-    (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    (uniformPMF family.Coins).toOuterMeasure
       {O | ∃ n : Fin 5,
         let n11 : Fin 11 := Fin.castLE (by omega) n
         let output := family.runOutput basis O
@@ -515,7 +527,7 @@ theorem semanticEvent_table_le {pp : ProofParams}
   refine le_trans (MeasureTheory.measure_iUnion_le _) ?_
   rw [tsum_fintype]
   calc
-    ∑ n : Fin 5, (PMF.uniformOfFintype family.Coins).toOuterMeasure
+    ∑ n : Fin 5, (uniformPMF family.Coins).toOuterMeasure
         {O | let n11 : Fin 11 := Fin.castLE (by omega) n
           let output := family.runOutput basis O
           let t := family.preIpaPoint basis n11 output
@@ -540,7 +552,7 @@ theorem statisticalSurfaceEvent_prob_le {pp : ProofParams}
       (earlier : Fin (n : Nat) → Fp),
       uniformChallenge.toOuterMeasure
         (adaptiveActionSurfaceAtOf basis instanceCommitment n ps source earlier) ≤ epsilon n) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → Fp) ×
         family.Coins)).toOuterMeasure
       ((fun q => (scalarBasis B q.1, q.2)) ⁻¹' family.statisticalSurfaceEvent) ≤
@@ -552,7 +564,7 @@ theorem statisticalSurfaceEvent_prob_le {pp : ProofParams}
             (AdaptiveActionStatementShape pp).k +
           ∑ n : Fin 5, epsilon n) := by
   have hzero :
-      (PMF.uniformOfFintype
+      (uniformPMF
         ((AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → Fp) ×
           family.Coins)).toOuterMeasure
         ((fun q => (scalarBasis B q.1, q.2)) ⁻¹' family.zeroEvent) ≤
@@ -562,7 +574,7 @@ theorem statisticalSurfaceEvent_prob_le {pp : ProofParams}
     intro logs
     exact family.zeroEvent_table_le (scalarBasis B logs)
   have hipa :
-      (PMF.uniformOfFintype
+      (uniformPMF
         ((AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → Fp) ×
           family.Coins)).toOuterMeasure
         ((fun q => (scalarBasis B q.1, q.2)) ⁻¹' family.ipaEvent) ≤
@@ -573,7 +585,7 @@ theorem statisticalSurfaceEvent_prob_le {pp : ProofParams}
     intro logs
     exact family.ipaEvent_table_le (scalarBasis B logs)
   have hroot :
-      (PMF.uniformOfFintype
+      (uniformPMF
         ((AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → Fp) ×
           family.Coins)).toOuterMeasure
         ((fun q => (scalarBasis B q.1, q.2)) ⁻¹' family.rootEvent) ≤
@@ -584,7 +596,7 @@ theorem statisticalSurfaceEvent_prob_le {pp : ProofParams}
     intro logs
     exact family.rootEvent_table_le (scalarBasis B logs)
   have hsemantic :
-      (PMF.uniformOfFintype
+      (uniformPMF
         ((AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → Fp) ×
           family.Coins)).toOuterMeasure
         ((fun q => (scalarBasis B q.1, q.2)) ⁻¹' family.semanticEvent) ≤
@@ -613,7 +625,7 @@ theorem relation_prob_le_of_textbookDL {pp : ProofParams}
         Zcash.Arithmetic.scalarFieldOrder)
     (B : VestaG) {bound : ENNReal}
     (hDL : TextbookDLWithCoinsAdvantageLE B (family.relationFinder hchar) bound) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → Fp) ×
         family.Coins)).toOuterMeasure
       ((fun q => (scalarBasis B q.1, q.2)) ⁻¹' family.relationEvent hchar) ≤

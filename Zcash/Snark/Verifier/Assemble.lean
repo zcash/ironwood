@@ -1,16 +1,29 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Set
-import Mathlib.Data.List.GetD
-import Zcash.Snark.Core.ProofString
-import Zcash.Snark.Core.Challenges
-import Zcash.Snark.Verifier.Checks
-import Zcash.Snark.Verifier.Queries
-import Zcash.Snark.Verifier.Expressions
-import Zcash.Snark.Verifier.Ipa
-import Zcash.Snark.Verifier.Key
+public import Mathlib.Data.List.GetD
+public import Zcash.Snark.Core.ProofString
+public import Zcash.Snark.Core.Challenges
+public import Zcash.Snark.Verifier.Checks
+public import Zcash.Snark.Verifier.Queries
+public import Zcash.Snark.Verifier.Expressions
+public import Zcash.Snark.Verifier.Ipa
+public import Zcash.Snark.Verifier.Key
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Core.ProofString
+public meta import Zcash.Snark.Core.Challenges
+public meta import Zcash.Snark.Verifier.Checks
+public meta import Zcash.Snark.Verifier.Queries
+public meta import Zcash.Snark.Verifier.Expressions
+public meta import Zcash.Snark.Verifier.Ipa
+public meta import Zcash.Snark.Verifier.Key
+
+@[expose] public section
 
 /-!
 # Assembling the fingerprint MSM
@@ -608,8 +621,11 @@ theorem constructIntermediateSets_zip_sets_getD {k : ℕ} {F G : Type*} [Decidab
   · rw [List.getD_eq_default _ _ (by rw [List.length_zip, ← hlen, min_self]; exact hi),
       List.getD_eq_default _ _ hi]
 
-/-- Anything already in the accumulator survives the first-appearance dedup fold. -/
-theorem mem_dedup_foldl_mono {α β : Type*} [DecidableEq β] (l : List α) (f : α → β) :
+/-- Anything already in the accumulator survives the first-appearance dedup fold. The
+decidability of membership is a parameter, so that a use at a concrete type takes that type's
+own instance, the one that the definitions folding this way are stated with. -/
+theorem mem_dedup_foldl_mono {α β : Type*} [∀ (b : β) (acc : List β), Decidable (b ∈ acc)]
+    (l : List α) (f : α → β) :
     ∀ (init : List β) (x : β), x ∈ init →
       x ∈ l.foldl (fun acc a => if f a ∈ acc then acc else acc ++ [f a]) init := by
   induction l with
@@ -619,11 +635,12 @@ theorem mem_dedup_foldl_mono {α β : Type*} [DecidableEq β] (l : List α) (f :
       rw [List.foldl_cons]
       apply ih
       by_cases h : f a ∈ init
-      · rwa [if_pos h]
-      · rw [if_neg h]; exact List.mem_append.mpr (Or.inl hx)
+      · rwa [ite_eq_left h]
+      · rw [ite_eq_right h]; exact List.mem_append.mpr (Or.inl hx)
 
 /-- Every element's image under `f` lands in the first-appearance dedup fold over `l`. -/
-theorem mem_dedup_foldl {α β : Type*} [DecidableEq β] (l : List α) (f : α → β) :
+theorem mem_dedup_foldl {α β : Type*} [∀ (b : β) (acc : List β), Decidable (b ∈ acc)]
+    (l : List α) (f : α → β) :
     ∀ (init : List β) {a : α}, a ∈ l →
       f a ∈ l.foldl (fun acc b => if f b ∈ acc then acc else acc ++ [f b]) init := by
   induction l with
@@ -634,8 +651,8 @@ theorem mem_dedup_foldl {α β : Type*} [DecidableEq β] (l : List α) (f : α �
       rcases List.mem_cons.mp ha with rfl | ha'
       · apply mem_dedup_foldl_mono
         by_cases h : f a ∈ init
-        · rwa [if_pos h]
-        · rw [if_neg h]; exact List.mem_append.mpr (Or.inr (List.mem_singleton.mpr rfl))
+        · rwa [ite_eq_left h]
+        · rw [ite_eq_right h]; exact List.mem_append.mpr (Or.inr (List.mem_singleton.mpr rfl))
       · exact ih _ ha'
 
 /-- `findIdx` of a present element retrieves it: the option-get at that index is the element. -/
@@ -710,8 +727,8 @@ theorem nodup_dedup_foldl {α β : Type*} [DecidableEq β] (l : List α) (f : α
       rw [List.foldl_cons]
       apply ih
       by_cases hmem : f a ∈ init
-      · rwa [if_pos hmem]
-      · rw [if_neg hmem]
+      · rwa [ite_eq_left hmem]
+      · rw [ite_eq_right hmem]
         exact List.Nodup.append h (List.nodup_singleton _) (List.disjoint_singleton.mpr hmem)
 
 /-- Each grouped point set contains no duplicate points. -/
@@ -889,8 +906,8 @@ theorem cisComms_fold_mono {k : ℕ} {F G : Type*} (l : List (VerifierQuery k F 
       intro init e he
       rw [List.foldl_cons]
       by_cases h : init.any (fun c => decide (c.1 = a.commId)) = true
-      · rw [if_pos h]; exact ih init he
-      · rw [if_neg h]; exact ih _ (List.mem_append.mpr (Or.inl he))
+      · rw [ite_eq_left h]; exact ih init he
+      · rw [ite_eq_right h]; exact ih _ (List.mem_append.mpr (Or.inl he))
 
 /-- Every query's slot identity is keyed by the keyed dedup fold. -/
 theorem cisComms_fold_covers {k : ℕ} {F G : Type*} (l : List (VerifierQuery k F G)) :
@@ -904,15 +921,15 @@ theorem cisComms_fold_covers {k : ℕ} {F G : Type*} (l : List (VerifierQuery k 
       rw [List.foldl_cons]
       rcases List.mem_cons.mp hq with rfl | hq'
       · by_cases h : init.any (fun c => decide (c.1 = q.commId)) = true
-        · rw [if_pos h]
+        · rw [ite_eq_left h]
           obtain ⟨e, he, hek⟩ := List.any_eq_true.mp h
           exact ⟨e, cisComms_fold_mono l init he, by simpa using hek⟩
-        · rw [if_neg h]
+        · rw [ite_eq_right h]
           refine ⟨(q.commId, q.commitment), cisComms_fold_mono l _ ?_, rfl⟩
           exact List.mem_append.mpr (Or.inr (List.mem_singleton.mpr rfl))
       · by_cases h : init.any (fun c => decide (c.1 = a.commId)) = true
-        · rw [if_pos h]; exact ih init hq'
-        · rw [if_neg h]; exact ih _ hq'
+        · rw [ite_eq_left h]; exact ih init hq'
+        · rw [ite_eq_right h]; exact ih _ hq'
 
 /-- The keyed dedup fold grows by at most one entry per query. -/
 theorem cisComms_fold_length_le {k : ℕ} {F G : Type*}
@@ -926,9 +943,9 @@ theorem cisComms_fold_length_le {k : ℕ} {F G : Type*}
       intro init
       rw [List.foldl_cons]
       by_cases h : init.any (fun c => decide (c.1 = a.commId)) = true
-      · rw [if_pos h]
+      · rw [ite_eq_left h]
         exact le_trans (ih init) (by rw [List.length_cons]; omega)
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         refine le_trans (ih _) ?_
         rw [List.length_append, List.length_singleton, List.length_cons]
         omega
@@ -972,11 +989,11 @@ theorem cisComms_fold_prov {k : ℕ} {F G : Type*} (l : List (VerifierQuery k F 
       intro init e he
       rw [List.foldl_cons] at he
       by_cases h : init.any (fun c => decide (c.1 = a.commId)) = true
-      · rw [if_pos h] at he
+      · rw [ite_eq_left h] at he
         rcases ih init he with h1 | ⟨b, hb, rfl⟩
         · exact Or.inl h1
         · exact Or.inr ⟨b, List.mem_cons_of_mem _ hb, rfl⟩
-      · rw [if_neg h] at he
+      · rw [ite_eq_right h] at he
         rcases ih _ he with h1 | ⟨b, hb, rfl⟩
         · rcases List.mem_append.mp h1 with h2 | h2
           · exact Or.inl h2
@@ -1087,7 +1104,7 @@ theorem constructIntermediateSets_unique_comm_routed {k : ℕ} {F G : Type*} [De
   have hcd := cisData_unique_entry queries hq huniq
   have hslmem : [cisPIdx queries q.point] ∈ cisSetList queries := by
     have h1 := mem_dedup_foldl (cisData queries) (fun x => x.2.2.1) [] hcd
-    simpa using h1
+    simpa [cisSetList] using h1
   have hsilt : (cisSetList queries).findIdx
       (fun x => decide (x = [cisPIdx queries q.point])) < (cisSetList queries).length :=
     List.findIdx_lt_length_of_exists ⟨[cisPIdx queries q.point], hslmem, by simp⟩
@@ -1454,7 +1471,7 @@ theorem constructIntermediateSets_query_routed {k : ℕ} {F G : Type*}
   have hcdeval := cisData_query_eval queries hq hdup hcd hcdid
   have hsetmem : cd.2.2.1 ∈ cisSetList queries := by
     have h := mem_dedup_foldl (cisData queries) (fun x => x.2.2.1) ([] : List (List ℕ)) hcd
-    simpa using h
+    simpa [cisSetList] using h
   let si := (cisSetList queries).findIdx fun x => decide (x = cd.2.2.1)
   have hsiLt : si < (cisSetList queries).length :=
     List.findIdx_lt_length_of_exists ⟨cd.2.2.1, hsetmem, by simp⟩
@@ -1573,7 +1590,7 @@ theorem constructIntermediateSets_query_eval {k : ℕ} {F G : Type*}
   have hcdSetMem : cd.2.2.1 ∈ cisSetList queries := by
     have h := mem_dedup_foldl (cisData queries) (fun x => x.2.2.1)
       ([] : List (List ℕ)) hcdData
-    simpa using h
+    simpa [cisSetList] using h
   have hsetGet : (cisSetList queries)[si]? = some cd.2.2.1 := by
     rw [← hrouteEq]
     exact getElem?_findIdx_self hcdSetMem
@@ -1820,7 +1837,7 @@ def assemble {shape : Shape} {F G : Type*} [Field F] [DecidableEq F] [DecidableE
   (assemble? vk instanceCommitment ps ch).getD (Msm.zero shape.k F G)
 
 /-- An injective total option map preserves source positions through `filterMap`. -/
-private theorem filterMap_idxOf_of_forall_isSome {α β : Type*} [DecidableEq α] [DecidableEq β]
+theorem filterMap_idxOf_of_forall_isSome {α β : Type*} [DecidableEq α] [DecidableEq β]
     {f : α → Option β} :
     ∀ (l : List α), (∀ x ∈ l, (f x).isSome) →
       (∀ x ∈ l, ∀ x' ∈ l, f x = f x' → x = x') →
@@ -1849,7 +1866,7 @@ private theorem filterMap_idxOf_of_forall_isSome {α β : Type*} [DecidableEq α
 
 /-- An everywhere-defined `filterMap` read at a source element's first position gives that
 element's image. -/
-private theorem filterMap_getD_idxOf_of_forall_isSome {α β : Type*} [DecidableEq α] (d : β)
+theorem filterMap_getD_idxOf_of_forall_isSome {α β : Type*} [DecidableEq α] (d : β)
     {g : α → Option β} :
     ∀ (l : List α), (∀ x ∈ l, (g x).isSome) →
       ∀ {j : α} {c : β}, j ∈ l → g j = some c →
@@ -1981,7 +1998,7 @@ theorem constructIntermediateSets_comm_routed {k : ℕ} {F G : Type*} [Decidable
   -- route the entry to its point set
   have hslmem : idxSet ∈ cisSetList queries := by
     have h1 := mem_dedup_foldl (cisData queries) (fun x => x.2.2.1) [] hcd
-    simpa using h1
+    simpa [cisSetList] using h1
   have hsilt : (cisSetList queries).findIdx (fun x => decide (x = idxSet))
       < (cisSetList queries).length :=
     List.findIdx_lt_length_of_exists ⟨idxSet, hslmem, by simp⟩
@@ -2156,7 +2173,7 @@ def constructIntermediateSets_comm_route {k : ℕ} {F G : Type*} [DecidableEq F]
   -- route the entry to its point set
   have hslmem : idxSet ∈ cisSetList queries := by
     have h1 := mem_dedup_foldl (cisData queries) (fun x => x.2.2.1) [] hcd
-    simpa using h1
+    simpa [cisSetList] using h1
   have hsilt : (cisSetList queries).findIdx (fun x => decide (x = idxSet))
       < (cisSetList queries).length :=
     List.findIdx_lt_length_of_exists ⟨idxSet, hslmem, by simp⟩
@@ -2411,7 +2428,7 @@ theorem fixed_query_mem_assembleQueries {shape : Shape} {F G : Type*} [Field F] 
     exact List.mem_append.mpr (Or.inl (List.mem_append.mpr (Or.inl (List.mem_append.mpr
       (Or.inr hqmem)))))
   · rw [hqev, List.getD_eq_getElem _ _ (by rw [List.length_ofFn]; exact hje), List.getElem_ofFn,
-      finFn, dif_pos hje]
+      finFn, dite_eq_left hje]
 
 /-- Advice-query membership in `assembleQueries`, with the claimed evaluation. -/
 theorem advice_query_mem_assembleQueries_eval {shape : Shape} {F G : Type*} [Field F]
@@ -2433,7 +2450,7 @@ theorem advice_query_mem_assembleQueries_eval {shape : Shape} {F G : Type*} [Fie
     exact List.mem_append.mpr (Or.inl (List.mem_append.mpr (Or.inl (List.mem_append.mpr
       (Or.inr hqmem)))))
   · rw [hqev, List.getD_eq_getElem _ _ (by rw [List.length_ofFn]; exact hje), List.getElem_ofFn,
-      finFn, dif_pos hje]
+      finFn, dite_eq_left hje]
 
 /-- Instance-query membership in `assembleQueries`, with the claimed evaluation. -/
 theorem instance_query_mem_assembleQueries_eval {shape : Shape} {F G : Type*} [Field F]
@@ -2455,7 +2472,7 @@ theorem instance_query_mem_assembleQueries_eval {shape : Shape} {F G : Type*} [F
     exact List.mem_append.mpr (Or.inl (List.mem_append.mpr (Or.inl (List.mem_append.mpr
       (Or.inl hqmem)))))
   · rw [hqev, List.getD_eq_getElem _ _ (by rw [List.length_ofFn]; exact hje), List.getElem_ofFn,
-      finFn, dif_pos hje]
+      finFn, dite_eq_left hje]
 
 /-- A per-proof builder's query is an `assembleQueries` query: the permutation section of
 sub-proof `pi`. -/

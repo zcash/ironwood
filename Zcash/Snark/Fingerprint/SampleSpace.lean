@@ -1,11 +1,15 @@
+module
+
 import Mathlib.Tactic.DeriveFintype
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Arithmetic
-import Zcash.Arithmetic.Msm
-import Zcash.Snark.Verifier.Assemble
+public import Zcash.Arithmetic
+public import Zcash.Arithmetic.Msm
+public import Zcash.Snark.Verifier.Assemble
+
+@[expose] public section
 
 /-!
 # The fingerprint sample space
@@ -196,14 +200,14 @@ theorem Point.merge_apply_pos {shape : Shape}
     {slotVals : {v : ScalarSlot shape // ¬ IsChallengeSlot v} → Fp}
     {g : {v : ScalarSlot shape // IsChallengeSlot v} → Fp} {v : ScalarSlot shape}
     (h : IsChallengeSlot v) : Point.merge slotVals g v = g ⟨v, h⟩ :=
-  dif_pos h
+  dite_eq_left h
 
 /-- A merged point reads the slot assignment at a proof-string slot coordinate. -/
 theorem Point.merge_apply_neg {shape : Shape}
     {slotVals : {v : ScalarSlot shape // ¬ IsChallengeSlot v} → Fp}
     {g : {v : ScalarSlot shape // IsChallengeSlot v} → Fp} {v : ScalarSlot shape}
     (h : ¬ IsChallengeSlot v) : Point.merge slotVals g v = slotVals ⟨v, h⟩ :=
-  dif_neg h
+  dite_eq_right h
 
 @[simp] theorem Point.merge_challenge {shape : Shape}
     {slotVals : {v : ScalarSlot shape // ¬ IsChallengeSlot v} → Fp}
@@ -360,10 +364,10 @@ baked into `ScalarSlot`, so `assemble?`'s first gate passes on the whole space. 
   rw [proofStringWellFormed, permutationLastEvalsWellFormed_iff]
   intro p s
   by_cases hlast : s.val + 1 = shape.numPermutationSets
-  · rw [if_pos hlast]
+  · rw [ite_eq_left hlast]
     exact toProofString_permLastEval_of_last pt base p s hlast
   · have hs := s.isLt
-    rw [if_neg hlast, toProofString_permLastEval_of_lt pt base p s (by omega)]
+    rw [ite_eq_right hlast, toProofString_permLastEval_of_lt pt base p s (by omega)]
     simp
 
 /-- Reading the challenges back off `Point.ofInputs` recovers the input challenges exactly. -/
@@ -382,16 +386,16 @@ theorem toProofString_ofInputs {shape : Shape} {G : Type*} (ps : ProofString sha
   funext p s
   have hs := hwf p s
   by_cases hlast : s.val + 1 = shape.numPermutationSets
-  · rw [if_pos hlast] at hs
+  · rw [ite_eq_left hlast] at hs
     have hnlt : ¬ s.val + 1 < shape.numPermutationSets := by omega
-    simp only [dif_neg hnlt]
+    simp only [dite_eq_right hnlt]
     rcases hE : pse p s with ⟨e, ne, l⟩
     simp only [hE] at hs
     simp_all
-  · rw [if_neg hlast] at hs
+  · rw [ite_eq_right hlast] at hs
     have hsl := s.isLt
     have hlt : s.val + 1 < shape.numPermutationSets := by omega
-    simp only [dif_pos hlt]
+    simp only [dite_eq_left hlt]
     rcases hE : pse p s with ⟨e, ne, l⟩
     cases l with
     | none => simp only [hE] at hs; simp at hs

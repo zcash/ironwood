@@ -1,10 +1,18 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Set
-import Zcash.Snark.Verifier.GroupingRef
-import Zcash.Snark.Fingerprint.Rational.GoodEvent
+public import Zcash.Snark.Verifier.GroupingRef
+public import Zcash.Snark.Fingerprint.Rational.GoodEvent
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Verifier.GroupingRef
+public meta import Zcash.Snark.Fingerprint.Rational.GoodEvent
+
+@[expose] public section
 
 /-!
 # The reference table of `assembleQueries`
@@ -208,7 +216,7 @@ theorem lookupQueries_map_point {k : ℕ} (x xInv xNext : Fp)
 variable (pt : Point shape) (base : ProofString shape Fp G)
 
 /-- The permutation-set pair list every `permutationQueries` call receives at a sample point. -/
-private abbrev permSets (p' : Fin shape.numProofs) (cs : Fin shape.numPermutationSets → G) :
+abbrev permSets (p' : Fin shape.numProofs) (cs : Fin shape.numPermutationSets → G) :
     List (G × PermSetEval Fp) :=
   List.ofFn (fun s => (cs s, (Point.toProofString pt base).permutationSetEvals p' s))
 
@@ -577,8 +585,8 @@ theorem grouped_avoidX3 {pt : Point shape} (hgood : GoodEvent vk pt) :
   rw [assembleQueries_map_point vk ic pt base] at hp
   obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hp
   have hne := hx3 r (queryRots_mem_queryRotations vk r hr)
-  simp only [toChallenges_x3, decide_eq_true_iff]
-  intro hEq
+  simp only [toChallenges_x3]
+  refine decide_eq_true fun hEq => ?_
   exact hne (by rw [hEq, mul_comm])
 
 /-- **Grouping stability, `ids` view**: on the good event, the grouped slot identities are the
@@ -651,10 +659,10 @@ theorem assembleAt_some {pt : Point shape} (hf : VkSymbolicFacts shape vk)
   have hsome : (assemble? vk ic (Point.toProofString pt base)
       (Point.toChallenges pt)).isSome := by
     rw [assemble?]
-    simp only [proofStringWellFormed_toProofString, if_true, hxn, if_false,
+    simp only [proofStringWellFormed_toProofString, ite_true, hxn, ite_false,
       constructIntermediateSets?, hdup, Bool.false_eq_true, havoid,
       assembleFinalMsm?, assembleOpening?, List.length_ofFn]
-    rw [if_pos ⟨hsets.symm, hpl.symm⟩]
+    rw [ite_eq_left ⟨hsets.symm, hpl.symm⟩]
     rfl
   obtain ⟨m, hm⟩ := Option.isSome_iff_exists.mp hsome
   rw [assembleAt, assemble, hm]

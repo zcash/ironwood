@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Deployed.Verification
+module
+
+public import Zcash.Snark.Soundness.Deployed.Verification
+
+@[expose] public section
 
 /-!
 # Zero-data multiopen assembly
@@ -250,9 +254,9 @@ private theorem mem_foldl_collect {α β : Type*} (g : α → β) (c : List β �
       rw [List.foldl_cons] at hb
       rcases mem_foldl_collect g c l _ b hb with hstep | ⟨a', ha', rfl⟩
       · by_cases hc : c init a
-        · rw [if_pos hc] at hstep
+        · rw [ite_eq_left hc] at hstep
           exact Or.inl hstep
-        · rw [if_neg hc] at hstep
+        · rw [ite_eq_right hc] at hstep
           rcases List.mem_append.mp hstep with h | h
           · exact Or.inl h
           · exact Or.inr ⟨a, List.mem_cons_self, List.mem_singleton.mp h⟩

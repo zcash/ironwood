@@ -1,6 +1,15 @@
-import Zcash.Snark.Keygen.Pipeline
-import Zcash.Circuits.Action.Shape
-import Zcash.Circuits.Fixtures.ActionSelMap
+module
+
+public import Zcash.Snark.Keygen.Pipeline
+public import Zcash.Circuits.Action.Shape
+public import Zcash.Circuits.Fixtures.ActionSelMap
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Keygen.Pipeline
+public meta import Zcash.Circuits.Action.Shape
+public meta import Zcash.Circuits.Fixtures.ActionSelMap
+
+@[expose] public section
 
 /-!
 # Cross-check: the derived selector-compression map is the Rust dump

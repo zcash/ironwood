@@ -1,8 +1,12 @@
+module
+
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
-import Zcash.Security.Ledger.Bridge
-import Zcash.Security.Ledger.Pool
-import Zcash.Common.DiscreteLogRelation
+public import Zcash.Security.Ledger.Bridge
+public import Zcash.Security.Ledger.Pool
+public import Zcash.Common.DiscreteLogRelation
+
+@[expose] public section
 
 /-!
 # The games-facing Sinsemilla discrete-log-relation object
@@ -57,36 +61,39 @@ def pallasS (t : Fin (2^K)) : PallasGroup := pallasSAt t.1
 theorem pallasSAt_of_lt {m : ℕ} (h : m < 2^K) :
     pallasSAt m =
       PallasGroup.ofPoint (orchardGenerators.S m) (orchardGenerators.valid h) :=
-  dif_pos h
+  dite_eq_left h
 
 /-! ## The combined deployed basis -/
 
 /-- The `CommitIvk` domain point `Q("z.cash:Orchard-CommitIvk-M")`, as a group element. -/
-def ivkQpt : PallasGroup := PallasGroup.ofPoint Pool.ivkQ (Or.inl Pool.ivkQ_onCurve)
+def ivkQpt : PallasGroup :=
+  PallasGroup.ofPoint Pool.ivkQ (PallasGroup.valid_of_onCurve Pool.ivkQ_onCurve)
 
 /-- The `CommitIvk` randomness base, as a group element — the `commitIvkR` argument of
 the Orchard-protocol `keyBinding` interface. -/
 def commitIvkRpt : PallasGroup :=
   PallasGroup.ofPoint Ecc.MulFixed.Certs.commitIvkR.point
-    (Or.inl Ecc.MulFixed.Certs.commitIvkR.onCurve)
+    (PallasGroup.valid_of_onCurve Ecc.MulFixed.Certs.commitIvkR.onCurve)
 
 /-- The `NoteCommit` domain point `Q("z.cash:Orchard-NoteCommit-M")`, as a group
 element. -/
-def noteQpt : PallasGroup := PallasGroup.ofPoint Pool.noteQ (Or.inl Pool.noteQ_onCurve)
+def noteQpt : PallasGroup :=
+  PallasGroup.ofPoint Pool.noteQ (PallasGroup.valid_of_onCurve Pool.noteQ_onCurve)
 
 /-- The `NoteCommit` randomness base, as a group element. -/
 def noteCommitRpt : PallasGroup :=
   PallasGroup.ofPoint Ecc.MulFixed.Certs.noteCommitR.point
-    (Or.inl Ecc.MulFixed.Certs.noteCommitR.onCurve)
+    (PallasGroup.valid_of_onCurve Ecc.MulFixed.Certs.noteCommitR.onCurve)
 
 /-- The Merkle domain point `Q("z.cash:Orchard-MerkleCRH")`, as a group element. -/
-def merkleQpt : PallasGroup := PallasGroup.ofPoint Pool.merkleQ (Or.inl Pool.merkleQ_onCurve)
+def merkleQpt : PallasGroup :=
+  PallasGroup.ofPoint Pool.merkleQ (PallasGroup.valid_of_onCurve Pool.merkleQ_onCurve)
 
 /-- The deployed nullifier base 𝒦^Orchard (§4.16,
 <https://zips.z.cash/protocol/protocol.pdf#commitmentsandnullifiers>), as a group element. -/
 def nullifierKpt : PallasGroup :=
   PallasGroup.ofPoint Ecc.MulFixed.Certs.nullifierK.point
-    (Or.inl Ecc.MulFixed.Certs.nullifierK.onCurve)
+    (PallasGroup.valid_of_onCurve Ecc.MulFixed.Certs.nullifierK.onCurve)
 
 /-- The named slots of the combined deployed basis's distinguished points. The `idx`
 prefix keeps the slot names apart from the points they refer to. -/
@@ -146,13 +153,13 @@ private theorem ofPointChain_step {m : ℕ} (hm : m < 2^K) {Q Q' : Point Fp}
   have eq : Q' = (Q + orchardGenerators.S m) + Q := by
     simp only [step, Point.doubleAndAdd, Option.bind_eq_bind] at hs
     by_cases hc₁ : Q = 0 ∨ orchardGenerators.S m = 0 ∨ Q.x = (orchardGenerators.S m).x
-    · rw [Point.incompleteAdd_def, if_pos hc₁] at hs; simp at hs
-    rw [Point.incompleteAdd_def, if_neg hc₁] at hs
+    · rw [Point.incompleteAdd_def, ite_eq_left hc₁] at hs; simp at hs
+    rw [Point.incompleteAdd_def, ite_eq_right hc₁] at hs
     rw [show ((some (Q + orchardGenerators.S m)).bind fun t => Point.incompleteAdd t Q)
       = Point.incompleteAdd (Q + orchardGenerators.S m) Q from rfl] at hs
     by_cases hc₂ : Q + orchardGenerators.S m = 0 ∨ Q = 0 ∨ (Q + orchardGenerators.S m).x = Q.x
-    · rw [Point.incompleteAdd_def, if_pos hc₂] at hs; simp at hs
-    rw [Point.incompleteAdd_def, if_neg hc₂] at hs
+    · rw [Point.incompleteAdd_def, ite_eq_left hc₂] at hs; simp at hs
+    rw [Point.incompleteAdd_def, ite_eq_right hc₂] at hs
     exact (Option.some.inj hs).symm
   subst eq
   show PallasGroup.ofPoint ((Q + orchardGenerators.S m) + Q)
@@ -277,7 +284,7 @@ theorem sum_preCoeffs_smul {l : List ℕ} (hb : ∀ m ∈ l, m < 2^K) :
   rw [Finset.sum_eq_single (⟨l.getD j 0, hbound⟩ : Fin (2^K))]
   · simp [pallasS]
   · intro t _ hne
-    rw [if_neg, zero_smul]
+    rw [ite_eq_right, zero_smul]
     intro heq
     exact hne (Fin.ext heq.symm)
   · intro h
@@ -287,7 +294,7 @@ theorem sum_preCoeffs_smul {l : List ℕ} (hb : ∀ m ∈ l, m < 2^K) :
 theorem sum_indicator_smul (c : Fin (2^K)) :
     ∑ t : Fin (2^K), indicator c t • pallasS t = pallasS c := by
   simp only [indicator, ite_smul, one_smul, zero_smul]
-  rw [Finset.sum_ite_eq', if_pos (Finset.mem_univ _)]
+  rw [Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ _)]
 
 /-! ## The coefficients of a break datum -/
 
@@ -319,7 +326,7 @@ theorem breakCoeffs_nontrivial (br : BreakData) :
   · refine Or.inl ?_
     intro h
     have := congrFun h (wordIdx br)
-    simp only [indicator, if_pos, Pi.zero_apply] at this
+    simp only [indicator, ite_eq_left, Pi.zero_apply] at this
     exact one_ne_zero this
   · exact Or.inr (two_pow_ne_zero _)
   · exact Or.inr (two_pow_ne_zero _)
@@ -370,14 +377,14 @@ theorem breakCoeffs_relation {Qpt : Point Fp} (hQ : Qpt.Valid) {br : BreakData}
     rw [← Finset.smul_sum, sum_indicator_smul, two_pow_smul_eq_nsmul]
     cases neg with
     | false =>
-      simp only [Bool.false_eq_true, if_false] at hPointEq ⊢
+      simp only [Bool.false_eq_true, ite_false] at hPointEq ⊢
       have hAeq : PallasGroup.ofPoint br.acc hacc = pallasS (wordIdx br) := by
         rw [hSC]; exact lift_eq_of_point_eq hacc (orchardGenerators.valid hword) hPointEq
       rw [hAcc] at hAeq
       rw [neg_one_smul, ← hAeq]
       abel
     | true =>
-      simp only [if_true] at hPointEq ⊢
+      simp only [ite_true] at hPointEq ⊢
       have hAeq : PallasGroup.ofPoint br.acc hacc = -pallasS (wordIdx br) := by
         rw [hSC, ← PallasGroup.ofPoint_neg (orchardGenerators.valid hword)]
         exact lift_eq_of_point_eq hacc _ hPointEq
@@ -694,7 +701,7 @@ theorem natCoeffs_inj : ∀ {l₁ l₂ : List ℕ}, l₁.length = l₂.length �
     have hc : c₂ = c₁ := by
       by_contra hne
       have h₁ := h c₁
-      rw [natCoeffs_cons, natCoeffs_cons, if_pos rfl, if_neg hne] at h₁
+      rw [natCoeffs_cons, natCoeffs_cons, ite_eq_left rfl, ite_eq_right hne] at h₁
       have hb₂ := natCoeffs_lt rest₂ c₁
       rw [← hrl] at hb₂
       omega
@@ -735,7 +742,7 @@ theorem preCoeffs_inj {l₁ l₂ : List ℕ}
       have hmem : l.getD j 0 ∈ l := by
         rw [List.getD_eq_getElem _ _ hjl]
         exact List.getElem_mem _
-      rw [if_neg]
+      rw [ite_eq_right]
       intro hEq
       exact ht (hEq ▸ hbl _ hmem)
     rw [hz l₁ hb₁, hz l₂ hb₂]

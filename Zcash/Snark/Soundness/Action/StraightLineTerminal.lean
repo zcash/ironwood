@@ -1,7 +1,11 @@
-import Zcash.Circuits.Action.FieldSupport
-import Zcash.Snark.Soundness.AGM.DecodeToOpened
-import Zcash.Snark.Soundness.Composition.StraightLineDecodeSupply
-import Zcash.Snark.Soundness.StraightLine.Terminal
+module
+
+public import Zcash.Circuits.Action.FieldSupport
+public import Zcash.Snark.Soundness.AGM.DecodeToOpened
+public import Zcash.Snark.Soundness.Composition.StraightLineDecodeSupply
+public import Zcash.Snark.Soundness.StraightLine.Terminal
+
+@[expose] public section
 
 /-!
 # The rewind-free decode at the Action terminal
@@ -22,10 +26,6 @@ open Zcash.Circuits.Action
 open Zcash.Arithmetic (scalarFieldOrder)
 
 variable {G : Type} [AddCommGroup G] [Module Fp G] [DecidableEq G] [Inhabited G]
-
-/-- The concrete inhabitant every straight-line module uses; public so importers
-composing with the terminal share the same instance term. -/
-instance vestaInhabitedStraightLineActionTerminal : Inhabited VestaG := ⟨0⟩
 
 /-- Type-valued private witnesses for every Action in the accepted bundle. -/
 abbrev ActionBundleWitness {numProofs : ℕ}

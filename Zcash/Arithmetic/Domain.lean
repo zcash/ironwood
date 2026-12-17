@@ -1,8 +1,12 @@
-import CompElliptic.Curves.Pasta
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
-import Zcash.Arithmetic.Field
-import Clean.Utils.FieldDomainParams
+module
+
+public import CompElliptic.Curves.Pasta
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Zcash.Arithmetic.Field
+public import Clean.Utils.FieldDomainParams
 import Mathlib.Tactic.NormNum.Parity
+
+@[expose] public section
 
 /-!
 # Evaluation-domain scalars (pasta `Fp` constants and facts)
@@ -32,11 +36,11 @@ theorem powFast_eq_pow (b : Fp) (n : ℕ) :
       rw [powFast]
       by_cases hn : n = 0
       · simp [hn]
-      · rw [if_neg hn]
+      · rw [ite_eq_right hn]
         have hhalf : n / 2 < n := Nat.div_lt_self (Nat.zero_lt_of_ne_zero hn) (by norm_num)
         rw [ih (n / 2) hhalf]
         by_cases hodd : n % 2 = 1
-        · rw [if_pos hodd]
+        · rw [ite_eq_left hodd]
           have hn_split : n = 2 * (n / 2) + 1 := by omega
           calc
             b * (b * b) ^ (n / 2) =
@@ -46,7 +50,7 @@ theorem powFast_eq_pow (b : Fp) (n : ℕ) :
               ring
             _ = b ^ n := congrArg (b ^ ·) hn_split.symm
         · have heven : n % 2 = 0 := by omega
-          rw [if_neg hodd]
+          rw [ite_eq_right hodd]
           have hn_split : n = 2 * (n / 2) := by omega
           calc
             (b * b) ^ (n / 2) = (b ^ 2) ^ (n / 2) := by rw [pow_two]

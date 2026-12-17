@@ -1,6 +1,10 @@
-import Zcash.Snark.Fixtures.MultiAction.Honest.StaticChecks
-import Zcash.Snark.Fixtures.MultiAction.Honest.Schedule
-import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Honest.StaticChecks
+public import Zcash.Snark.Fixtures.MultiAction.Honest.Schedule
+public import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
+
+@[expose] public section
 
 /-!
 # Captured-key straight-line AGM knowledge-error endpoint
@@ -31,7 +35,7 @@ theorem orchard_deployed_straightline_captured_knowledge_error_bound
     (profile : family.StraightLineConstraintDlogProfile B) :
     letI := fun basis => (hvk basis).fieldSupport
     letI := fun basis => (hvk basis).wellFormed
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -46,8 +50,8 @@ theorem orchard_deployed_straightline_captured_knowledge_error_bound
           1 / Fintype.card Fp) +
         (family.Q + 1 : Nat) *
           ((20470 : Nat) / (Fintype.card Fp : ENNReal)) := by
-  letI := fun basis => (hvk basis).fieldSupport
-  letI := fun basis => (hvk basis).wellFormed
+  let := fun basis => (hvk basis).fieldSupport
+  let := fun basis => (hvk basis).wellFormed
   exact family.straightLineConstraintFailure_prob_le_of_dlogProfile B
     (deployedConstraintXSqueezeSchedule_captured family.toConstraintFamily hvk) profile
 
@@ -64,7 +68,7 @@ theorem orchard_deployed_straightline_captured_generatorRO_knowledge_error_bound
     letI := fun basis => (hvk basis).fieldSupport
     letI := fun basis => (hvk basis).wellFormed
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
@@ -79,8 +83,8 @@ theorem orchard_deployed_straightline_captured_generatorRO_knowledge_error_bound
           1 / Fintype.card Fp) +
         (family.Q + 1 : Nat) *
           ((20470 : Nat) / (Fintype.card Fp : ENNReal)) := by
-  letI := fun basis => (hvk basis).fieldSupport
-  letI := fun basis => (hvk basis).wellFormed
+  let := fun basis => (hvk basis).fieldSupport
+  let := fun basis => (hvk basis).wellFormed
   exact family.straightLineConstraintFailure_prob_le_of_generatorRO_dlogProfile
     B hB query hquery
     (deployedConstraintXSqueezeSchedule_captured family.toConstraintFamily hvk) profile
@@ -112,7 +116,7 @@ theorem orchard_deployed_straightline_captured_direct_generatorRO_knowledge_erro
     letI : ∀ basis, VerifyingKey.WellFormed (family.vk basis) :=
       fun basis => (hvk basis).wellFormed
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
@@ -129,9 +133,9 @@ theorem orchard_deployed_straightline_captured_direct_generatorRO_knowledge_erro
           ((20470 : Nat) / (Fintype.card Fp : ENNReal)) := by
   dsimp only
   let family := ComputedStraightLineDeployedFSFamily.ofCovered online rootTrace ipaTrace xTrace
-  letI : ∀ basis, VerifyingKey.FieldSupport (family.vk basis) :=
+  let : ∀ basis, VerifyingKey.FieldSupport (family.vk basis) :=
     fun basis => (hvk basis).fieldSupport
-  letI : ∀ basis, VerifyingKey.WellFormed (family.vk basis) :=
+  let : ∀ basis, VerifyingKey.WellFormed (family.vk basis) :=
     fun basis => (hvk basis).wellFormed
   exact orchard_deployed_straightline_captured_generatorRO_knowledge_error_bound
     B hB query hquery

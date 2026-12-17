@@ -1,9 +1,21 @@
-import Zcash.Circuits.Fixtures.ActionSelMap
-import Zcash.Circuits.Fixtures.Json
-import Zcash.Circuits.Action.RealBases
-import Zcash.Circuits.Action.CircuitPreNU63
-import Zcash.Circuits.Fixtures.Layout
-import Zcash.Circuits.Action.Circuit
+module
+
+public import Zcash.Circuits.Fixtures.ActionSelMap
+public import Zcash.Circuits.Fixtures.Json
+public import Zcash.Circuits.Action.RealBases
+public import Zcash.Circuits.Action.CircuitPreNU63
+public import Zcash.Circuits.Fixtures.Layout
+public import Zcash.Circuits.Action.Circuit
+
+-- `#eval` below executes compiled code from these modules.
+public meta import Zcash.Circuits.Fixtures.ActionSelMap
+public meta import Zcash.Circuits.Fixtures.Json
+public meta import Zcash.Circuits.Action.RealBases
+public meta import Zcash.Circuits.Action.CircuitPreNU63
+public meta import Zcash.Circuits.Fixtures.Layout
+public meta import Zcash.Circuits.Action.Circuit
+
+@[expose] public section
 
 /-!
 # VK-layout test: the full Orchard Action circuit
@@ -42,7 +54,8 @@ def aCfg : Config := (configure aG {}).1
 def unk : Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp) := pure (.const 0)
 def unkPoint : Witgen.MOver Fp (AssignedCell Fp) (Point (FExpr Fp)) :=
   pure { x := .const 0, y := .const 0 }
-def unkNat : Witgen.MOver Fp (AssignedCell Fp) (NExpr Fp) := pure (.const 0)
+def unkNat : Witgen.MOver Fp (AssignedCell Fp) (Witgen.LimbsOver Fp (AssignedCell Fp) 4) :=
+  pure (.const 0 4)
 
 /-! ## The synthesize mirror (identical region stream to `Action.Circuit.synthesize`,
 fixed-base-mul sites data-level) -/
@@ -55,8 +68,8 @@ def aW : Action.Circuit.Witnesses Fp :=
     gdNew := unkPoint, pkdNew := unkPoint,
     rcv := unkNat, alpha := unkNat, rivk := unkNat,
     rcmOld := unkNat, rcmNew := unkNat,
-    merkleSib := fun _ => .native fun _ => #v[(0 : Fp)],
-    merkleSwap := fun _ _ => false }
+    merkleSib := fun _ => { program := .native fun _ => #v[(0 : Fp)], reads := [], support := fun _ _ _ => rfl },
+    merkleSwap := fun _ => { compute := fun _ => false, reads := [], support := fun _ _ _ => rfl } }
 
 /-- THE REAL post-NU6.3 circuit, at the REAL certified bases. -/
 def aProgram : Circuit Fp Unit :=

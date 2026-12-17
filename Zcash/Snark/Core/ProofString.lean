@@ -1,4 +1,9 @@
-import Zcash.Snark.Core.Shape
+module
+
+import Mathlib.Tactic.TypeStar
+public import Zcash.Snark.Core.Shape
+
+@[expose] public section
 
 /-!
 # The proof string as opaque field and group elements

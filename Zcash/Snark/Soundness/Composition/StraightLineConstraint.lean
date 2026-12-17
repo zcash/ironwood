@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.StraightLineDeployed
-import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+module
+
+public import Zcash.Snark.Soundness.Composition.StraightLineDeployed
+public import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+
+@[expose] public section
 
 /-!
 # Straight-line AGM composition through the deployed constraint relation
@@ -13,8 +17,6 @@ namespace Zcash.Snark
 
 open Classical
 open scoped ENNReal
-
-local instance vestaInhabitedStraightLineConstraint : Inhabited VestaG := ⟨0⟩
 
 attribute [local irreducible] deployedConstraintDifferencePreX
 
@@ -552,32 +554,32 @@ theorem straightLineConstraintFailure_prob_eq_of_uniformURS
     (basisOf : Omega -> AugmentedIndex (2 ^ shape.k) -> VestaG)
     (hURS : OrchardUniformURSIdentification setup shape.k B basisOf) :
     (independentProductPMF setup
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (basisOf p.1, p.2)) ⁻¹'
           family.straightLineConstraintFailureEvent) =
-      (PMF.uniformOfFintype
+      (uniformPMF
         ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
           (BTranscript Fp VestaG
             (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         (family.straightLineConstraintFailureSet B) := by
-  let oraclePMF := PMF.uniformOfFintype
+  let oraclePMF := uniformPMF
     (BTranscript Fp VestaG
       (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp)
   have hprod :
       (independentProductPMF setup oraclePMF).map (fun p => (basisOf p.1, p.2)) =
         (independentProductPMF
-          (PMF.uniformOfFintype (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF).map
+          (uniformPMF (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF).map
             (fun p => (scalarBasis B p.1, p.2)) := by
     calc
       _ = independentProductPMF (setup.map basisOf) oraclePMF :=
         independentProductPMF_map_left setup oraclePMF basisOf
       _ = independentProductPMF
-          ((PMF.uniformOfFintype (AugmentedIndex (2 ^ shape.k) -> Fp)).map (scalarBasis B))
+          ((uniformPMF (AugmentedIndex (2 ^ shape.k) -> Fp)).map (scalarBasis B))
           oraclePMF := congrArg (fun p => independentProductPMF p oraclePMF) hURS
       _ = _ := (independentProductPMF_map_left
-        (PMF.uniformOfFintype (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF
+        (uniformPMF (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF
         (scalarBasis B)).symm
   have hmeasure := congrArg
     (fun p : PMF ((AugmentedIndex (2 ^ shape.k) -> VestaG) ×
@@ -588,13 +590,13 @@ theorem straightLineConstraintFailure_prob_eq_of_uniformURS
       (fun p => (basisOf p.1, p.2))).toOuterMeasure
         (family.straightLineConstraintFailureEvent) =
     ((independentProductPMF
-      (PMF.uniformOfFintype (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF).map
+      (uniformPMF (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF).map
         (fun p => (scalarBasis B p.1, p.2))).toOuterMeasure
           (family.straightLineConstraintFailureEvent) at hmeasure
   rw [PMF.toOuterMeasure_map_apply, PMF.toOuterMeasure_map_apply] at hmeasure
   calc
     _ = (independentProductPMF
-          (PMF.uniformOfFintype (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF).toOuterMeasure
+          (uniformPMF (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF).toOuterMeasure
           ((fun p => (scalarBasis B p.1, p.2)) ⁻¹'
             family.straightLineConstraintFailureEvent) := hmeasure
     _ = _ := by
@@ -616,33 +618,33 @@ theorem straightLineConstraintFailure_union_relation_prob_eq_of_uniformURS
     (basisOf : Omega -> AugmentedIndex (2 ^ shape.k) -> VestaG)
     (hURS : OrchardUniformURSIdentification setup shape.k B basisOf) :
     (independentProductPMF setup
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (basisOf p.1, p.2)) ⁻¹'
           (family.straightLineConstraintFailureEvent ∪
             family.straightLineRelationEvent finder)) =
-      (PMF.uniformOfFintype
+      (uniformPMF
         ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
           (BTranscript Fp VestaG
             (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         (family.straightLineConstraintFailureSet B ∪ relSetWithCoins B finder) := by
-  let oraclePMF := PMF.uniformOfFintype
+  let oraclePMF := uniformPMF
     (BTranscript Fp VestaG
       (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp)
   have hprod :
       (independentProductPMF setup oraclePMF).map (fun p => (basisOf p.1, p.2)) =
         (independentProductPMF
-          (PMF.uniformOfFintype (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF).map
+          (uniformPMF (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF).map
             (fun p => (scalarBasis B p.1, p.2)) := by
     calc
       _ = independentProductPMF (setup.map basisOf) oraclePMF :=
         independentProductPMF_map_left setup oraclePMF basisOf
       _ = independentProductPMF
-          ((PMF.uniformOfFintype (AugmentedIndex (2 ^ shape.k) -> Fp)).map (scalarBasis B))
+          ((uniformPMF (AugmentedIndex (2 ^ shape.k) -> Fp)).map (scalarBasis B))
           oraclePMF := congrArg (fun p => independentProductPMF p oraclePMF) hURS
       _ = _ := (independentProductPMF_map_left
-        (PMF.uniformOfFintype (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF
+        (uniformPMF (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF
         (scalarBasis B)).symm
   have hmeasure := congrArg
     (fun p : PMF ((AugmentedIndex (2 ^ shape.k) -> VestaG) ×
@@ -653,12 +655,12 @@ theorem straightLineConstraintFailure_union_relation_prob_eq_of_uniformURS
   change ((independentProductPMF setup oraclePMF).map
       (fun p => (basisOf p.1, p.2))).toOuterMeasure _ =
     ((independentProductPMF
-      (PMF.uniformOfFintype (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF).map
+      (uniformPMF (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF).map
         (fun p => (scalarBasis B p.1, p.2))).toOuterMeasure _ at hmeasure
   rw [PMF.toOuterMeasure_map_apply, PMF.toOuterMeasure_map_apply] at hmeasure
   calc
     _ = (independentProductPMF
-          (PMF.uniformOfFintype (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF).toOuterMeasure
+          (uniformPMF (AugmentedIndex (2 ^ shape.k) -> Fp)) oraclePMF).toOuterMeasure
           ((fun p => (scalarBasis B p.1, p.2)) ⁻¹'
             (family.straightLineConstraintFailureEvent ∪
               family.straightLineRelationEvent finder)) := hmeasure
@@ -775,7 +777,7 @@ theorem straightLineConstraintBadX_prob_le
     (B : VestaG) (family : ComputedStraightLineDeployedFSFamily shape)
     {epsilonX : ENNReal}
     (schedule : DeployedConstraintXSqueezeSchedule family.toRootFamily epsilonX) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -802,7 +804,7 @@ theorem straightLineConstraintRelation_prob_le_of_textbookDL
     (B : VestaG) (family : ComputedStraightLineDeployedFSFamily shape) {bound : ENNReal}
     (hDL : TextbookDLWithCoinsAdvantageLE B
       family.straightLineConstraintRelationFinder bound) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -825,7 +827,7 @@ theorem straightLineConstraintFailure_union_relation_prob_le_of_relationSuperset
     {epsilonX bound : ENNReal}
     (schedule : DeployedConstraintXSqueezeSchedule family.toRootFamily epsilonX)
     (hDL : TextbookDLWithCoinsAdvantageLE B finder bound) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -877,7 +879,7 @@ theorem straightLineConstraintFailure_union_relation_prob_le_of_relationSuperset
         · exact Or.inr (Or.inr (Or.inr (Or.inr hbad)))
       · exact Or.inr (Or.inr (Or.inr (Or.inl hrelation)))
   have hzero := family.straightLineRootZero_prob_le B
-  have hipa : (PMF.uniformOfFintype
+  have hipa : (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -889,7 +891,7 @@ theorem straightLineConstraintFailure_union_relation_prob_le_of_relationSuperset
     intro logs
     exact family.toIpaFamily.pinnedIpaRoots_landing_measure_le (scalarBasis B logs)
   have hroot := family.straightLineDeployedRoots_prob_le B
-  have hrelation : (PMF.uniformOfFintype
+  have hrelation : (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -927,7 +929,7 @@ theorem straightLineConstraintFailure_prob_le_of_textbookDL
     (schedule : DeployedConstraintXSqueezeSchedule family.toRootFamily epsilonX)
     (hDL : TextbookDLWithCoinsAdvantageLE B
       family.straightLineConstraintRelationFinder bound) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -954,7 +956,7 @@ theorem straightLineConstraintFailure_prob_le_of_textbookDL
     relSetWithCoins B family.straightLineConstraintRelationFinder
   let badXSet := family.straightLineConstraintBadXSet B
   have hzero := family.straightLineRootZero_prob_le B
-  have hipa : (PMF.uniformOfFintype
+  have hipa : (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -1001,7 +1003,7 @@ theorem straightLineConstraintFailure_prob_le_of_fixedCallsTextbookDL
     (hDL : TextbookDLWithCoinsFixedCallsAdvantageLE B
       family.straightLineConstraintRelationFinder
       family.straightLineConstraintRelationFinderCalls 4 bound) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -1097,40 +1099,40 @@ theorem straightLineConstraintSemanticFailure_prob_le_of_compressed_bound
     (hsemantic : family.StraightLineConstraintSemanticUpgradeContained
       semanticDecoded badY badBeta badGamma badTheta)
     (hcompressed : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           family.straightLineConstraintFailureEvent) <= compressedBound)
     (hY : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badY) <= yBound)
     (hBeta : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badBeta) <= betaBound)
     (hGamma : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badGamma) <= gammaBound)
     (hTheta : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' badTheta) <= thetaBound) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           family.straightLineConstraintSemanticFailureEvent semanticDecoded)
       <= compressedBound + (yBound + (betaBound + (gammaBound + thetaBound))) := by
   let mu := (independentProductPMF (orchardGeneratorROSetup query)
-    (PMF.uniformOfFintype
+    (uniformPMF
       (BTranscript Fp VestaG
         (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
   let basisOracle : ((↥(Set.range query) -> VestaG) ×

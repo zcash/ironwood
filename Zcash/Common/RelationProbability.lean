@@ -1,5 +1,9 @@
-import Zcash.Common.ProgrammedBasis
-import Zcash.Common.UniformMeasure
+module
+
+public import Zcash.Common.ProgrammedBasis
+public import Zcash.Common.UniformMeasure
+
+@[expose] public section
 
 /-!
 # From relation probability to DL probability
@@ -222,14 +226,14 @@ no `bound` below `1 - 1/|F|` holds. The degenerate case is not unsound — the b
 true and go trivial — and `B ≠ 0` is demanded where it is load-bearing, at
 `Zcash.Snark.orchard_uniformURSIdentification_of_generatorRO`. -/
 def TextbookDLAdvantageLE (bound : ℝ≥0∞) : Prop :=
-  (PMF.uniformOfFintype (F × (ι → F) × (ι → F))).toOuterMeasure (winSet B A) ≤ bound
+  (uniformPMF (F × (ι → F) × (ι → F))).toOuterMeasure (winSet B A) ≤ bound
 
 /-- Under textbook DL hardness, relation finding has probability at most `bound + 1/|F|` — the
 tight Jaeger–Tessaro form, with no multiplicative loss. -/
 theorem relation_prob_le_of_textbookDL {bound : ℝ≥0∞} (h : TextbookDLAdvantageLE B A bound) :
-    (PMF.uniformOfFintype (ι → F)).toOuterMeasure (relSet B A)
+    (uniformPMF (ι → F)).toOuterMeasure (relSet B A)
       ≤ bound + 1 / Fintype.card F := by
-  haveI : Nonempty (ι → F) := ⟨fun _ => 0⟩
+  have : Nonempty (ι → F) := ⟨fun _ => 0⟩
   have hM0 : (Fintype.card ((ι → F) × (ι → F)) : ℝ≥0∞) ≠ 0 := by
     exact_mod_cast Fintype.card_ne_zero
   have hMtop : (Fintype.card ((ι → F) × (ι → F)) : ℝ≥0∞) ≠ ⊤ := ENNReal.natCast_ne_top _
@@ -258,7 +262,7 @@ theorem relation_prob_le_of_textbookDL {bound : ℝ≥0∞} (h : TextbookDLAdvan
                   / ((Fintype.card ((ι → F) × (ι → F)) : ℝ≥0∞) * Fintype.card F) := by
                 rw [mul_one]
             _ = 1 / Fintype.card F := ENNReal.mul_div_mul_left _ _ hM0 hMtop
-  have hrel : (PMF.uniformOfFintype (ι → F)).toOuterMeasure (relSet B A)
+  have hrel : (uniformPMF (ι → F)).toOuterMeasure (relSet B A)
       = ((programmedRelSet B A).card : ℝ≥0∞)
           / Fintype.card (F × (ι → F) × (ι → F)) := by
     rw [uniformOfFintype_toOuterMeasure_finset, programmedRelSet_card]
@@ -275,7 +279,7 @@ theorem relation_prob_le_of_textbookDL {bound : ℝ≥0∞} (h : TextbookDLAdvan
     exact_mod_cast le_trans
       (Finset.card_le_card (programmedRelSet_subset_win_union_miss B A))
       (Finset.card_union_le _ _)
-  calc (PMF.uniformOfFintype (ι → F)).toOuterMeasure (relSet B A)
+  calc (uniformPMF (ι → F)).toOuterMeasure (relSet B A)
       = ((programmedRelSet B A).card : ℝ≥0∞)
           / Fintype.card (F × (ι → F) × (ι → F)) := hrel
     _ ≤ (((winSet B A).card : ℝ≥0∞) + ((missSet B A).card : ℝ≥0∞))

@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Ipa.Halves
-import Zcash.Snark.Soundness.Ipa.CommitFold
+module
+
+public import Zcash.Snark.Soundness.Ipa.Halves
+public import Zcash.Snark.Soundness.Ipa.CommitFold
+
+@[expose] public section
 
 /-!
 # Folded IPA generators

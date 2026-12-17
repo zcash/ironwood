@@ -1,14 +1,18 @@
-import Clean.Halo2
-import Clean.Halo2.Subcircuit
+module
+
+public import Clean.Halo2
+public import Clean.Halo2.Subcircuit
 import Clean.Halo2.Tactics.SubcircuitRw
-import Zcash.Circuits.Specs.Pallas
-import Zcash.Circuits.Ecc.MulTheorems
-import Zcash.Circuits.Ecc.MulAssignTheorems
-import Zcash.Circuits.Ecc.Basic
-import Zcash.Circuits.Ecc.Add
-import Zcash.Circuits.Ecc.MulIncomplete
-import Zcash.Circuits.Ecc.MulComplete
-import Zcash.Circuits.Ecc.MulOverflow
+public import Zcash.Circuits.Specs.Pallas
+public import Zcash.Circuits.Ecc.MulTheorems
+public import Zcash.Circuits.Ecc.MulAssignTheorems
+public import Zcash.Circuits.Ecc.Basic
+public import Zcash.Circuits.Ecc.Add
+public import Zcash.Circuits.Ecc.MulIncomplete
+public import Zcash.Circuits.Ecc.MulComplete
+public import Zcash.Circuits.Ecc.MulOverflow
+
+@[expose] public section
 
 /-!
 Variable-base scalar multiplication: computes `alpha • base` where `alpha : Fp` is a Pallas
@@ -258,7 +262,7 @@ private theorem point_step_nsmul {P : Point Fp} (hP : P.OnCurve) (a : ℕ) (ha :
   have hPv : P.Valid := Or.inl hP
   cases bit
   · -- bit = false: the step point is −P
-    simp only [Bool.false_eq_true, if_false]
+    simp only [Bool.false_eq_true, ite_false]
     apply (ext_toSW_iff
       (valid_add (valid_nsmul hPv a) (valid_add (valid_neg hPv) (valid_nsmul hPv a)))
       (valid_nsmul hPv _)).mpr
@@ -267,7 +271,7 @@ private theorem point_step_nsmul {P : Point Fp} (hP : P.OnCurve) (a : ℕ) (ha :
       toSW_nsmul hPv a, toSW_nsmul hPv]
     simpa using Ecc.Mul.nsmul_step (P.toSW hPv) a ha false
   · -- bit = true: the step point is P
-    simp only [if_true]
+    simp only [ite_true]
     apply (ext_toSW_iff
       (valid_add (valid_nsmul hPv a) (valid_add hPv (valid_nsmul hPv a)))
       (valid_nsmul hPv _)).mpr
@@ -403,7 +407,7 @@ private theorem zChain_split {n : ℕ} {zin : Fp} {zs : Vector Fp (n + 1)} {bits
   · intro b
     have hb := h ⟨b.val + 1, by omega⟩
     simp only [Fin.getElem_fin] at hb
-    rw [dif_neg (show ¬ (b.val + 1 = 0) by omega)] at hb
+    rw [dite_eq_right (show ¬ (b.val + 1 = 0) by omega)] at hb
     simpa using hb
 
 /-- Prover-side `acc`-component of an evaluated `MulComplete.Output 3` literal. -/
@@ -586,6 +590,7 @@ def mainKeygenRequirements : KeygenRequirements Fp Config (Var Inputs Fp) where
     configured.1.permutationColumns ++ configured.2.1.permutationColumns ++
       configured.2.2.1.permutationColumns ++ configured.2.2.2.permutationColumns
   inputCells _ _ input := [input.base.x.cell, input.base.y.cell]
+  readCells _ _ input := [input.alpha.cell]
 
 @[keygen_norm]
 theorem mainKeygenRequirements_gates (cfg : Config)
@@ -774,7 +779,7 @@ private theorem incomplete_output_cells_assigned
         (((MulIncomplete.double_and_add n w).call cfg offset input).operations region
           |>.assignedCellsAfter region available) := by
   rw [FormalRegionCircuit.call_operations]
-  dsimp only [MulIncomplete.double_and_add]
+  dsimp only [MulIncomplete.double_and_add, MulIncomplete.doubleAndAddSynthesize]
   simp only [RegionOperations.mem_assignedCellsAfter_iff, List.mem_append]
   refine ⟨?_, ?_, ?_⟩
   all_goals
@@ -794,7 +799,7 @@ private theorem incomplete_first_z_cell_assigned
       (((MulIncomplete.double_and_add n w).call cfg offset input).operations region
         |>.assignedCellsAfter region available) := by
   rw [FormalRegionCircuit.call_operations]
-  dsimp only [MulIncomplete.double_and_add]
+  dsimp only [MulIncomplete.double_and_add, MulIncomplete.doubleAndAddSynthesize]
   simp only [RegionOperations.mem_assignedCellsAfter_iff, List.mem_append]
   right
   simp only [RegionCircuit.operations_bind, RegionCircuit.operations_pure,
@@ -806,15 +811,95 @@ private theorem incomplete_first_z_cell_assigned
   exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
     (MulIncomplete.loop_first_z_cell_assigned n w hn cfg offset input.alpha region))))))))
 
-theorem mainSynthesize_copyCellsAssigned
+private theorem witnessFunctionSupport_lsbZ0 (alpha z1 : AssignedCell Fp) :
+    WitnessFunctionSupport [alpha, z1] (programFunction (.ofFExpr
+      (.add (.mul (.const 2) (.expr z1))
+        (.ite (MulComplete.kBitWindowExpr (.expr alpha) 254 0) (.const 1) (.const 0))))) := by
+  intro env₁ env₂ hagree
+  have ha : readCell env₁ alpha = readCell env₂ alpha := by
+    simpa only [readCell, Witgen.WitgenEnv.readVar] using hagree.cellValues alpha (by simp)
+  have hz : Witgen.WitgenEnv.readVar env₁ z1 = Witgen.WitgenEnv.readVar env₂ z1 :=
+    hagree.cellValues z1 (by simp)
+  simp only [programFunction, Witgen.WitgenIROver.ofFExpr, Witgen.WitgenIROver.eval,
+    Witgen.VExprOver.eval, Witgen.evalSteps, Vector.getElem_map, Witgen.FExprOver.eval,
+    Vector.getElem_mk, List.getElem_toArray, List.getElem_cons_zero]
+  rw [kBitWindowExpr_expr_eval, kBitWindowExpr_expr_eval, ha, hz]
+
+private theorem witnessFunctionSupport_corrX (alpha bx : AssignedCell Fp) :
+    WitnessFunctionSupport [alpha, bx] (programFunction (.ofFExpr
+      (.ite (MulComplete.kBitWindowExpr (.expr alpha) 254 0)
+        (.const 0) (.expr bx)))) := by
+  intro env₁ env₂ hagree
+  have ha : readCell env₁ alpha = readCell env₂ alpha := by
+    simpa only [readCell, Witgen.WitgenEnv.readVar] using hagree.cellValues alpha (by simp)
+  have hbx : Witgen.WitgenEnv.readVar env₁ bx = Witgen.WitgenEnv.readVar env₂ bx :=
+    hagree.cellValues bx (by simp)
+  simp only [programFunction, Witgen.WitgenIROver.ofFExpr, Witgen.WitgenIROver.eval,
+    Witgen.VExprOver.eval, Witgen.evalSteps, Vector.getElem_map, Witgen.FExprOver.eval,
+    Vector.getElem_mk, List.getElem_toArray, List.getElem_cons_zero]
+  rw [kBitWindowExpr_expr_eval, kBitWindowExpr_expr_eval, ha, hbx]
+
+private theorem witnessFunctionSupport_corrY (alpha by_ : AssignedCell Fp) :
+    WitnessFunctionSupport [alpha, by_] (programFunction (.ofFExpr
+      (.ite (MulComplete.kBitWindowExpr (.expr alpha) 254 0)
+        (.const 0) (Witgen.FExprOver.neg (.expr by_))))) := by
+  intro env₁ env₂ hagree
+  have ha : readCell env₁ alpha = readCell env₂ alpha := by
+    simpa only [readCell, Witgen.WitgenEnv.readVar] using hagree.cellValues alpha (by simp)
+  have hby : Witgen.WitgenEnv.readVar env₁ by_ = Witgen.WitgenEnv.readVar env₂ by_ :=
+    hagree.cellValues by_ (by simp)
+  simp only [programFunction, Witgen.WitgenIROver.ofFExpr, Witgen.WitgenIROver.eval,
+    Witgen.VExprOver.eval, Witgen.evalSteps, Vector.getElem_map, Witgen.FExprOver.eval,
+    Vector.getElem_mk, List.getElem_toArray, List.getElem_cons_zero]
+  rw [kBitWindowExpr_expr_eval, kBitWindowExpr_expr_eval, ha, hby]
+
+private theorem complete_last_z_cell_assigned
+    (cfg : MulComplete.Config) (offset : ℕ) (input : Var MulComplete.Inputs Fp)
+    (region : RegionIndex) (available : List Cell) :
+    Cell.of region (offset + 2 * 2 + 2) cfg.zComplete ∈
+      (((MulComplete.assign_region 3 251).call cfg offset input).operations region
+        |>.assignedCellsAfter region available) := by
+  rw [FormalRegionCircuit.call_operations]
+  simp only [MulComplete.assign_region]
+  rw [MulComplete.assignRegionSynthesize_operations]
+  simp only [RegionOperations.mem_assignedCellsAfter_iff, RegionOperations.assignedCells,
+    List.flatMap_append, List.mem_append]
+  right
+  left
+  right
+  rw [RegionCircuit.foldRange, RegionCircuit.foldRangeVar,
+    RegionCircuit.foldRangeVarAux_operations, List.mem_flatMap]
+  let acc2 := RegionCircuit.foldAcc (fun j => offset + j * 2)
+    ({ x := input.xA, y := input.yA } : Point (AssignedCell Fp))
+    (fun j r a => do
+      let out ← (MulComplete.round 251 j).call cfg r
+        { alpha := input.alpha, base := input.base, z := input.z, acc := a }
+      pure out.acc) 2 region
+  refine ⟨.assignAdvice cfg.zComplete (offset + 2 * 2 + 2)
+      (MulComplete.zWit input.z (MulComplete.kBitWindowProg input.alpha 251) 2),
+    ?_, by simp [RegionOperation.assignedCells, Cell.of]⟩
+  rw [List.mem_flatten]
+  refine ⟨(((MulComplete.round 251 2).call cfg (offset + 2 * 2)
+      { alpha := input.alpha, base := input.base, z := input.z, acc := acc2 }).operations region),
+    ?_, ?_⟩
+  · rw [List.mem_ofFn]
+    refine ⟨⟨2, by omega⟩, ?_⟩
+    simp only [RegionCircuit.operations_bind, RegionCircuit.operations_pure, List.append_nil,
+      acc2]
+  · rw [FormalRegionCircuit.call_operations]
+    simp only [MulComplete.round, MulComplete.roundSynthesize, RegionCircuit.operations_bind,
+      RegionCircuit.operations_pure, operations_cellAt, operations_assignAdvice,
+      List.nil_append, List.cons_append, List.mem_cons, true_or]
+
+theorem mainSynthesize_consumedCellsAssigned
     (cfg : Config) (configured : mainKeygenRequirements.configLawful cfg)
     (input : Var Inputs Fp) (region : RegionIndex) :
-    ((mainSynthesize cfg input).operations region).CopyCellsAssigned region
-      [input.base.x.cell, input.base.y.cell] := by
+    ((mainSynthesize cfg input).operations region).ConsumedCellsAssigned region
+      [input.base.x.cell, input.base.y.cell, input.alpha.cell] := by
   rcases configured with ⟨hadd, hhi, hlo, hcomp⟩
   have hacc := Add.add_output_cells_assigned cfg.addConfig offInit
     { p := input.base, q := input.base } region
-    [input.base.x.cell, input.base.y.cell]
+    [input.base.x.cell, input.base.y.cell, input.alpha.cell]
   dsimp only at hacc
   let acc := Add.add.output cfg.addConfig offInit
     { p := input.base, q := input.base } region
@@ -837,28 +922,44 @@ theorem mainSynthesize_copyCellsAssigned
         Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)),
       base := input.base,
       xA := lo.acc.x, yA := lo.acc.y, z := zLo }
-  unfold mainSynthesize RegionOperations.CopyCellsAssigned
+  unfold mainSynthesize RegionOperations.ConsumedCellsAssigned
+  have hvr : Witgen.valueBuilderReads (F := Fp) (V := AssignedCell Fp) (value := field)
+      (pure (Witgen.FExprOver.expr input.alpha) : Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)) =
+      [input.alpha] := rfl
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
-  · apply Add.add.call_copyCellsAssignedFrom cfg.addConfig hadd offInit _ region
-    keygen_registration
+  · apply Add.add.call_consumedCellsAssignedFrom cfg.addConfig hadd offInit _ region
+    intro cell hcell
+    simp only [FormalRegionCircuit.Configured.inputCells,
+      FormalRegionCircuit.Configured.readCells,
+      FormalRegionCircuit.Configured.readRelativeCellsAt,
+      FormalRegionCircuit.keygenRequirements, ElaboratedRegionCircuit.keygenRequirements,
+      Add.add, Add.addElaborated, KeygenRequirements.readRelativeCellsAt,
+      List.map_nil, List.append_nil, List.mem_cons, List.not_mem_nil, or_false] at hcell
+    rcases hcell with rfl | rfl | rfl | rfl <;> simp
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
   · keygen_registration
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
   · keygen_registration
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
-  · apply (MulIncomplete.double_and_add 124 0).call_copyCellsAssignedFrom
+  · apply (MulIncomplete.double_and_add 124 0).call_consumedCellsAssignedFrom
       cfg.hiConfig hhi offHi _ region
-    rw [incomplete_inputCells]
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    rintro cell (rfl | rfl | rfl | rfl | rfl)
+    intro cell hcell
+    simp only [FormalRegionCircuit.Configured.inputCells,
+      FormalRegionCircuit.Configured.readCells,
+      FormalRegionCircuit.Configured.readRelativeCellsAt,
+      FormalRegionCircuit.keygenRequirements, ElaboratedRegionCircuit.keygenRequirements,
+      MulIncomplete.double_and_add, MulIncomplete.doubleAndAddElaborated,
+      KeygenRequirements.readRelativeCellsAt, hvr, List.map_cons, List.map_nil,
+      List.append_nil, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hcell
+    rcases hcell with (rfl | rfl | rfl | rfl | rfl) | rfl
     · apply RegionOperations.mem_assignedCellsAfter_of_mem
       keygen_registration
     · apply RegionOperations.mem_assignedCellsAfter_of_mem
@@ -870,27 +971,37 @@ theorem mainSynthesize_copyCellsAssigned
     · apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
-      exact List.mem_cons_self
+      simp
     · apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
-      exact List.mem_cons_of_mem _ List.mem_cons_self
+      simp
+    · apply RegionOperations.mem_assignedCellsAfter_of_mem
+      apply RegionOperations.mem_assignedCellsAfter_of_mem
+      apply RegionOperations.mem_assignedCellsAfter_of_mem
+      simp
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
   · keygen_registration
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
   · keygen_registration
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
-  · apply (MulIncomplete.double_and_add 125 125).call_copyCellsAssignedFrom
+  · apply (MulIncomplete.double_and_add 125 125).call_consumedCellsAssignedFrom
       cfg.loConfig hlo offLo _ region
-    rw [incomplete_inputCells]
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    rintro cell (rfl | rfl | rfl | rfl | rfl)
+    intro cell hcell
+    simp only [FormalRegionCircuit.Configured.inputCells,
+      FormalRegionCircuit.Configured.readCells,
+      FormalRegionCircuit.Configured.readRelativeCellsAt,
+      FormalRegionCircuit.keygenRequirements, ElaboratedRegionCircuit.keygenRequirements,
+      MulIncomplete.double_and_add, MulIncomplete.doubleAndAddElaborated,
+      KeygenRequirements.readRelativeCellsAt, hvr, List.map_cons, List.map_nil,
+      List.append_nil, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hcell
+    rcases hcell with (rfl | rfl | rfl | rfl | rfl) | rfl
     all_goals simp only [operations_cellAt, assignedCellsAfter_nil,
       FormalRegionCircuit.call_output, keygen_output_norm]
     · exact (incomplete_output_cells_assigned 124 0 cfg.hiConfig offHi _ region _).2.2
@@ -900,24 +1011,35 @@ theorem mainSynthesize_copyCellsAssigned
       apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
-      exact List.mem_cons_self
+      simp
     · apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
-      exact List.mem_cons_of_mem _ List.mem_cons_self
+      simp
+    · apply RegionOperations.mem_assignedCellsAfter_of_mem
+      apply RegionOperations.mem_assignedCellsAfter_of_mem
+      apply RegionOperations.mem_assignedCellsAfter_of_mem
+      apply RegionOperations.mem_assignedCellsAfter_of_mem
+      simp
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
   · keygen_registration
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
-  · apply (MulComplete.assign_region 3 251).call_copyCellsAssignedFrom
+  · apply (MulComplete.assign_region 3 251).call_consumedCellsAssignedFrom
       cfg.completeConfig hcomp offComp _ region
-    rw [complete_inputCells]
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    rintro cell (rfl | rfl | rfl | rfl | rfl)
+    intro cell hcell
+    simp only [FormalRegionCircuit.Configured.inputCells,
+      FormalRegionCircuit.Configured.readCells,
+      FormalRegionCircuit.Configured.readRelativeCellsAt,
+      FormalRegionCircuit.keygenRequirements, ElaboratedRegionCircuit.keygenRequirements,
+      MulComplete.assign_region,
+      KeygenRequirements.readRelativeCellsAt, hvr, List.map_cons, List.map_nil,
+      List.append_nil, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hcell
+    rcases hcell with (rfl | rfl | rfl | rfl | rfl) | rfl
     all_goals simp only [operations_cellAt, assignedCellsAfter_nil,
       FormalRegionCircuit.call_output, keygen_output_norm]
     · apply RegionOperations.mem_assignedCellsAfter_of_mem
@@ -925,67 +1047,121 @@ theorem mainSynthesize_copyCellsAssigned
       apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
-      exact List.mem_cons_self
+      simp
     · apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
-      exact List.mem_cons_of_mem _ List.mem_cons_self
+      simp
     · exact (incomplete_output_cells_assigned 125 125 cfg.loConfig offLo _ region _).1
     · exact (incomplete_output_cells_assigned 125 125 cfg.loConfig offLo _ region _).2.1
     · exact (incomplete_output_cells_assigned 125 125 cfg.loConfig offLo _ region _).2.2
+    · apply RegionOperations.mem_assignedCellsAfter_of_mem
+      apply RegionOperations.mem_assignedCellsAfter_of_mem
+      apply RegionOperations.mem_assignedCellsAfter_of_mem
+      apply RegionOperations.mem_assignedCellsAfter_of_mem
+      apply RegionOperations.mem_assignedCellsAfter_of_mem
+      simp
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
   · keygen_registration
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
-  · keygen_registration
+  · simp only [operations_assignAdvice, RegionOperations.assignedFrom_cons_iff,
+      RegionOperations.assignedFrom_nil_iff, RegionOperation.consumesFrom_consumes_iff,
+      RegionOperation.consumesFrom_copies_iff, RegionOperation.consumesFrom_reads_iff,
+      RegionOperation.copiedCells, List.not_mem_nil, false_implies, implies_true,
+      true_and, and_true]
+    refine ⟨[input.alpha, AssignedCell.of region (offComp + 2 * 2 + 2) cfg.completeConfig.zComplete],
+      witnessFunctionSupport_lsbZ0 _ _, fun c hc _ => ?_⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+    rcases hc with rfl | rfl
+    · simp only [RegionOperations.mem_assignedCellsAfter_iff, List.mem_append, List.mem_cons,
+        true_or, or_true]
+    · simp only [operations_cellAt, assignedCellsAfter_nil, AssignedCell.of_cell]
+      exact complete_last_z_cell_assigned cfg.completeConfig offComp _ region _
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
-  · simp only [operations_copyAdvice,
-      RegionOperations.copyCellsAssignedFrom_assignAdvice_iff,
-      RegionOperations.copyCellsAssignedFrom_constrainEqual_iff,
-      RegionOperations.copyCellsAssignedFrom_nil_iff,
-      List.mem_cons, true_or, and_true]
-    refine ⟨trivial, Or.inr ?_⟩
-    simp only [RegionOperations.mem_assignedCellsAfter_iff,
-      List.mem_append, List.mem_cons, true_or]
+  · simp only [operations_copyAdvice, RegionOperations.assignedFrom_cons_iff,
+      RegionOperations.assignedFrom_nil_iff, RegionOperation.consumesFrom_consumes_iff,
+      RegionOperation.consumesFrom_copies_iff, RegionOperation.consumesFrom_reads_iff,
+      RegionOperation.copiedCells, RegionOperation.assignedCells, List.singleton_append,
+      List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq, false_implies,
+      implies_true, true_and, and_true]
+    refine ⟨⟨[input.base.x], witnessFunctionSupport_ofFExpr (.expr input.base.x), fun c hc _ => by
+        simp only [List.mem_singleton] at hc; subst hc
+        simp only [RegionOperations.mem_assignedCellsAfter_iff, List.mem_append, List.mem_cons,
+          true_or]⟩,
+      Or.inl trivial, Or.inr (by
+        simp only [RegionOperations.mem_assignedCellsAfter_iff, List.mem_append, List.mem_cons,
+          true_or])⟩
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
-  · simp only [operations_copyAdvice,
-      RegionOperations.copyCellsAssignedFrom_assignAdvice_iff,
-      RegionOperations.copyCellsAssignedFrom_constrainEqual_iff,
-      RegionOperations.copyCellsAssignedFrom_nil_iff,
-      List.mem_cons, true_or, and_true]
-    refine ⟨trivial, Or.inr ?_⟩
-    simp only [RegionOperations.mem_assignedCellsAfter_iff,
-      List.mem_append, List.mem_cons, true_or, or_true]
+  · simp only [operations_copyAdvice, RegionOperations.assignedFrom_cons_iff,
+      RegionOperations.assignedFrom_nil_iff, RegionOperation.consumesFrom_consumes_iff,
+      RegionOperation.consumesFrom_copies_iff, RegionOperation.consumesFrom_reads_iff,
+      RegionOperation.copiedCells, RegionOperations.assignedCellsAfter_cons,
+      RegionOperation.assignedCells, List.singleton_append, List.mem_cons, List.not_mem_nil,
+      or_false, forall_eq_or_imp, forall_eq, false_implies, implies_true, true_and, and_true]
+    refine ⟨⟨[input.base.y], witnessFunctionSupport_ofFExpr (.expr input.base.y), fun c hc _ => by
+        simp only [List.mem_singleton] at hc; subst hc
+        simp only [RegionOperations.mem_assignedCellsAfter_iff, List.mem_append, List.mem_cons,
+          true_or, or_true]⟩,
+      Or.inl trivial, Or.inr (by
+        simp only [RegionOperations.mem_assignedCellsAfter_iff, List.mem_append, List.mem_cons,
+          true_or, or_true])⟩
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
-  · keygen_registration
+  · simp only [operations_assignAdvice, RegionOperations.assignedFrom_cons_iff,
+      RegionOperations.assignedFrom_nil_iff, RegionOperation.consumesFrom_consumes_iff,
+      RegionOperation.consumesFrom_copies_iff, RegionOperation.consumesFrom_reads_iff,
+      RegionOperation.copiedCells, List.not_mem_nil, false_implies, implies_true,
+      true_and, and_true]
+    refine ⟨[input.alpha, input.base.x], witnessFunctionSupport_corrX _ _, fun c hc _ => ?_⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+    rcases hc with rfl | rfl <;>
+      simp only [RegionOperations.mem_assignedCellsAfter_iff, List.mem_append, List.mem_cons,
+        true_or, or_true]
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
-  · keygen_registration
+  · simp only [operations_assignAdvice, RegionOperations.assignedFrom_cons_iff,
+      RegionOperations.assignedFrom_nil_iff, RegionOperation.consumesFrom_consumes_iff,
+      RegionOperation.consumesFrom_copies_iff, RegionOperation.consumesFrom_reads_iff,
+      RegionOperation.copiedCells, List.not_mem_nil, false_implies, implies_true,
+      true_and, and_true]
+    refine ⟨[input.alpha, input.base.y], witnessFunctionSupport_corrY _ _, fun c hc _ => ?_⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+    rcases hc with rfl | rfl <;>
+      simp only [RegionOperations.mem_assignedCellsAfter_iff, List.mem_append, List.mem_cons,
+        true_or, or_true]
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
-  · simp only [operations_enable,
-      RegionOperations.copyCellsAssignedFrom_enableGate_iff,
-      RegionOperations.copyCellsAssignedFrom_nil_iff]
+  · simp only [operations_enable, RegionOperations.assignedFrom_cons_iff,
+      RegionOperations.assignedFrom_nil_iff, RegionOperation.consumesFrom_consumes_iff,
+      RegionOperation.consumesFrom_copies_iff, RegionOperation.consumesFrom_reads_iff,
+      RegionOperation.copiedCells, List.not_mem_nil, false_implies, implies_true,
+      and_self]
   rw [RegionCircuit.operations_bind,
-    RegionOperations.copyCellsAssignedFrom_append_iff]
+    RegionOperations.assignedFrom_append_iff]
   apply And.intro
-  · apply Add.add.call_copyCellsAssignedFrom cfg.addConfig hadd offLsb _ region
-    rw [Add.add_inputCells cfg.addConfig hadd]
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    rintro cell (rfl | rfl | rfl | rfl)
+  · apply Add.add.call_consumedCellsAssignedFrom cfg.addConfig hadd offLsb _ region
+    intro cell hcell
+    simp only [FormalRegionCircuit.Configured.inputCells,
+      FormalRegionCircuit.Configured.readCells,
+      FormalRegionCircuit.Configured.readRelativeCellsAt,
+      FormalRegionCircuit.keygenRequirements, ElaboratedRegionCircuit.keygenRequirements,
+      Add.add, Add.addElaborated,
+      KeygenRequirements.readRelativeCellsAt, List.map_nil, List.append_nil,
+      List.mem_cons, List.not_mem_nil, or_false] at hcell
+    rcases hcell with rfl | rfl | rfl | rfl
     · apply RegionOperations.mem_assignedCellsAfter_of_mem
       apply RegionOperations.mem_assignedCellsAfter_of_mem
       simp only [operations_assignAdvice, output_assignAdvice,
@@ -1025,18 +1201,492 @@ theorem mainSynthesize_copyCellsAssigned
             3 251 (by omega) cfg.completeConfig offComp compInput region _).2
   keygen_registration
 
+/-- Advice column requirements for the main variable-base scalar multiplication region.
+`hi` and `lo` run side-by-side sharing `xP`/`yP` with semantically identical base-point
+assignments, while all other columns are distinct across both halves and across the
+complete-addition and LSB phases. -/
+def mainAdviceColumnRequirements (cfg : Config) : Prop :=
+  cfg.hiConfig.xP = cfg.loConfig.xP ∧
+  cfg.hiConfig.yP = cfg.loConfig.yP ∧
+  ColumnsDistinct
+    [cfg.hiConfig.z, cfg.hiConfig.xA, cfg.hiConfig.xP, cfg.hiConfig.yP,
+      cfg.hiConfig.lambda1, cfg.hiConfig.lambda2,
+      cfg.loConfig.z, cfg.loConfig.xA, cfg.loConfig.lambda1, cfg.loConfig.lambda2] ∧
+  MulComplete.adviceColumnRequirements cfg.completeConfig ∧
+  cfg.completeConfig.addConfig = cfg.addConfig ∧
+  cfg.hiConfig.z ≠ cfg.addConfig.xQR ∧ cfg.hiConfig.z ≠ cfg.addConfig.yQR ∧
+  cfg.hiConfig.lambda1 ≠ cfg.addConfig.xQR ∧ cfg.hiConfig.lambda1 ≠ cfg.addConfig.yQR ∧
+  cfg.loConfig.z ≠ cfg.addConfig.xQR ∧ cfg.loConfig.z ≠ cfg.addConfig.yQR ∧
+  cfg.loConfig.lambda1 ≠ cfg.addConfig.xQR ∧ cfg.loConfig.lambda1 ≠ cfg.addConfig.yQR
+
+private theorem doubleAndAdd_assignAdvice_spec (n w : ℕ) (cfg : MulIncomplete.Config)
+    (offset : ℕ) (input : Var MulIncomplete.Inputs Fp) (self : RegionIndex)
+    (col : Column .advice) (row : ℕ) (prog : WitgenIR Fp 1)
+    (hmem : .assignAdvice col row prog ∈
+      ((MulIncomplete.double_and_add n w).call cfg offset input).operations self) :
+    (col = cfg.z ∧ row = offset ∧ prog = .ofFExpr (.expr input.z)) ∨
+    (col = cfg.lambda1 ∧ row = offset) ∨
+    (col = cfg.xA ∧ row = offset + 1) ∨
+    (col = cfg.xP ∧ row = offset + 1 ∧ prog = .ofFExpr (.expr input.base.x)) ∨
+    (col = cfg.yP ∧ row = offset + 1 ∧ prog = .ofFExpr (.expr input.base.y)) ∨
+    ((col = cfg.lambda1 ∨ col = cfg.lambda2) ∧ row = offset + 1) ∨
+    (col = cfg.z ∧ offset + 1 ≤ row ∧ row ≤ offset + n) ∨
+    ((col = cfg.xA ∨ col = cfg.lambda1 ∨ col = cfg.lambda2) ∧
+      offset + 2 ≤ row ∧ row ≤ offset + n + 1) ∨
+    (col = cfg.xP ∧ offset + 2 ≤ row ∧ row ≤ offset + n + 1 ∧
+      ∀ env : Placed ProverEnvironment Fp,
+        (prog.eval env)[0] = readCell env (.of self (row - 1) cfg.xP)) ∨
+    (col = cfg.yP ∧ offset + 2 ≤ row ∧ row ≤ offset + n + 1 ∧
+      ∀ env : Placed ProverEnvironment Fp,
+        (prog.eval env)[0] = readCell env (.of self (row - 1) cfg.yP)) ∨
+    (col = cfg.z ∧ row = offset + n + 1) ∨
+    ((col = cfg.xA ∨ col = cfg.lambda1) ∧ row = offset + n + 2) := by
+  rw [FormalRegionCircuit.call_operations] at hmem
+  dsimp only [MulIncomplete.double_and_add, MulIncomplete.doubleAndAddSynthesize] at hmem
+  simp only [RegionCircuit.operations_bind, RegionCircuit.operations_pure,
+    operations_copyAdvice, operations_assignAdvice, operations_enable,
+    MulIncomplete.operations_readState, operations_cellAt, operations_cellVec,
+    List.nil_append, List.append_nil, List.cons_append, List.mem_cons,
+    List.mem_append, List.not_mem_nil, or_false] at hmem
+  rcases hmem with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  · injection h with hc hr hp; subst hc hr hp; exact Or.inl ⟨rfl, rfl, rfl⟩
+  · cases h
+  · injection h with hc hr hp; subst hc hr hp; exact Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩))
+  · cases h
+  · injection h with hc hr hp; subst hc hr hp; exact Or.inr (Or.inl ⟨rfl, rfl⟩)
+  · cases h
+  · injection h with hc hr hp; subst hc hr hp
+    exact Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl, rfl⟩)))
+  · cases h
+  · injection h with hc hr hp; subst hc hr hp
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl, rfl⟩))))
+  · cases h
+  · injection h with hc hr hp; subst hc hr hp
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Or.inl rfl, rfl⟩)))))
+  · injection h with hc hr hp; subst hc hr hp
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Or.inr rfl, rfl⟩)))))
+  · cases h
+  · rw [FormalRegionCircuit.call_operations] at h
+    dsimp only [MulIncomplete.loop] at h
+    rw [MulIncomplete.loopProgram_operations, RegionCircuit.forRange'_operations,
+      List.mem_flatten] at h
+    obtain ⟨ops, hops, hmemOp⟩ := h
+    rw [List.mem_ofFn] at hops
+    obtain ⟨i, rfl⟩ := hops
+    have hi := i.isLt
+    simp only [RegionCircuit.operations_bind, RegionCircuit.operations_pure, List.append_nil,
+      FormalRegionCircuit.call_operations, MulIncomplete.round,
+      MulIncomplete.operations_readState, MulIncomplete.operations_readState_var,
+      operations_enable, operations_assignAdvice, List.nil_append, List.cons_append,
+      List.mem_cons, List.not_mem_nil, or_false, Nat.mul_one] at hmemOp
+    rcases hmemOp with h | h | h | h | h | h | h
+    · cases h
+    · injection h with hc hr hp; subst hc hr hp
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, by omega, by omega⟩))))))
+    · injection h with hc hr hp; subst hc hr hp
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+        ⟨Or.inl rfl, by omega, by omega⟩)))))))
+    · injection h with hc hr hp; subst hc hr hp
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+        ⟨Or.inr (Or.inl rfl), by omega, by omega⟩)))))))
+    · injection h with hc hr hp; subst hc hr hp
+      exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+        ⟨Or.inr (Or.inr rfl), by omega, by omega⟩)))))))
+    · injection h with hc hr hp; subst hc hr hp
+      refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+        ⟨rfl, by omega, by omega, fun env => ?_⟩))))))))
+      simp only [MulIncomplete.stepWit, Witgen.WitgenIROver.eval_native_apply, Vector.getElem_mk,
+        List.getElem_toArray, List.getElem_cons_zero, MulIncomplete.State.step,
+        MulIncomplete.readsValue, MulIncomplete.output_readState, MulIncomplete.reads_base_x]
+      rfl
+    · injection h with hc hr hp; subst hc hr hp
+      refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+        ⟨rfl, by omega, by omega, fun env => ?_⟩)))))))))
+      simp only [MulIncomplete.stepWit, Witgen.WitgenIROver.eval_native_apply, Vector.getElem_mk,
+        List.getElem_toArray, List.getElem_cons_zero, MulIncomplete.State.step,
+        MulIncomplete.readsValue, MulIncomplete.output_readState, MulIncomplete.reads_base_y]
+      rfl
+  · cases h
+  · injection h with hc hr hp; subst hc hr hp
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      (Or.inl ⟨rfl, rfl⟩))))))))))
+  · injection h with hc hr hp; subst hc hr hp
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      (Or.inr ⟨Or.inl rfl, rfl⟩))))))))))
+  · injection h with hc hr hp; subst hc hr hp
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      (Or.inr ⟨Or.inr rfl, rfl⟩))))))))))
+
+private theorem add_assignAdvice_spec (addCfg : Add.Config) (offset : ℕ)
+    (input : Var Add.Inputs Fp) (self : RegionIndex)
+    (col : Column .advice) (row : ℕ) (prog : WitgenIR Fp 1)
+    (hmem : .assignAdvice col row prog ∈ (Add.add.call addCfg offset input).operations self) :
+    (col = addCfg.xP ∧ row = offset ∧ prog = .ofFExpr (.expr input.p.x)) ∨
+    (col = addCfg.yP ∧ row = offset ∧ prog = .ofFExpr (.expr input.p.y)) ∨
+    (col = addCfg.xQR ∧ row = offset ∧ prog = .ofFExpr (.expr input.q.x)) ∨
+    (col = addCfg.yQR ∧ row = offset ∧ prog = .ofFExpr (.expr input.q.y)) ∨
+    ((col = addCfg.alpha ∨ col = addCfg.beta ∨ col = addCfg.gamma ∨
+      col = addCfg.delta ∨ col = addCfg.lambda) ∧ row = offset) ∨
+    ((col = addCfg.xQR ∨ col = addCfg.yQR) ∧ row = offset + 1) := by
+  rw [FormalRegionCircuit.call_operations] at hmem
+  simp only [Add.add, Add.addSynthesize, circuit_norm, List.mem_cons, List.not_mem_nil,
+    or_false] at hmem
+  rcases hmem with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  all_goals try (cases h; done)
+  all_goals (injection h with hc hr hp; subst hc hr hp; simp only [true_and, and_true, true_or, or_true])
+
+private theorem complete_assignAdvice_bounds (cfg : MulComplete.Config)
+    (offset : ℕ) (input : Var MulComplete.Inputs Fp) (self : RegionIndex)
+    (col : Column .advice) (row : ℕ) (prog : WitgenIR Fp 1)
+    (hmem : .assignAdvice col row prog ∈
+      ((MulComplete.assign_region 3 251).call cfg offset input).operations self) :
+    (offset ≤ row ∧ row < offset + 6) ∨
+    (row = offset + 6 ∧ (col = cfg.zComplete ∨ col = cfg.addConfig.xQR ∨ col = cfg.addConfig.yQR)) := by
+  rw [FormalRegionCircuit.call_operations] at hmem
+  dsimp only [MulComplete.assign_region] at hmem
+  rw [MulComplete.assignRegionSynthesize_operations] at hmem
+  simp only [MulComplete.operations_zsCells, List.append_nil, List.mem_append] at hmem
+  rcases hmem with hstart | hfold
+  · simp only [MulComplete.startCopy, circuit_norm, List.mem_cons, List.not_mem_nil,
+      or_false] at hstart
+    rcases hstart with h | h
+    · injection h with hc hr _; subst hc hr; exact Or.inl ⟨by omega, by omega⟩
+    · cases h
+  · rw [RegionCircuit.foldRange, RegionCircuit.foldRangeVar,
+      RegionCircuit.foldRangeVarAux_operations, List.mem_flatten] at hfold
+    obtain ⟨ops, hops, hmemOp⟩ := hfold
+    rw [List.mem_ofFn] at hops
+    obtain ⟨i, rfl⟩ := hops
+    have hi := i.isLt
+    simp only [RegionCircuit.operations_bind, RegionCircuit.operations_pure, List.append_nil,
+      FormalRegionCircuit.call_operations, MulComplete.round, MulComplete.roundSynthesize,
+      operations_cellAt, operations_assignAdvice, operations_copyAdvice, operations_enable,
+      List.nil_append, List.cons_append, List.mem_cons, List.mem_append] at hmemOp
+    rcases hmemOp with h | h | h | h | h | h | h
+    · injection h with hc hr _; subst hc hr
+      by_cases h2 : i.val = 2
+      · exact Or.inr ⟨by omega, Or.inl rfl⟩
+      · exact Or.inl ⟨by omega, by omega⟩
+    · injection h with hc hr _; subst hc hr; exact Or.inl ⟨by omega, by omega⟩
+    · cases h
+    · injection h with hc hr _; subst hc hr; exact Or.inl ⟨by omega, by omega⟩
+    · cases h
+    · rcases add_assignAdvice_spec cfg.addConfig (offset + i.val * 2) _ self col row prog
+        (by rwa [FormalRegionCircuit.call_operations]) with
+        ⟨_, hr, _⟩ | ⟨_, hr, _⟩ | ⟨_, hr, _⟩ | ⟨_, hr, _⟩ | ⟨_, hr⟩ | ⟨_, hr⟩ <;>
+        exact Or.inl ⟨by omega, by omega⟩
+    · rcases add_assignAdvice_spec cfg.addConfig (offset + i.val * 2 + 1) _ self col row prog
+        (by rwa [FormalRegionCircuit.call_operations]) with
+        ⟨_, hr, _⟩ | ⟨_, hr, _⟩ | ⟨_, hr, _⟩ | ⟨_, hr, _⟩ | ⟨_, hr⟩ | ⟨hc, hr⟩
+      · exact Or.inl ⟨by omega, by omega⟩
+      · exact Or.inl ⟨by omega, by omega⟩
+      · exact Or.inl ⟨by omega, by omega⟩
+      · exact Or.inl ⟨by omega, by omega⟩
+      · exact Or.inl ⟨by omega, by omega⟩
+      · by_cases h2 : i.val = 2
+        · exact Or.inr ⟨by omega, Or.inr hc⟩
+        · exact Or.inl ⟨by omega, by omega⟩
+
+theorem mainSynthesize_adviceWritesConsistent
+    (cfg : Config) (configured : mainKeygenRequirements.configLawful cfg)
+    (hadvice : mainAdviceColumnRequirements cfg)
+    (input : Var Inputs Fp) (region : RegionIndex) :
+    ((mainSynthesize cfg input).operations region).AdviceWritesConsistent region := by
+  rcases configured with ⟨hadd, hhi, hlo, hcomp⟩
+  rcases hadvice with ⟨hxPeq, hyPeq, hdistHiLo, hcompAdv, hcompAddEq,
+    hhiz_xqr, hhiz_yqr, hhil1_xqr, hhil1_yqr, hloz_xqr, hloz_yqr, hlol1_xqr, hlol1_yqr⟩
+  have hhiAdv : ColumnsDistinct [cfg.hiConfig.z, cfg.hiConfig.xA, cfg.hiConfig.lambda1,
+      cfg.hiConfig.lambda2, cfg.hiConfig.xP, cfg.hiConfig.yP] := by
+    simp only [ColumnsDistinct, List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false,
+      not_or, List.nodup_nil, not_false_eq_true, and_true] at hdistHiLo ⊢
+    grind
+  have hloAdv : ColumnsDistinct [cfg.loConfig.z, cfg.loConfig.xA, cfg.loConfig.lambda1,
+      cfg.loConfig.lambda2, cfg.loConfig.xP, cfg.loConfig.yP] := by
+    rw [← hxPeq, ← hyPeq]
+    simp only [ColumnsDistinct, List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false,
+      not_or, List.nodup_nil, not_false_eq_true, and_true] at hdistHiLo ⊢
+    grind
+  have haddAdv : ColumnsDistinct [cfg.addConfig.xP, cfg.addConfig.yP, cfg.addConfig.xQR,
+      cfg.addConfig.yQR, cfg.addConfig.alpha, cfg.addConfig.beta, cfg.addConfig.gamma,
+      cfg.addConfig.delta, cfg.addConfig.lambda] := by
+    have h := hcompAdv
+    rw [MulComplete.adviceColumnRequirements, hcompAddEq] at h
+    exact (List.nodup_cons.mp h).2
+  have hcompDist := hcompAdv
+  rw [MulComplete.adviceColumnRequirements, hcompAddEq] at hcompDist
+  simp only [ColumnsDistinct, List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false,
+    not_or, List.nodup_nil, not_false_eq_true, and_true] at hdistHiLo hcompDist
+  have hinitCons : (Add.add.call cfg.addConfig offInit { p := input.base, q := input.base }
+      |>.operations region).AdviceWritesConsistent region :=
+    Add.add.call_adviceWritesConsistent cfg.addConfig hadd haddAdv offInit _ region
+  let acc := Add.add.output cfg.addConfig offInit { p := input.base, q := input.base } region
+  let zInit : AssignedCell Fp := AssignedCell.of region offHi cfg.hiConfig.z
+  let hiCall := (MulIncomplete.double_and_add 124 0).call cfg.hiConfig offHi
+    ⟨(pure (.expr input.alpha) : Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)),
+      input.base, acc, zInit⟩
+  let hi := hiCall.output region
+  let z130 : AssignedCell Fp := AssignedCell.of region (offHi + 1 + 124) cfg.hiConfig.z
+  let loCall := (MulIncomplete.double_and_add 125 125).call cfg.loConfig offLo
+    ⟨(pure (.expr input.alpha) : Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)),
+      input.base, hi.acc, z130⟩
+  let lo := loCall.output region
+  let zLo : AssignedCell Fp := AssignedCell.of region (offLo + 1 + 125) cfg.loConfig.z
+  let compCall := (MulComplete.assign_region 3 251).call cfg.completeConfig offComp
+    ⟨(pure (.expr input.alpha) : Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp)),
+      input.base, lo.acc.x, lo.acc.y, zLo⟩
+  let comp := compCall.output region
+  let z1 : AssignedCell Fp := AssignedCell.of region (offComp + 2 * 2 + 2) cfg.completeConfig.zComplete
+  let corrX : AssignedCell Fp := AssignedCell.of region offLsb cfg.addConfig.xP
+  let corrY : AssignedCell Fp := AssignedCell.of region offLsb cfg.addConfig.yP
+  let finalAddCall := Add.add.call cfg.addConfig offLsb ⟨{ x := corrX, y := corrY }, comp.acc⟩
+  have hhiCons : (hiCall.operations region).AdviceWritesConsistent region :=
+    (MulIncomplete.double_and_add 124 0).call_adviceWritesConsistent cfg.hiConfig hhi hhiAdv
+      offHi _ region
+  have hloCons : (loCall.operations region).AdviceWritesConsistent region :=
+    (MulIncomplete.double_and_add 125 125).call_adviceWritesConsistent cfg.loConfig hlo hloAdv
+      offLo _ region
+  have hcompCons : (compCall.operations region).AdviceWritesConsistent region :=
+    (MulComplete.assign_region 3 251).call_adviceWritesConsistent cfg.completeConfig hcomp
+      hcompAdv offComp _ region
+  have hfinalAddCons : (finalAddCall.operations region).AdviceWritesConsistent region :=
+    Add.add.call_adviceWritesConsistent cfg.addConfig hadd haddAdv offLsb _ region
+  have hhiLo : (hiCall.operations region ++ loCall.operations region).AdviceWritesConsistent region := by
+    rw [RegionOperations.adviceWritesConsistent_append_iff]
+    refine ⟨hhiCons, hloCons, fun col row prog prog' h1 h2 => ?_⟩
+    have hs1 := doubleAndAdd_assignAdvice_spec 124 0 cfg.hiConfig offHi _ region col row prog h1
+    have hs2 := doubleAndAdd_assignAdvice_spec 125 125 cfg.loConfig offLo _ region col row prog' h2
+    simp only [offHi, offLo] at hs1 hs2
+    rcases hs1 with ⟨rfl, rfl, hp1⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl, hp1⟩ | ⟨rfl, rfl, hp1⟩ |
+        ⟨hc1, rfl⟩ | ⟨rfl, hr1a, hr1b⟩ | ⟨hc1, hr1a, hr1b⟩ | ⟨rfl, hr1a, hr1b, hp1⟩ |
+        ⟨rfl, hr1a, hr1b, hp1⟩ | ⟨rfl, rfl⟩ | ⟨hc1, rfl⟩ <;>
+      rcases hs2 with ⟨hc2, hr2, hp2⟩ | ⟨hc2, hr2⟩ | ⟨hc2, hr2⟩ | ⟨hc2, hr2, hp2⟩ | ⟨hc2, hr2, hp2⟩ |
+        ⟨hc2, hr2⟩ | ⟨hc2, hr2a, hr2b⟩ | ⟨hc2, hr2a, hr2b⟩ | ⟨hc2, hr2a, hr2b, hp2⟩ |
+        ⟨hc2, hr2a, hr2b, hp2⟩ | ⟨hc2, hr2⟩ | ⟨hc2, hr2⟩
+    all_goals first
+      | omega
+      | (subst hp1 hp2; exact Or.inl fun _ => rfl)
+      | (left; intro env; rw [hp1 env, hp2 env, hxPeq]; done)
+      | (left; intro env; rw [hp1 env, hp2 env, hyPeq]; done)
+      | grind
+  have hzHiLo : RegionOperations.AdviceWritesConsistent region
+      ((RegionOperation.assignAdvice cfg.hiConfig.z offHi (.ofFExpr (.const 0)) ::
+        RegionOperation.constrainConstant zInit.cell 0 :: []) ++
+        (hiCall.operations region ++ loCall.operations region)) := by
+    rw [RegionOperations.adviceWritesConsistent_append_iff]
+    refine ⟨by simp [RegionOperations.adviceWritesConsistent_assignAdvice_cons,
+        RegionOperations.adviceWritesConsistent_constrainConstant_cons,
+        RegionOperations.adviceWritesConsistent_nil], hhiLo, fun col row prog prog' h1 h2 => ?_⟩
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h1
+    rcases h1 with h1 | h1
+    · injection h1 with hc hr hp; subst hc hr hp
+      rw [List.mem_append] at h2
+      rcases h2 with h2 | h2
+      · have hs := doubleAndAdd_assignAdvice_spec 124 0 cfg.hiConfig offHi _ region
+            cfg.hiConfig.z offHi prog' h2
+        simp only [offHi] at hs
+        rcases hs with ⟨_, _, rfl⟩ | ⟨hc, _⟩ | ⟨_, hr⟩ | ⟨_, hr, _⟩ | ⟨_, hr, _⟩ | ⟨_, hr⟩ |
+            ⟨_, hr, _⟩ | ⟨_, hr, _⟩ | ⟨_, hr, _, _⟩ | ⟨_, hr, _, _⟩ | ⟨_, hr⟩ | ⟨_, hr⟩
+        all_goals first
+          | omega
+          | (exact Or.inr ((RegionOperation.isSelfCopy_assignAdvice_expr ..).mpr rfl))
+          | grind
+      · have hs := doubleAndAdd_assignAdvice_spec 125 125 cfg.loConfig offLo _ region
+            cfg.hiConfig.z offHi prog' h2
+        simp only [offHi, offLo] at hs
+        rcases hs with ⟨hc, _, _⟩ | ⟨hc, _⟩ | ⟨_, hr⟩ | ⟨_, hr, _⟩ | ⟨_, hr, _⟩ | ⟨_, hr⟩ |
+            ⟨_, hr, _⟩ | ⟨_, hr, _⟩ | ⟨_, hr, _, _⟩ | ⟨_, hr, _, _⟩ | ⟨_, hr⟩ | ⟨_, hr⟩
+        all_goals first | omega | grind
+    · cases h1
+  have hprefix : ((Add.add.call cfg.addConfig offInit { p := input.base, q := input.base }
+      |>.operations region) ++
+      ((RegionOperation.assignAdvice cfg.hiConfig.z offHi (.ofFExpr (.const 0)) ::
+        RegionOperation.constrainConstant zInit.cell 0 :: []) ++
+        (hiCall.operations region ++ loCall.operations region))).AdviceWritesConsistent region := by
+    rw [RegionOperations.adviceWritesConsistent_append_iff]
+    refine ⟨hinitCons, hzHiLo, fun col row prog prog' h1 h2 => ?_⟩
+    have hs1 := add_assignAdvice_spec cfg.addConfig offInit _ region col row prog h1
+    simp only [offInit] at hs1
+    have hrow1 : row = 0 ∨ (row = 1 ∧ (col = cfg.addConfig.xQR ∨ col = cfg.addConfig.yQR)) := by
+      rcases hs1 with ⟨_, rfl, _⟩ | ⟨_, rfl, _⟩ | ⟨_, rfl, _⟩ | ⟨_, rfl, _⟩ | ⟨_, rfl⟩ | ⟨hc, rfl⟩
+      · exact Or.inl rfl
+      · exact Or.inl rfl
+      · exact Or.inl rfl
+      · exact Or.inl rfl
+      · exact Or.inl rfl
+      · exact Or.inr ⟨rfl, hc⟩
+    simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at h2
+    rcases h2 with (h2 | h2) | h2 | h2
+    · injection h2 with hc hr _; subst hc hr
+      simp only [offHi] at hrow1
+      rcases hrow1 with h | ⟨_, hc | hc⟩ <;> first | omega | exact False.elim (hhiz_xqr hc) | exact False.elim (hhiz_yqr hc)
+    · cases h2
+    · have hs2 := doubleAndAdd_assignAdvice_spec 124 0 cfg.hiConfig offHi _ region col row prog' h2
+      simp only [offHi] at hs2
+      rcases hrow1 with rfl | ⟨rfl, hc1 | hc1⟩ <;>
+        rcases hs2 with ⟨hc2, hr2, _⟩ | ⟨hc2, hr2⟩ | ⟨_, hr2⟩ | ⟨_, hr2, _⟩ | ⟨_, hr2, _⟩ | ⟨_, hr2⟩ |
+          ⟨_, hr2, _⟩ | ⟨_, hr2, _⟩ | ⟨_, hr2, _, _⟩ | ⟨_, hr2, _, _⟩ | ⟨_, hr2⟩ | ⟨_, hr2⟩
+      all_goals first | omega | grind
+    · have hs2 := doubleAndAdd_assignAdvice_spec 125 125 cfg.loConfig offLo _ region col row prog' h2
+      simp only [offLo, offHi] at hs2
+      rcases hrow1 with rfl | ⟨rfl, hc1 | hc1⟩ <;>
+        rcases hs2 with ⟨hc2, hr2, _⟩ | ⟨hc2, hr2⟩ | ⟨_, hr2⟩ | ⟨_, hr2, _⟩ | ⟨_, hr2, _⟩ | ⟨_, hr2⟩ |
+          ⟨_, hr2, _⟩ | ⟨_, hr2, _⟩ | ⟨_, hr2, _, _⟩ | ⟨_, hr2, _, _⟩ | ⟨_, hr2⟩ | ⟨_, hr2⟩
+      all_goals first | omega | grind
+  let lsbOps : RegionOperations Fp :=
+    [.assignAdvice cfg.completeConfig.zComplete (offLsb + 1)
+        (.ofFExpr (.add (.mul (.const 2) (.expr z1))
+          (.ite (MulComplete.kBitWindowExpr (.expr input.alpha) 254 0) (.const 1) (.const 0)))),
+      .assignAdvice cfg.addConfig.xP (offLsb + 1) (.ofFExpr (.expr input.base.x)),
+      .constrainEqual (Cell.of region (offLsb + 1) cfg.addConfig.xP) input.base.x.cell,
+      .assignAdvice cfg.addConfig.yP (offLsb + 1) (.ofFExpr (.expr input.base.y)),
+      .constrainEqual (Cell.of region (offLsb + 1) cfg.addConfig.yP) input.base.y.cell,
+      .assignAdvice cfg.addConfig.xP offLsb
+        (.ofFExpr (.ite (MulComplete.kBitWindowExpr (.expr input.alpha) 254 0)
+          (.const 0) (.expr input.base.x))),
+      .assignAdvice cfg.addConfig.yP offLsb
+        (.ofFExpr (.ite (MulComplete.kBitWindowExpr (.expr input.alpha) 254 0)
+          (.const 0) (Witgen.FExprOver.neg (.expr input.base.y)))),
+      .enableGate (lsbGate cfg) offLsb]
+  have hlsbCons : lsbOps.AdviceWritesConsistent region := by
+    apply RegionOperations.AdviceWritesDistinct.toConsistent
+    simp only [lsbOps, RegionOperations.AdviceWritesDistinct, RegionOperations.adviceWrites,
+      RegionOperation.adviceWrites, List.flatMap_cons, List.flatMap_nil, List.nil_append,
+      List.append_nil, List.cons_append, List.nodup_cons, List.mem_cons, List.not_mem_nil,
+      or_false, Prod.mk.injEq, not_or, not_and, List.nodup_nil, not_false_eq_true, and_true]
+    refine ⟨⟨hcompDist.1.1, hcompDist.1.2.1,
+        fun _ h => by omega, fun _ h => by omega⟩,
+      ⟨hcompDist.2.1.1, fun _ h => by omega, fun _ h => by omega⟩,
+      ⟨fun _ h => by omega, fun _ h => by omega⟩,
+      hcompDist.2.1.1⟩
+  have hlsbFinal : (lsbOps ++ finalAddCall.operations region).AdviceWritesConsistent region := by
+    rw [RegionOperations.adviceWritesConsistent_append_iff]
+    refine ⟨hlsbCons, hfinalAddCons, fun col row prog prog' h1 h2 => ?_⟩
+    have hs2 := add_assignAdvice_spec cfg.addConfig offLsb _ region col row prog' h2
+    simp only [lsbOps, List.mem_cons, List.not_mem_nil, or_false] at h1
+    rcases h1 with h1 | h1 | h1 | h1 | h1 | h1 | h1 | h1
+    all_goals try (cases h1; done)
+    all_goals (
+      injection h1 with hc hr hp; subst hc hr hp
+      rcases hs2 with ⟨hc2, hr2, hp2⟩ | ⟨hc2, hr2, hp2⟩ | ⟨hc2, hr2, hp2⟩ | ⟨hc2, hr2, hp2⟩ |
+        ⟨hc2, hr2⟩ | ⟨hc2, hr2⟩
+      all_goals first
+        | omega
+        | (subst hp2; exact Or.inr ((RegionOperation.isSelfCopy_assignAdvice_expr ..).mpr rfl))
+        | grind)
+  have hcompTail : (compCall.operations region ++
+      (lsbOps ++ finalAddCall.operations region)).AdviceWritesConsistent region := by
+    rw [RegionOperations.adviceWritesConsistent_append_iff]
+    refine ⟨hcompCons, hlsbFinal, fun col row prog prog' h1 h2 => ?_⟩
+    have hs1 := complete_assignAdvice_bounds cfg.completeConfig offComp _ region col row prog h1
+    rw [hcompAddEq] at hs1
+    simp only [offComp, offLo, offHi, loSpan] at hs1 h2 ⊢
+    rw [List.mem_append] at h2
+    rcases h2 with hlsb | hfin
+    · simp only [lsbOps, offLsb, offComp, offLo, offHi, loSpan, compSpan, List.mem_cons,
+        List.not_mem_nil, or_false] at hlsb
+      rcases hlsb with h | h | h | h | h | h | h | h
+      all_goals try (cases h; done)
+      all_goals (
+        injection h with hc hr _; subst hc hr
+        rcases hs1 with ⟨_, hlt⟩ | ⟨_, hc2⟩
+        · omega
+        · grind)
+    · have hs2 := add_assignAdvice_spec cfg.addConfig offLsb _ region col row prog' hfin
+      simp only [offLsb, offComp, offLo, offHi, loSpan, compSpan] at hs2
+      rcases hs2 with ⟨hc2, hr2, hp2⟩ | ⟨hc2, hr2, hp2⟩ | ⟨hc2, hr2, hp2⟩ | ⟨hc2, hr2, hp2⟩ |
+          ⟨hc2, hr2⟩ | ⟨hc2, hr2⟩
+      · rcases hs1 with ⟨_, hlt⟩ | ⟨_, hc1⟩ <;> first | omega | grind
+      · rcases hs1 with ⟨_, hlt⟩ | ⟨_, hc1⟩ <;> first | omega | grind
+      · subst hc2 hr2 hp2
+        have hself : RegionOperation.IsSelfCopy region
+            (.assignAdvice cfg.addConfig.xQR (1 + 128 + 6) (.ofFExpr (.expr comp.acc.x))) := by
+          rw [RegionOperation.isSelfCopy_assignAdvice_expr]
+          dsimp only [comp, compCall]
+          rw [FormalRegionCircuit.call_output]
+          change (AssignedCell.of region (offComp + 4 + 2) cfg.completeConfig.addConfig.xQR).cell = _
+          simp only [offComp, offLo, offHi, loSpan, hcompAddEq, AssignedCell.of_cell]
+        exact Or.inr hself
+      · subst hc2 hr2 hp2
+        have hself : RegionOperation.IsSelfCopy region
+            (.assignAdvice cfg.addConfig.yQR (1 + 128 + 6) (.ofFExpr (.expr comp.acc.y))) := by
+          rw [RegionOperation.isSelfCopy_assignAdvice_expr]
+          dsimp only [comp, compCall]
+          rw [FormalRegionCircuit.call_output]
+          change (AssignedCell.of region (offComp + 4 + 2) cfg.completeConfig.addConfig.yQR).cell = _
+          simp only [offComp, offLo, offHi, loSpan, hcompAddEq, AssignedCell.of_cell]
+        exact Or.inr hself
+      · rcases hs1 with ⟨_, hlt⟩ | ⟨_, hc1⟩ <;> first | omega | grind
+      · rcases hs1 with ⟨_, hlt⟩ | ⟨hr1, _⟩ <;> omega
+  have hfull : (((Add.add.call cfg.addConfig offInit { p := input.base, q := input.base }
+      |>.operations region) ++
+      ((RegionOperation.assignAdvice cfg.hiConfig.z offHi (.ofFExpr (.const 0)) ::
+        RegionOperation.constrainConstant zInit.cell 0 :: []) ++
+        (hiCall.operations region ++ loCall.operations region))) ++
+      (compCall.operations region ++
+        (lsbOps ++ finalAddCall.operations region))).AdviceWritesConsistent region := by
+    rw [RegionOperations.adviceWritesConsistent_append_iff]
+    refine ⟨hprefix, hcompTail, fun col row prog prog' h1 h2 => ?_⟩
+    have hrow1 : row ≤ 128 := by
+      simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at h1
+      rcases h1 with hadd1 | (hz1 | hz1) | hhi1 | hlo1
+      · rcases add_assignAdvice_spec cfg.addConfig offInit _ region col row prog hadd1 with
+          ⟨_, rfl, _⟩ | ⟨_, rfl, _⟩ | ⟨_, rfl, _⟩ | ⟨_, rfl, _⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩ <;>
+          simp [offInit]
+      · injection hz1 with _ hr _; subst hr; simp [offHi]
+      · cases hz1
+      · rcases doubleAndAdd_assignAdvice_spec 124 0 cfg.hiConfig offHi _ region col row prog hhi1 with
+          ⟨_, hr, _⟩ | ⟨_, hr⟩ | ⟨_, hr⟩ | ⟨_, hr, _⟩ | ⟨_, hr, _⟩ | ⟨_, hr⟩ |
+          ⟨_, _, hr⟩ | ⟨_, _, hr⟩ | ⟨_, _, hr, _⟩ | ⟨_, _, hr, _⟩ | ⟨_, hr⟩ | ⟨_, hr⟩ <;>
+          simp only [offHi] at hr <;> omega
+      · rcases doubleAndAdd_assignAdvice_spec 125 125 cfg.loConfig offLo _ region col row prog hlo1 with
+          ⟨_, hr, _⟩ | ⟨_, hr⟩ | ⟨_, hr⟩ | ⟨_, hr, _⟩ | ⟨_, hr, _⟩ | ⟨_, hr⟩ |
+          ⟨_, _, hr⟩ | ⟨_, _, hr⟩ | ⟨_, _, hr, _⟩ | ⟨_, _, hr, _⟩ | ⟨_, hr⟩ | ⟨_, hr⟩ <;>
+          simp only [offLo, offHi] at hr <;> omega
+    have hrow2 : 129 ≤ row := by
+      rw [List.mem_append] at h2
+      rcases h2 with hcomp2 | htail2
+      · rcases complete_assignAdvice_bounds cfg.completeConfig offComp _ region col row prog' hcomp2 with
+          ⟨hge, _⟩ | ⟨heq, _⟩
+        · simp only [offComp, offLo, offHi, loSpan] at hge; omega
+        · simp only [offComp, offLo, offHi, loSpan] at heq; omega
+      · rw [List.mem_append] at htail2
+        rcases htail2 with hlsb2 | hfin2
+        · simp only [lsbOps, offLsb, offComp, offLo, offHi, loSpan, compSpan, List.mem_cons,
+            List.not_mem_nil, or_false] at hlsb2
+          rcases hlsb2 with h | h | h | h | h | h | h | h
+          all_goals try (cases h; done)
+          all_goals (injection h with _ hr _; subst hr; omega)
+        · rcases add_assignAdvice_spec cfg.addConfig offLsb _ region col row prog' hfin2 with
+            ⟨_, hr, _⟩ | ⟨_, hr, _⟩ | ⟨_, hr, _⟩ | ⟨_, hr, _⟩ | ⟨_, hr⟩ | ⟨_, hr⟩ <;>
+            simp only [offLsb, offComp, offLo, offHi, loSpan, compSpan] at hr <;> omega
+    omega
+  simpa only [mainSynthesize, RegionCircuit.operations_bind, RegionCircuit.operations_pure,
+    operations_assignAdvice, operations_constrainConstant, operations_cellAt,
+    operations_copyAdvice, operations_enable, FormalRegionCircuit.call_output,
+    output_assignAdvice, output_cellAt, List.nil_append, List.append_nil, List.cons_append,
+    List.append_assoc, lsbOps, hiCall, loCall, compCall, finalAddCall, acc, zInit, hi, z130,
+    lo, zLo, comp, z1, corrX, corrY] using hfull
+
 @[reducible]
 def mainElaborated : ElaboratedRegionCircuit Fp Config Config Inputs MainOutputs
     (fun cfg => pure cfg) (fun cfg _ input => mainSynthesize cfg input) where
   keygenRequirements := mainKeygenRequirements
+  adviceColumnRequirements := mainAdviceColumnRequirements
   registered := by
     intro cfg counts hconfig offset input region
-    simpa only [Configure.output_pure, Configure.delta_pure, List.append_nil] using
+    simpa only [Configure.output_pure, Configure.delta_pure, Configure.fixedColumns_pure,
+      List.append_nil] using
       mainSynthesize_keygenRegistered cfg hconfig input region
-  copyCellsAssigned := by
+  consumedCellsAssigned := by
     intro cfg counts hconfig offset input region
-    simpa only [Configure.output_pure, mainKeygenRequirements] using
-      mainSynthesize_copyCellsAssigned cfg hconfig input region
+    simpa only [Configure.output_pure, mainKeygenRequirements,
+      KeygenRequirements.readRelativeCellsAt, List.map_nil, List.cons_append, List.nil_append,
+      List.append_nil, RegionOperations.ConsumedCellsAssigned] using
+      mainSynthesize_consumedCellsAssigned cfg hconfig input region
+  adviceWritesConsistent := by
+    intro cfg counts hconfig hadvice offset input region
+    simpa only [Configure.output_pure] using
+      mainSynthesize_adviceWritesConsistent cfg hconfig hadvice input region
   lookupSelectorAssignmentsAgree_of_registered := by
     intro cfg counts hconfig offset input region program operations hregistered
     clear_value operations
@@ -1106,6 +1756,14 @@ def mainCircuit : FormalRegionCircuit Fp Config Config Inputs MainOutputs where
   soundness := by
     circuit_proof_start2 [mainSynthesize, Add.add, MulIncomplete.double_and_add,
       MulComplete.assign_region, lsbGate]
+    have hi_acc_eq := congrArg (fun o => o.acc) hi_eq
+    have hi_zs_eq := congrArg (fun o => o.zs) hi_eq
+    have lo_x_eq := congrArg (fun o => o.acc.x) lo_eq
+    have lo_y_eq := congrArg (fun o => o.acc.y) lo_eq
+    have lo_zs_eq := congrArg (fun o => o.zs) lo_eq
+    have comp_acc_eq := congrArg (fun o => o.acc) comp_eq
+    have comp_zs_eq := congrArg (fun o => o.zs) comp_eq
+    dsimp only at hi_acc_eq hi_zs_eq lo_x_eq lo_y_eq lo_zs_eq comp_acc_eq comp_zs_eq
     have hbaseV : ({ x := input_base_x, y := input_base_y } : Point Fp).Valid := Or.inl assumptions
     -- init add: acc = base + base = [2]base
     obtain ⟨hAccV, hAcc2⟩ := acc_spec hbaseV
@@ -1122,17 +1780,17 @@ def mainCircuit : FormalRegionCircuit Fp Config Config Inputs MainOutputs where
     have hHiOut := hHiAccCl 2 (by rw [hAcc2]) (le_refl 2) (by norm_num)
     -- the hi z-cell 124 (= z₁₃₀) and z-cell 0 (= k₂₅₄), as chainNat casts on the output cells
     have hHiZ124 := hHiCells 124 (by omega)
-    rw [← hi_eq] at hHiZ124
+    simp only [← hi_zs_eq] at hHiZ124
     simp only [keygen_output_norm] at hHiZ124
     simp only [circuit_norm, Vector.getElem_ofFn] at hHiZ124
     have hK254v := hHiCells 0 (by omega)
-    rw [← hi_eq] at hK254v
+    simp only [← hi_zs_eq] at hK254v
     simp only [keygen_output_norm] at hK254v
     simp only [circuit_norm, Vector.getElem_ofFn] at hK254v
     -- the output cells (`output_eq` components)
     obtain ⟨⟨hOResX, hOResY⟩, hOZ0, hOZ130, hOK254⟩ := output_eq
     -- the hi accumulator at its concrete cells
-    rw [← hi_eq] at hHiOut
+    simp only [← hi_acc_eq] at hHiOut
     simp only [keygen_output_norm] at hHiOut
     simp only [circuit_norm] at hHiOut
     -- lo half: ∃ bitsLo, RoundInvariant 126 with entering z = z₁₃₀, entering acc = hi.acc
@@ -1146,17 +1804,17 @@ def mainCircuit : FormalRegionCircuit Fp Config Config Inputs MainOutputs where
     -- the lo accumulator, entering at m = accScalar 2 bitsHi 125
     have hmB := m_bounds bitsHi bitsLo
     have hLoOut := hLoAccCl (accScalar 2 bitsHi 125)
-      (by rw [← hi_eq]
+      (by simp only [← hi_acc_eq]
           simp only [keygen_output_norm]
           simp only [circuit_norm]
           exact hHiOut)
       hmB.1 hmB.2.1
-    rw [← lo_eq] at hLoOut
+    simp only [← lo_x_eq, ← lo_y_eq] at hLoOut
     simp only [keygen_output_norm] at hLoOut
     simp only [circuit_norm] at hLoOut
     -- complete rounds: ∃ bitsC, RoundInvariant 3 with entering acc = lo.acc
     have hM2pos : 1 ≤ accScalar (accScalar 2 bitsHi 125) bitsLo 126 := hmB.2.2.1
-    rw [← lo_eq] at comp_spec
+    simp only [← lo_x_eq, ← lo_y_eq] at comp_spec
     simp only [keygen_output_norm, circuit_norm] at comp_spec
     obtain ⟨bitsC, hCompRI⟩ := comp_spec
       ⟨by rw [hLoOut]; exact Point.valid_nsmul hbaseV _, hbaseV⟩
@@ -1168,11 +1826,11 @@ def mainCircuit : FormalRegionCircuit Fp Config Config Inputs MainOutputs where
     rw [hLoOut, accPoint_nsmul assumptions _ hM2pos bitsC 3] at hCompAccEq
     -- the complete-phase z-chain, continued from the lo chain
     have hLoZ125 := hLoCells 125 (by omega)
-    rw [← lo_eq] at hLoZ125
+    simp only [← lo_zs_eq] at hLoZ125
     simp only [keygen_output_norm] at hLoZ125
     simp only [circuit_norm, Vector.getElem_ofFn] at hLoZ125
     have hCompZ0 := hCompChain ⟨0, by omega⟩
-    simp only [if_pos] at hCompZ0
+    simp only [ite_eq_left] at hCompZ0
     have hCompCells := chain_cast (n := 2) _ _
       (chainNat (chainNat 0 bitsHi 125) bitsLo 126) bitsC
       (by rw [hLoZ125]) hCompZ0
@@ -1181,7 +1839,7 @@ def mainCircuit : FormalRegionCircuit Fp Config Config Inputs MainOutputs where
         simpa using h)
     -- z₁ (= comp zs[2]) as a chainNat cast on its concrete cell
     have hz1cast := hCompCells 2 (by omega)
-    rw [← comp_eq] at hz1cast
+    simp only [← comp_zs_eq] at hz1cast
     simp only [keygen_output_norm] at hz1cast
     simp only [circuit_norm, Vector.getElem_ofFn] at hz1cast
     have hz1read : env.advice cfg.completeConfig.zComplete ((place self + offLsb : ℕ) : ℤ)
@@ -1193,9 +1851,9 @@ def mainCircuit : FormalRegionCircuit Fp Config Config Inputs MainOutputs where
     rw [region_1] at hLsbX
     rw [region_2] at hLsbY
     -- the final add's `q` summand and the comp accumulator, at the shared spelling
-    rw [← comp_eq] at result_spec
+    simp only [← comp_acc_eq] at result_spec
     simp only [keygen_output_norm, circuit_norm] at result_spec
-    rw [← comp_eq] at hCompAccV hCompAccEq
+    simp only [← comp_acc_eq] at hCompAccV hCompAccEq
     simp only [keygen_output_norm, circuit_norm] at hCompAccV hCompAccEq
     -- the accumulated-scalar closed forms
     have hM3pos : 1 ≤ accScalar (accScalar (accScalar 2 bitsHi 125) bitsLo 126) bitsC 3 :=
@@ -1236,8 +1894,11 @@ def mainCircuit : FormalRegionCircuit Fp Config Config Inputs MainOutputs where
         have hcy : env.advice cfg.addConfig.yP ((place self + offLsb : ℕ) : ℤ)
             = -input_base_y := by
           linear_combination hLsbY + input_base_y * hk0
-        obtain ⟨hResV, hResEq⟩ := result_spec
-          ⟨by rw [hcx, hcy]; exact Point.valid_neg hbaseV, hCompAccV⟩
+        obtain ⟨hResV, hResEq⟩ := result_spec (by
+          constructor
+          · simpa only [hcx, hcy, Point.neg_def, Point.ofCoords, Point.coords,
+              CompElliptic.CurveForms.ShortWeierstrass.neg] using Point.valid_neg hbaseV
+          · exact hCompAccV)
         rw [hcx, hcy, show ({ x := input_base_x, y := -input_base_y } : Point Fp)
               = -({ x := input_base_x, y := input_base_y } : Point Fp) from rfl,
           hCompAccEq, point_neg_add_nsmul assumptions hM3pos] at hResEq
@@ -1251,13 +1912,14 @@ def mainCircuit : FormalRegionCircuit Fp Config Config Inputs MainOutputs where
                   = input_base_x from by linear_combination hLsbX - input_base_x * hk0,
                 show env.advice cfg.addConfig.yP ((place self + offLsb : ℕ) : ℤ)
                   = -input_base_y from by linear_combination hLsbY + input_base_y * hk0]
-              exact Point.valid_neg hbaseV, hCompAccV⟩
+              simpa only [Point.neg_def, Point.ofCoords, Point.coords,
+                CompElliptic.CurveForms.ShortWeierstrass.neg] using Point.valid_neg hbaseV, hCompAccV⟩
         exact hResV
     · -- k₀ = 1: the correction point is the identity, the result is [M₃]•base
       refine ⟨bitsHi, bitsLo, bitsC, true, hK254bit, hOZ130.symm.trans hHiZ124, ?_, ?_, ?_⟩
       · -- z₀ = 2·z₁ + 1
         push_cast
-        simp only [if_true]
+        simp only [ite_true]
         rw [hz1read] at hk1
         linear_combination -hk1
       · have hcx : env.advice cfg.addConfig.xP ((place self + offLsb : ℕ) : ℤ) = 0 := by
@@ -1279,6 +1941,14 @@ def mainCircuit : FormalRegionCircuit Fp Config Config Inputs MainOutputs where
   completeness := by
     circuit_proof_start2 [mainSynthesize, Add.add, MulIncomplete.double_and_add,
       MulComplete.assign_region, lsbGate]
+    have hi_acc_eq := congrArg (fun o => o.acc) hi_eq
+    have hi_zs_eq := congrArg (fun o => o.zs) hi_eq
+    have lo_x_eq := congrArg (fun o => o.acc.x) lo_eq
+    have lo_y_eq := congrArg (fun o => o.acc.y) lo_eq
+    have lo_zs_eq := congrArg (fun o => o.zs) lo_eq
+    have comp_acc_eq := congrArg (fun o => o.acc) comp_eq
+    have comp_zs_eq := congrArg (fun o => o.zs) comp_eq
+    dsimp only at hi_acc_eq hi_zs_eq lo_x_eq lo_y_eq lo_zs_eq comp_acc_eq comp_zs_eq
     have hOnC : ({ x := input_base_x, y := input_base_y } : Point Fp).OnCurve := assumptions
     have hbaseV : ({ x := input_base_x, y := input_base_y } : Point Fp).Valid := Or.inl hOnC
     -- the honest working-scalar bits, as a local opaque constant
@@ -1326,22 +1996,22 @@ def mainCircuit : FormalRegionCircuit Fp Config Config Inputs MainOutputs where
       norm_num
     have hHiCells := chain_cast (n := 124) _ _ 0 bits hentry hHiZ0 hHiZstep
     have hHiOut := hHiAccCl 2 (by rw [hAcc2]) (le_refl 2) (by norm_num)
-    rw [← hi_eq] at hHiOut
+    simp only [← hi_acc_eq] at hHiOut
     simp only [keygen_output_norm] at hHiOut
     simp only [circuit_norm] at hHiOut
     have hHiZ124 := hHiCells 124 (by omega)
-    rw [← hi_eq] at hHiZ124
+    simp only [← hi_zs_eq] at hHiZ124
     simp only [keygen_output_norm] at hHiZ124
     simp only [circuit_norm, Vector.getElem_ofFn] at hHiZ124
     have hHiZtop := hHiCells 0 (by omega)
-    rw [← hi_eq] at hHiZtop
+    simp only [← hi_zs_eq] at hHiZtop
     simp only [keygen_output_norm] at hHiZtop
     simp only [circuit_norm, Vector.getElem_ofFn] at hHiZtop
     -- lo half: honest RoundInvariant, chained
     have hmB := m_bounds bits (fun i => bits (125 + i))
-    have hHiAccP : eval (⟨place, env⟩ : Placed ProverEnvironment Fp) hi.acc
+    have hHiAccP : eval (⟨place, env⟩ : Placed ProverEnvironment Fp) hi_acc
         = accScalar 2 bits 125 • ({ x := input_base_x, y := input_base_y } : Point Fp) := by
-      rw [← hi_eq]
+      simp only [← hi_acc_eq]
       simp only [keygen_output_norm, circuit_norm]
       exact hHiOut
     obtain ⟨-, hLoPS⟩ := lo_spec hOnC ⟨hOnC, accScalar 2 bits 125, hHiAccP, hmB.1, hmB.2.1⟩
@@ -1351,15 +2021,15 @@ def mainCircuit : FormalRegionCircuit Fp Config Config Inputs MainOutputs where
     have hLoCells := chain_cast (n := 125) _ _ (chainNat 0 bits 125) (fun i => bits (125 + i))
       (by rw [← hOZ130]; exact hHiZ124) hLoZ0 hLoZstep
     have hLoOut := hLoAccCl (accScalar 2 bits 125) (by rw [hHiAccP]) hmB.1 hmB.2.1
-    rw [← lo_eq] at hLoOut
+    simp only [← lo_x_eq, ← lo_y_eq] at hLoOut
     simp only [keygen_output_norm] at hLoOut
     simp only [circuit_norm] at hLoOut
     have hLoZ125 := hLoCells 125 (by omega)
-    rw [← lo_eq] at hLoZ125
+    simp only [← lo_zs_eq] at hLoZ125
     simp only [keygen_output_norm] at hLoZ125
     simp only [circuit_norm, Vector.getElem_ofFn] at hLoZ125
     -- complete rounds: honest RoundInvariant
-    rw [← lo_eq] at comp_spec
+    simp only [← lo_x_eq, ← lo_y_eq] at comp_spec
     simp only [keygen_output_norm, circuit_norm] at comp_spec
     obtain ⟨hCompSpecV, hCompPS⟩ := comp_spec
       ⟨by rw [hLoOut]; exact Point.valid_nsmul hbaseV _, hbaseV⟩
@@ -1372,7 +2042,7 @@ def mainCircuit : FormalRegionCircuit Fp Config Config Inputs MainOutputs where
     simp only [MulComplete.RoundInvariant, hW251] at hCompPS
     obtain ⟨hCompChain, -⟩ := hCompPS
     have hCompZ0 := hCompChain ⟨0, by omega⟩
-    simp only [if_pos] at hCompZ0
+    simp only [ite_eq_left] at hCompZ0
     have hCompCells := chain_cast (n := 2) _ _
       (chainNat (chainNat 0 bits 125) (fun i => bits (125 + i)) 126) (fun i => bits (251 + i))
       (by rw [hLoZ125]) hCompZ0
@@ -1380,7 +2050,7 @@ def mainCircuit : FormalRegionCircuit Fp Config Config Inputs MainOutputs where
         have h := hCompChain ⟨b.val + 1, by omega⟩
         simpa using h)
     have hz1cast := hCompCells 2 (by omega)
-    rw [← comp_eq] at hz1cast
+    simp only [← comp_zs_eq] at hz1cast
     simp only [keygen_output_norm] at hz1cast
     simp only [circuit_norm, Vector.getElem_ofFn] at hz1cast
     -- the honest chain values, `kBits`-driven
@@ -1395,9 +2065,9 @@ def mainCircuit : FormalRegionCircuit Fp Config Config Inputs MainOutputs where
       refine z0_cell_value input_alpha rfl ?_
       exact region_1
     -- ── assemble: premise bundles + parent constraints + the honest cell values ──
-    rw [← lo_eq, ← comp_eq]
+    simp only [← lo_x_eq, ← lo_y_eq, ← comp_acc_eq]
     simp only [keygen_output_norm, circuit_norm]
-    rw [← comp_eq] at hCompAccVv
+    simp only [← comp_acc_eq] at hCompAccVv
     simp only [keygen_output_norm, circuit_norm] at hCompAccVv
     have hz1read : env.advice cfg.completeConfig.zComplete ((place self + offLsb : ℕ) : ℤ)
         = ((kNat input_alpha / 2 : ℕ) : Fp) := by
@@ -1425,23 +2095,24 @@ def mainCircuit : FormalRegionCircuit Fp Config Config Inputs MainOutputs where
     · -- bool_check on the honest bit
       rw [hz0v, hz1read, hsplit, hbits]
       rcases Bool.dichotomy (kBits input_alpha 254) with h | h <;>
-        simp only [h, Bool.false_eq_true, if_false, if_true] <;> ring
+        simp only [h, Bool.false_eq_true, ite_false, ite_true] <;> ring
     · -- x-switch on the honest correction point
       rw [hz0v, hz1read, hsplit, hbits, region_4, region_2]
       rcases Bool.dichotomy (kBits input_alpha 254) with h | h <;>
-        simp only [h, Bool.false_eq_true, if_false, if_true] <;> ring
+        simp only [h, Bool.false_eq_true, ite_false, ite_true] <;> ring
     · -- y-switch on the honest correction point
       rw [hz0v, hz1read, hsplit, hbits, region_5, region_3]
       rcases Bool.dichotomy (kBits input_alpha 254) with h | h <;>
-        simp only [h, Bool.false_eq_true, if_false, if_true] <;> ring
+        simp only [h, Bool.false_eq_true, ite_false, ite_true] <;> ring
     · -- the honest correction point is valid (identity or −base)
       rw [region_4, region_5]
       rcases Bool.dichotomy (kBits input_alpha 254) with h | h <;> rw [h]
-      · simp only [Bool.false_eq_true, if_false]
+      · simp only [Bool.false_eq_true, ite_false]
         rw [show ({ x := input_base_x, y := -input_base_y } : Point Fp)
               = -{ x := input_base_x, y := input_base_y } from rfl]
-        exact Point.valid_neg hbaseV
-      · simp only [if_true]
+        simpa only [Point.neg_def, Point.ofCoords, Point.coords,
+                CompElliptic.CurveForms.ShortWeierstrass.neg] using Point.valid_neg hbaseV
+      · simp only [ite_true]
         exact Point.valid_zero
 
 /-- The main region exposes its reduced synthesis footprint. -/
@@ -1611,7 +2282,7 @@ theorem synthesize_synthesisSummary_eq (cfg : Config)
 
 /-- The region count of `synthesize`: the main double-and-add region (1) plus the overflow
 check's three sibling regions (`MulOverflow.circuit`'s regionCount, 3) = 4. -/
-private theorem synthesize_regionCount (cfg : Config)
+theorem synthesize_regionCount (cfg : Config)
     (input : Var Inputs Fp) (i : RegionIndex) :
     Operations.regionCount ((synthesize cfg input).operations i) = 4 := by
   simp only [synthesize, circuit_norm]
@@ -1732,7 +2403,7 @@ private def overflowConfigured
     (completeProgram.finalCounts
       (loProgram.finalCounts (hiProgram.finalCounts counts))) ()
 
-private theorem synthesize_keygenRegistered
+theorem synthesize_keygenRegistered
     (configInput :
       Add.Config × LookupRangeCheck.Config 10 × (Fin 10 → Column .advice))
     (counts : ConfigureCounts)
@@ -1757,35 +2428,45 @@ private theorem synthesize_keygenRegistered
         input i
     case hgates =>
       intro gate hgate
-      simp only [mainConfigured, FormalCircuit.Configured.ofPure_gates,
+      simp only [mainConfigured, FormalCircuit.Configured.reduceGates,
         FormalRegionCircuit.toFormal_keygenRequirements, mainCircuit,
         FormalRegionCircuit.keygenRequirements,
         ElaboratedRegionCircuit.keygenRequirements] at hgate
-      rw [mainKeygenRequirements_gates] at hgate
+      dsimp only [mainKeygenRequirements] at hgate
       simp only [FormalRegionCircuit.Configured.gates,
         FormalRegionCircuit.keygenRequirements, keygen_norm, configure,
         keygenRequirements] at hgate ⊢
       aesop
     case hlookups =>
       intro argument hargument
-      simp only [mainConfigured, FormalCircuit.Configured.ofPure_lookups,
+      simp only [mainConfigured, FormalCircuit.Configured.reduceLookups,
         FormalRegionCircuit.toFormal_keygenRequirements, mainCircuit,
         FormalRegionCircuit.keygenRequirements,
         ElaboratedRegionCircuit.keygenRequirements] at hargument
-      rw [mainKeygenRequirements_lookups] at hargument
+      dsimp only [mainKeygenRequirements] at hargument
       simp only [FormalRegionCircuit.Configured.lookups,
         FormalRegionCircuit.keygenRequirements, keygen_norm, configure,
         keygenRequirements] at hargument ⊢
       aesop
-    case hfixedColumns => keygen_registration
-    case hpermutationColumns =>
+    case hfixedColumns =>
       intro column hcolumn
-      simp only [mainConfigured,
-        FormalCircuit.Configured.ofPure_permutationColumns,
+      simp only [mainConfigured, FormalCircuit.Configured.reduceFixedColumns,
         FormalRegionCircuit.toFormal_keygenRequirements, mainCircuit,
         FormalRegionCircuit.keygenRequirements,
         ElaboratedRegionCircuit.keygenRequirements] at hcolumn
-      rw [mainKeygenRequirements_permutationColumns] at hcolumn
+      dsimp only [mainKeygenRequirements] at hcolumn
+      simp only [FormalRegionCircuit.Configured.fixedColumns,
+        FormalRegionCircuit.keygenRequirements, keygen_norm, configure,
+        keygenRequirements] at hcolumn ⊢
+      aesop
+    case hpermutationColumns =>
+      intro column hcolumn
+      simp only [mainConfigured,
+        FormalCircuit.Configured.reducePermutationColumns,
+        FormalRegionCircuit.toFormal_keygenRequirements, mainCircuit,
+        FormalRegionCircuit.keygenRequirements,
+        ElaboratedRegionCircuit.keygenRequirements] at hcolumn
+      dsimp only [mainKeygenRequirements] at hcolumn
       simp only [FormalRegionCircuit.Configured.permutationColumns,
         FormalRegionCircuit.keygenRequirements,
         ElaboratedRegionCircuit.keygenRequirements,
@@ -1811,7 +2492,13 @@ private theorem synthesize_keygenRegistered
         FormalCircuit.Configured.lookups, FormalCircuit.keygenRequirements,
         MulOverflow.circuit, ElaboratedCircuit.keygenRequirements] at hargument ⊢
       aesop
-    case hfixedColumns => keygen_registration
+    case hfixedColumns =>
+      intro column hcolumn
+      simp only [keygen_norm, configure, overflowConfigured,
+        keygenRequirements,
+        FormalCircuit.Configured.fixedColumns, FormalCircuit.keygenRequirements,
+        MulOverflow.circuit, ElaboratedCircuit.keygenRequirements] at hcolumn ⊢
+      aesop
     case hpermutationColumns =>
       intro column hcolumn
       simp only [keygen_norm, configure, overflowConfigured,
@@ -1875,7 +2562,7 @@ private theorem synthesize_keygenRegistered
         apply Configure.mem_permutationRequests_delta_bind_left
         exact hcolumn
 
-private theorem synthesize_copyCellsAssigned
+theorem synthesize_consumedCellsAssigned
     (configInput :
       Add.Config × LookupRangeCheck.Config 10 × (Fin 10 → Column .advice))
     (counts : ConfigureCounts)
@@ -1883,33 +2570,37 @@ private theorem synthesize_copyCellsAssigned
     (input : Var Inputs Fp) (self : RegionIndex) :
     ((synthesize
       ((configure configInput.1 configInput.2.1 configInput.2.2).output counts)
-      input).operations self).CopyCellsAssigned self
-        (keygenRequirements.inputCells configInput hconfig input) := by
+      input).operations self).ConsumedCellsAssigned self
+        (keygenRequirements.inputCells configInput hconfig input ++
+          keygenRequirements.readCells configInput hconfig input ++
+          keygenRequirements.readRelativeCellsAt configInput hconfig self 0 input) := by
   simp only [synthesize, Circuit.operations_bind, Circuit.operations_pure,
     List.append_nil, FormalCircuit.nextRegionIndex_call,
-    FormalCircuit.call_regionCount]
-  apply Operations.CopyCellsAssignedFrom.append
+    FormalCircuit.call_regionCount, Operations.ConsumedCellsAssigned,
+    KeygenRequirements.readRelativeCellsAt]
+  apply Operations.AssignedFrom.append
   · apply (mainCircuit.toFormal "variable-base scalar mul")
-      |>.call_copyCellsAssignedFrom _
+      |>.call_consumedCellsAssignedFrom _
         (mainConfigured configInput counts hconfig) input self
     intro cell hcell
-    simp only [mainConfigured,
-      FormalCircuit.Configured.ofPure_inputCells,
-      FormalRegionCircuit.toFormal_keygenRequirements, mainCircuit,
-      FormalRegionCircuit.keygenRequirements,
-      ElaboratedRegionCircuit.keygenRequirements,
-      mainKeygenRequirements] at hcell
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hcell
-    rcases hcell with rfl | rfl
-    · simp [keygenRequirements]
-    · simp [keygenRequirements]
+    simp only [mainConfigured, FormalCircuit.Configured.inputCells,
+      FormalCircuit.Configured.readCells, FormalCircuit.Configured.readRelativeCellsAt,
+      FormalCircuit.Configured.ofPure, FormalRegionCircuit.toFormal_keygenRequirements,
+      mainCircuit, FormalRegionCircuit.keygenRequirements,
+      ElaboratedRegionCircuit.keygenRequirements, mainKeygenRequirements,
+      KeygenRequirements.readRelativeCellsAt, List.map_nil, List.append_nil,
+      List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hcell
+    rcases hcell with (rfl | rfl) | rfl <;> simp [keygenRequirements]
   · rw [FormalCircuit.call_regionCount]
     apply (MulOverflow.circuit 10 hKW10)
-      |>.call_copyCellsAssignedFrom _
+      |>.call_consumedCellsAssignedFrom _
         (overflowConfigured configInput counts) _ _
-    rw [MulOverflow.circuit_inputCells]
     intro cell hcell
-    simp only [FormalCircuit.call_output, List.mem_cons,
+    simp only [FormalCircuit.Configured.inputCells, FormalCircuit.Configured.readCells,
+      FormalCircuit.Configured.readRelativeCellsAt, FormalCircuit.keygenRequirements,
+      ElaboratedCircuit.keygenRequirements, MulOverflow.circuit,
+      KeygenRequirements.readRelativeCellsAt, List.map_nil, List.append_nil,
+      FormalCircuit.call_output, List.mem_cons,
       List.not_mem_nil, or_false] at hcell
     rcases hcell with rfl | rfl | rfl | rfl
     · apply List.mem_append_left
@@ -1921,14 +2612,27 @@ private theorem synthesize_copyCellsAssigned
     · exact List.mem_append_right _
         (mainCircuit_call_overflowInput_cells_assigned _ input self).2.2
 
-@[reducible] private def mulElaborated :
+@[reducible] def mulElaborated :
     ElaboratedCircuit Fp
       (Add.Config × LookupRangeCheck.Config 10 × (Fin 10 → Column .advice))
       Config Inputs Point
       (fun input => configure input.1 input.2.1 input.2.2) synthesize where
   keygenRequirements := keygenRequirements
+  adviceColumnRequirements cfg :=
+    mainAdviceColumnRequirements cfg ∧
+    (MulOverflow.circuit 10 hKW10).elaborated.adviceColumnRequirements cfg.overflowConfig
   registered := synthesize_keygenRegistered
-  copyCellsAssigned := synthesize_copyCellsAssigned
+  consumedCellsAssigned := synthesize_consumedCellsAssigned
+  adviceWritesConsistent := by
+    intro configInput counts hconfig hadvice input self
+    rcases hadvice with ⟨hmainAdv, hovAdv⟩
+    simp only [synthesize, Circuit.operations_bind, Circuit.operations_pure, List.append_nil,
+      Operations.adviceWritesConsistentFrom_append, FormalCircuit.nextRegionIndex_call,
+      FormalCircuit.call_regionCount]
+    exact ⟨(mainCircuit.toFormal "variable-base scalar mul").call_adviceWritesConsistent _
+        (mainConfigured configInput counts hconfig) hmainAdv input self,
+      (MulOverflow.circuit 10 hKW10).call_adviceWritesConsistent _
+        (overflowConfigured configInput counts) hovAdv _ _⟩
   fixedWritesLawful := by
     intro configInput counts hconfig input region
     apply Operations.HasNoFixedWrites.fixedWritesLawful
@@ -2082,7 +2786,7 @@ def mul :
       exact point_card_reduce hOnC _
     -- ── assemble ──
     rcases Bool.dichotomy k0 with hk | hk <;> rw [hk] at hZ0 hResEq <;>
-      simp only [Bool.false_eq_true, if_false, if_true] at hZ0 hResEq
+      simp only [Bool.false_eq_true, ite_false, ite_true] at hZ0 hResEq
     · -- k₀ = 0
       have hK := hKpart 0 (by omega) (by
         push_cast

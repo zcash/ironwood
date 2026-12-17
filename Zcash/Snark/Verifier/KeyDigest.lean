@@ -1,5 +1,9 @@
-import Zcash.Snark.Verifier.Transcript
-import Zcash.Snark.Verifier.Key
+module
+
+public import Zcash.Snark.Verifier.Transcript
+public import Zcash.Snark.Verifier.Key
+
+@[expose] public section
 
 /-!
 # Halo2's verifying-key digest

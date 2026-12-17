@@ -1,8 +1,12 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Clean.Halo2.CircuitShape
+public import Clean.Halo2.CircuitShape
+
+@[expose] public section
 
 /-!
 # Circuit and proof shapes

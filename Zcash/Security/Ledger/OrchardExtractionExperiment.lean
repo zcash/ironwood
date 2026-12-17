@@ -1,6 +1,10 @@
-import Zcash.Security.Ledger.ActionBundleBridge
-import Zcash.Security.Ledger.OrchardIntegrityExperiment
-import Zcash.Snark.Capstones.Action
+module
+
+public import Zcash.Security.Ledger.ActionBundleBridge
+public import Zcash.Security.Ledger.OrchardIntegrityExperiment
+public import Zcash.Snark.Capstones.Action
+
+@[expose] public section
 
 /-!
 # The Orchard extraction experiment
@@ -214,7 +218,7 @@ theorem toLA_queryBound (x : A.ι × Runs A) (b : Fin 2 → PallasGroup) :
 uniform transcript per bundle size. -/
 noncomputable def runsLaw : PMF (Runs A) :=
   independentProductPMF (orchardGeneratorROSetup query)
-    (PMF.uniformOfFintype (∀ n : Fin maxActions,
+    (uniformPMF (∀ n : Fin maxActions,
       AdaptiveActionStatementTranscript (actionProofParamsFor (n.1 + 1)) → Fp))
 
 /-- **The composed adversary as an idealized annotated adversary.**  Its coins are the
@@ -256,11 +260,11 @@ generator table with that one size's uniform transcript. -/
 theorem runsLaw_map_runsAt (n : Fin maxActions) :
     (runsLaw A).map (runsAt A n) =
       independentProductPMF (orchardGeneratorROSetup query)
-        (PMF.uniformOfFintype
+        (uniformPMF
           (AdaptiveActionStatementTranscript (actionProofParamsFor (n.1 + 1)) → Fp)) := by
-  rw [runsAt, runsLaw, independentProductPMF_map_prodMap, PMF.map_id,
-    uniformOfFintype_pi_map_eval]
-  rfl
+  rw [runsAt, runsLaw]
+  exact (independentProductPMF_map_prodMap _ _ _ _).trans
+    (congrArg₂ independentProductPMF (PMF.map_id _) (uniformOfFintype_pi_map_eval n))
 
 /-- The law of one size's run: the generator table with that size's uniform
 transcript. This is the knowledge endpoints' own sample law, so per-run hypotheses
@@ -269,7 +273,7 @@ noncomputable def runLawAt (n : Fin maxActions) :
     PMF ((↥(Set.range query) → VestaG) ×
       (AdaptiveActionStatementTranscript (actionProofParamsFor (n.1 + 1)) → Fp)) :=
   independentProductPMF (orchardGeneratorROSetup query)
-    (PMF.uniformOfFintype
+    (uniformPMF
       (AdaptiveActionStatementTranscript (actionProofParamsFor (n.1 + 1)) → Fp))
 
 /-- One run's knowledge-failure event, pulled back to the generator table: the run
@@ -443,7 +447,7 @@ theorem orchardBalanceIntegrityExtraction_measure_le
       ((toIdealizedKS H_bind A halg).deployedSinsemillaRelationEvent issuance
         maxActions k)
       ≤ ε_sinsemilladlr)
-    (hrel : ∀ j, (PMF.uniformOfFintype (OrchardQuery MSG → Fq)).toOuterMeasure
+    (hrel : ∀ j, (uniformPMF (OrchardQuery MSG → Fq)).toOuterMeasure
         {table | ((toIdealizedKS H_bind A halg).valueDLRFinder k j table).isSome}
       ≤ ε_valuedlr) :
     (toIdealizedKS H_bind A halg).deployedExperiment.toOuterMeasure
@@ -473,7 +477,7 @@ theorem orchardBalanceConservationExtraction_measure_le
       (runLawAt n).toOuterMeasure (runKnowledgeFailure A t n) ≤ ε_ks)
     (hescape : ∀ (t : Fin k) (n : Fin maxActions),
       (runLawAt n).toOuterMeasure (runEscape H_bind A t n) ≤ ε_escape)
-    (hrel : ∀ j, (PMF.uniformOfFintype (OrchardQuery MSG → Fq)).toOuterMeasure
+    (hrel : ∀ j, (uniformPMF (OrchardQuery MSG → Fq)).toOuterMeasure
         {table | ((toIdealizedKS H_bind A halg).valueDLRFinder k j table).isSome}
       ≤ ε_valuedlr) :
     (toIdealizedKS H_bind A halg).deployedExperiment.toOuterMeasure
@@ -502,7 +506,7 @@ theorem orchardShieldedBalanceCapExtraction_measure_le
       (runLawAt n).toOuterMeasure (runKnowledgeFailure A t n) ≤ ε_ks)
     (hescape : ∀ (t : Fin k) (n : Fin maxActions),
       (runLawAt n).toOuterMeasure (runEscape H_bind A t n) ≤ ε_escape)
-    (hrel : ∀ j, (PMF.uniformOfFintype (OrchardQuery MSG → Fq)).toOuterMeasure
+    (hrel : ∀ j, (uniformPMF (OrchardQuery MSG → Fq)).toOuterMeasure
         {table | ((toIdealizedKS H_bind A halg).valueDLRFinder k j table).isSome}
       ≤ ε_valuedlr) :
     (toIdealizedKS H_bind A halg).deployedExperiment.toOuterMeasure

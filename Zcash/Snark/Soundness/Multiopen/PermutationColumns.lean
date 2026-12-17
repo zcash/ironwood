@@ -1,8 +1,12 @@
-import Zcash.Snark.Soundness.Multiopen.RowBinding
-import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Keygen.Lagrange
-import Zcash.Snark.Soundness.Canonical.PermutationSemantics
+module
+
+public import Zcash.Snark.Soundness.Multiopen.RowBinding
+public import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Keygen.Lagrange
+public import Zcash.Snark.Soundness.Canonical.PermutationSemantics
+
+@[expose] public section
 
 /-!
 # σ-column commitment provenance
@@ -51,9 +55,10 @@ structure LagrangePrefixSetup (urs : URS G) : Prop where
 
 namespace LagrangePrefixSetup
 
+omit [DecidableEq G] in
 /-- The symbolic FFT correctness theorem supplies the complete Lagrange-prefix
 setup for every supported Halo 2 domain. -/
-def ofDerived (urs : URS G) (hk : urs.k ≤ 32) :
+theorem ofDerived (urs : URS G) (hk : urs.k ≤ 32) :
     LagrangePrefixSetup urs where
   length_eq := derivedUrsGLagrange_length urs
   generator_eq :=
@@ -78,7 +83,7 @@ theorem instanceRowPolynomial_eq_keygenSigmaColumn
         (sigma ⟨chunk, i, column⟩).2.2) :
     instanceRowPolynomial n omega rows =
       keygenSigmaColumn omega delta chunkLen sigma chunk column := by
-  apply CPolynomial.toPoly_injective
+  apply CPolynomial.eq_of_toPoly_eq
   unfold instanceRowPolynomial zeroPaddedRows keygenSigmaColumn
   rw [toPoly_rowPolynomial, CPolynomial.CLagrange.cinterpolate_eq_interpolate]
   exact congrArg _ (funext fun i => hval i)

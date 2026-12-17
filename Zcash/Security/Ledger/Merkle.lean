@@ -1,10 +1,14 @@
-import Mathlib.Data.Fin.Tuple.Basic
+module
+
+public import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Set
-import Zcash.Security.Common.RandomOracle
+public import Zcash.Security.Common.RandomOracle
+
+@[expose] public section
 
 /-!
 # Fixed-depth Merkle trees over a partial tree hash
@@ -358,8 +362,7 @@ theorem pathAux_of_subRoot (P : MerklePrimitives B E) :
         first
         | exact hbl
         | exact hbr
-    have hleaf : (fun p => f (Fin.snoc p b)) (Fin.init pos) = f pos := by
-      show f (Fin.snoc (Fin.init pos) b) = f pos
+    have hleaf : f (Fin.snoc (Fin.init pos) b) = f pos := by
       rw [hb, Fin.snoc_init_self]
     have ih := pathAux_of_subRoot P h (Nat.le_of_succ_le hle)
       (fun p => f (Fin.snoc p b)) (Fin.init pos) hchosen hrest
@@ -434,9 +437,7 @@ def collisionOfWrongLeafAux [DecidableEq E] (P : MerklePrimitives B E) :
           (by
             intro heq
             apply hne
-            have hfs : (fun p => f (Fin.snoc p (side (Fin.last h)))) (Fin.init side)
-                = f side := by
-              show f (Fin.snoc (Fin.init side) (side (Fin.last h))) = f side
+            have hfs : f (Fin.snoc (Fin.init side) (side (Fin.last h))) = f side := by
               rw [Fin.snoc_init_self]
             rwa [hfs] at heq)
       else

@@ -1,6 +1,10 @@
-import Zcash.Security.Ledger.IntegrityExperiment
-import Zcash.Security.Ledger.OrchardCapstone
-import Zcash.Security.BindingSignature.Orchard
+module
+
+public import Zcash.Security.Ledger.IntegrityExperiment
+public import Zcash.Security.Ledger.OrchardCapstone
+public import Zcash.Security.BindingSignature.Orchard
+
+@[expose] public section
 
 /-!
 # The Orchard integrity experiment with idealized knowledge soundness
@@ -160,7 +164,7 @@ deployed capstone's `orchardRelationEventUpTo`; the single advantage `ε_sinsemi
 this one event. -/
 def sampledOrchardRelationEventUpTo (k : ℕ) :
     Set (ι × ((Q → Fq) × (Fin m → Fq))) :=
-  setOf fun x =>
+  Set.ofPred fun x =>
     ∃ hval : ValidLedger (kappaPrimitivesAt m gen v_idx r_idx queryOf
         (primitives spendAuthVerify bindingVerify) toSig x.2.1 x.2.2) keyBinding issuance maxActions
         (((LA x.1 (scalarBasis gen x.2.2)).run x.2.1).map Prod.fst),
@@ -194,7 +198,7 @@ ledger is valid at the presented basis's primitives and its data computes a nont
 discrete-log relation among the fixed Sinsemilla bases at some step `i < k`. -/
 def orchardRelationEventUpToAt (basis : Fin m → PallasGroup) (k : ℕ) :
     Set (ι × (Q → Fq)) :=
-  setOf fun x =>
+  Set.ofPred fun x =>
     ∃ hval : ValidLedger (primitivesAtBasis m v_idx r_idx queryOf
         (primitives spendAuthVerify bindingVerify) toSig basis x.2) keyBinding issuance
         maxActions (((LA x.1 basis).run x.2).map Prod.fst),
@@ -593,7 +597,7 @@ theorem orchardBalanceConservation_measure_le_idealizedks_deployed
     (A : IdealizedKSBalanceAdversary MSG spendAuthVerify H_bind)
     (issuance : ℕ → ℕ) (maxActions : ℕ) (hmax : maxActions < 2^16) (k : ℕ)
     {ε_valuedlr : ℝ≥0∞}
-    (hrel : ∀ j : A.ι, (PMF.uniformOfFintype (OrchardQuery MSG → Fq)).toOuterMeasure
+    (hrel : ∀ j : A.ι, (uniformPMF (OrchardQuery MSG → Fq)).toOuterMeasure
         {table | (A.valueDLRFinder k j table).isSome} ≤ ε_valuedlr) :
     A.deployedExperiment.toOuterMeasure (A.deployedViolationEvent issuance maxActions
         (fun P => balanceConservationViolationBefore (P := P) (kv := keyBinding)
@@ -619,7 +623,7 @@ theorem orchardShieldedBalanceCap_measure_le_idealizedks_deployed
     (A : IdealizedKSBalanceAdversary MSG spendAuthVerify H_bind)
     (issuance : ℕ → ℕ) (maxActions : ℕ) (hmax : maxActions < 2^16) (k : ℕ)
     {ε_valuedlr : ℝ≥0∞}
-    (hrel : ∀ j : A.ι, (PMF.uniformOfFintype (OrchardQuery MSG → Fq)).toOuterMeasure
+    (hrel : ∀ j : A.ι, (uniformPMF (OrchardQuery MSG → Fq)).toOuterMeasure
         {table | (A.valueDLRFinder k j table).isSome} ≤ ε_valuedlr) :
     A.deployedExperiment.toOuterMeasure (A.deployedViolationEvent issuance maxActions
         (fun P => shieldedBalanceCapViolationBefore (P := P) (kv := keyBinding)
@@ -650,7 +654,7 @@ theorem orchardBalanceIntegrity_measure_le_idealizedks_deployed
     {ε_sinsemilladlr ε_valuedlr : ℝ≥0∞}
     (hsin : A.deployedExperiment.toOuterMeasure
       (A.deployedSinsemillaRelationEvent issuance maxActions k) ≤ ε_sinsemilladlr)
-    (hrel : ∀ j : A.ι, (PMF.uniformOfFintype (OrchardQuery MSG → Fq)).toOuterMeasure
+    (hrel : ∀ j : A.ι, (uniformPMF (OrchardQuery MSG → Fq)).toOuterMeasure
         {table | (A.valueDLRFinder k j table).isSome} ≤ ε_valuedlr) :
     A.deployedExperiment.toOuterMeasure (A.deployedViolationEvent issuance maxActions
         (fun P => balanceIntegrityViolationBefore (P := P) (kv := keyBinding)

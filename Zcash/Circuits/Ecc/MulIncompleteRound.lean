@@ -1,10 +1,14 @@
-import Clean.Halo2
-import Zcash.Circuits.Specs.Pallas
-import Zcash.Circuits.Ecc.Basic
-import Zcash.Circuits.Ecc.DoubleAndAdd
-import Zcash.Circuits.Ecc.MulIncompleteTheorems
-import Zcash.Circuits.Ecc.MulAssignTheorems
-import Clean.Halo2.CircuitTypeDeriving
+module
+
+public import Clean.Halo2
+public import Zcash.Circuits.Specs.Pallas
+public import Zcash.Circuits.Ecc.Basic
+public import Zcash.Circuits.Ecc.DoubleAndAdd
+public import Zcash.Circuits.Ecc.MulIncompleteTheorems
+public import Zcash.Circuits.Ecc.MulAssignTheorems
+public import Clean.Halo2.CircuitTypeDeriving
+
+@[expose] public section
 
 /-!
 Variable-base scalar multiplication, *incomplete* phase. For each scalar bit, one merged
@@ -356,9 +360,32 @@ def readState (cfg : Config) (offset : ℕ) : RegionCircuit Fp (State (AssignedC
 theorem operations_readState (cfg : Config) (offset : ℕ) (self : RegionIndex) :
     (readState cfg offset).operations self = [] := rfl
 
-@[circuit_norm]
+@[keygen_spine]
+theorem operations_readState_var (cfg : Config) (offset : ℕ) (self : RegionIndex) :
+    @RegionCircuit.operations Fp _ (Var State Fp) (readState cfg offset) self = [] := rfl
+
+@[circuit_norm, keygen_output_norm]
 theorem output_readState (cfg : Config) (offset : ℕ) (self : RegionIndex) :
     (readState cfg offset).output self = reads cfg offset self := rfl
+
+@[keygen_norm]
+theorem reads_z (cfg : Config) (offset : ℕ) (self : RegionIndex) :
+    (reads cfg offset self).z = .of self offset cfg.z := rfl
+@[keygen_norm]
+theorem reads_xA (cfg : Config) (offset : ℕ) (self : RegionIndex) :
+    (reads cfg offset self).xA = .of self (offset + 1) cfg.xA := rfl
+@[keygen_norm]
+theorem reads_lambda1 (cfg : Config) (offset : ℕ) (self : RegionIndex) :
+    (reads cfg offset self).lambda1 = .of self (offset + 1) cfg.lambda1 := rfl
+@[keygen_norm]
+theorem reads_lambda2 (cfg : Config) (offset : ℕ) (self : RegionIndex) :
+    (reads cfg offset self).lambda2 = .of self (offset + 1) cfg.lambda2 := rfl
+@[keygen_norm]
+theorem reads_base_x (cfg : Config) (offset : ℕ) (self : RegionIndex) :
+    (reads cfg offset self).base.x = .of self (offset + 1) cfg.xP := rfl
+@[keygen_norm]
+theorem reads_base_y (cfg : Config) (offset : ℕ) (self : RegionIndex) :
+    (reads cfg offset self).base.y = .of self (offset + 1) cfg.yP := rfl
 
 /-- Bit `i` of the working scalar, from the scalar's witness program (the prover-only
 `Value` the Rust source decomposes). -/
@@ -385,9 +412,8 @@ def readsValue (w : State (AssignedCell Fp)) (env : Placed ProverEnvironment Fp)
 -- TODO make all these witness programs non-native (exportable IR instead of `.native`
 -- closures). Prerequisites: the `Witgen.M` let-step builder monad (the λ-formulas need
 -- shared intermediates; `Clean/Halo2/WitnessIR.lean` defers that port), plus
--- `UnconstrainedNat` and vector-level IR hints for the bit decomposition
--- (`kBitsWindow` is Nat-level: `(tQNat + a.val).testBit …` — NExpr has
--- shiftR/land/mod, so it is expressible once the builder lands).
+-- vector-level IR hints for the bit decomposition (`kBitsWindow` is Nat-level:
+-- `(tQNat + a.val).testBit …`, expressible on limbs as in `MulComplete.kBitWindowExpr`).
 
 /-- The y-coordinate the step leaves at the new accumulator (bit-free: the second
 addition's y-law over the current row's cells) — the value the final row witnesses. -/
@@ -398,6 +424,26 @@ def State.stepY (s : State Fp) : Fp :=
 /-- Honest witness reading a function of the neighborhood (no step). -/
 def readWit (w : State (AssignedCell Fp)) (f : State Fp → Fp) : WitgenIR Fp 1 :=
   .native fun env => #v[f (readsValue w env)]
+
+@[witness_support]
+theorem witnessFunctionSupport_readWit (w : State (AssignedCell Fp)) (f : State Fp → Fp) :
+    WitnessFunctionSupport [w.z, w.xA, w.lambda1, w.lambda2, w.base.x, w.base.y]
+      (programFunction (readWit w f)) := by
+  intro left right agreement
+  have hz : readCell left w.z = readCell right w.z := agreement.cellValues w.z (by simp)
+  have hxA : readCell left w.xA = readCell right w.xA := agreement.cellValues w.xA (by simp)
+  have hl1 : readCell left w.lambda1 = readCell right w.lambda1 :=
+    agreement.cellValues w.lambda1 (by simp)
+  have hl2 : readCell left w.lambda2 = readCell right w.lambda2 :=
+    agreement.cellValues w.lambda2 (by simp)
+  have hbx : readCell left w.base.x = readCell right w.base.x :=
+    agreement.cellValues w.base.x (by simp)
+  have hby : readCell left w.base.y = readCell right w.base.y :=
+    agreement.cellValues w.base.y (by simp)
+  have hreads : readsValue w left = readsValue w right := by
+    simp only [readsValue, hz, hxA, hl1, hl2, hbx, hby]
+  change f (readsValue w left) = f (readsValue w right)
+  rw [hreads]
 
 @[circuit_norm]
 theorem readWit_eval (w : State (AssignedCell Fp)) (f : State Fp → Fp)
@@ -415,6 +461,39 @@ def stepWit (alpha : Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp))
     (f : State Fp → Fp) : WitgenIR Fp 1 :=
   .native fun env =>
     #v[f ((readsValue w env).step (bitWit alpha i env) (bitWit alpha (i + 1) env))]
+
+@[witness_support]
+theorem witnessFunctionSupport_stepWit
+    (alpha : Witgen.MOver Fp (AssignedCell Fp) (FExpr Fp))
+    (w : State (AssignedCell Fp)) (i : ℕ) (f : State Fp → Fp) :
+    WitnessFunctionSupport
+      (Witgen.valueBuilderReads (value := field) alpha ++
+        [w.z, w.xA, w.lambda1, w.lambda2, w.base.x, w.base.y])
+      (programFunction (stepWit alpha w i f)) := by
+  intro left right agreement
+  have halpha : Witgen.MOver.eval (value := field) left alpha =
+      Witgen.MOver.eval (value := field) right alpha :=
+    Witgen.valueBuilderReads_eval (value := field) alpha left right
+      agreement.left.cellValues agreement.left.indexed agreement.left.data agreement.left.hints
+  have hbit1 : bitWit alpha i left = bitWit alpha i right := by
+    simp only [bitWit, halpha]
+  have hbit2 : bitWit alpha (i + 1) left = bitWit alpha (i + 1) right := by
+    simp only [bitWit, halpha]
+  have hz : readCell left w.z = readCell right w.z := agreement.right.cellValues w.z (by simp)
+  have hxA : readCell left w.xA = readCell right w.xA := agreement.right.cellValues w.xA (by simp)
+  have hl1 : readCell left w.lambda1 = readCell right w.lambda1 :=
+    agreement.right.cellValues w.lambda1 (by simp)
+  have hl2 : readCell left w.lambda2 = readCell right w.lambda2 :=
+    agreement.right.cellValues w.lambda2 (by simp)
+  have hbx : readCell left w.base.x = readCell right w.base.x :=
+    agreement.right.cellValues w.base.x (by simp)
+  have hby : readCell left w.base.y = readCell right w.base.y :=
+    agreement.right.cellValues w.base.y (by simp)
+  have hreads : readsValue w left = readsValue w right := by
+    simp only [readsValue, hz, hxA, hl1, hl2, hbx, hby]
+  change f ((readsValue w left).step (bitWit alpha i left) (bitWit alpha (i + 1) left)) =
+    f ((readsValue w right).step (bitWit alpha i right) (bitWit alpha (i + 1) right))
+  rw [hreads, hbit1, hbit2]
 
 /-- Evaluation of the round's witness closures, in one step and without exposing the
 native-eval plumbing: the peel reduces every assigned value directly to a folded
@@ -488,7 +567,7 @@ private theorem sound_step {z xA l1 l2 bx yb oz oxA ol1 ol2 obx oby : Fp} {obase
     have hYP : 2 * (m • P).y - 2 * l1 * ((m • P).x - P.x) = 2 * (stepPoint P k).y := by
       unfold stepPoint
       rcases k with _ | _ <;>
-        simp only [Bool.false_eq_true, if_false, if_true] at hkv ⊢
+        simp only [Bool.false_eq_true, ite_false, ite_true] at hkv ⊢
       · show _ = 2 * (-P).y
         rw [Point.neg_y]
         linear_combination (-2) * hg1 - 2 * hay + 2 * l1 * hax + 4 * P.y * hkv
@@ -514,10 +593,10 @@ private theorem sound_step {z xA l1 l2 bx yb oz oxA ol1 ol2 obx oby : Fp} {obase
       linear_combination hYB
     rw [hyB, hxB]
   rcases mul_eq_zero.mp hbool with hk | hk
-  · exact ⟨false, by simp only [Bool.false_eq_true, if_false]; linear_combination hk,
-      rfl, core false (by simp only [Bool.false_eq_true, if_false]; linear_combination hk)⟩
-  · exact ⟨true, by simp only [if_true]; linear_combination -hk,
-      rfl, core true (by simp only [if_true]; linear_combination -hk)⟩
+  · exact ⟨false, by simp only [Bool.false_eq_true, ite_false]; linear_combination hk,
+      rfl, core false (by simp only [Bool.false_eq_true, ite_false]; linear_combination hk)⟩
+  · exact ⟨true, by simp only [ite_true]; linear_combination -hk,
+      rfl, core true (by simp only [ite_true]; linear_combination -hk)⟩
 
 /-- The step keeps the base point. -/
 private theorem step_base (w : State Fp) (k k' : Bool) : (w.step k k').base = w.base := rfl
@@ -589,7 +668,7 @@ private theorem step_honest {w : State Fp} {m : ℕ} {k : Bool} (k' : Bool)
   obtain ⟨hOn, h2m, hMb, -, -, -⟩ := hH
   refine ⟨?_, ?_, hBound', ?_, ?_, ?_⟩
   · rw [step_base]; exact hOn
-  · rcases k with _ | _ <;> simp only [Bool.false_eq_true, if_false, if_true] <;> omega
+  · rcases k with _ | _ <;> simp only [Bool.false_eq_true, ite_false, ite_true] <;> omega
   · rw [hc1, step_base]
   · rw [hc2, step_base]
   · rw [hc3, step_base]
@@ -620,19 +699,19 @@ private theorem step_gates {w : State Fp} {m : ℕ} {k k' : Bool} (hH : w.Honest
   set l := lambdaCellsValue P.x P.y (m • P).x (m • P).y k with hldef
   set m' := 2 * m + (if k then 1 else 0) * 2 - 1 with hm'
   have h2m' : 2 ≤ m' := by
-    rcases k with _ | _ <;> simp only [Bool.false_eq_true, if_false, if_true, hm'] <;> omega
+    rcases k with _ | _ <;> simp only [Bool.false_eq_true, ite_false, ite_true, hm'] <;> omega
   have hMb1' : 2 * m' + 1 < PALLAS_SCALAR_CARD := by
-    rcases k with _ | _ <;> simp only [Bool.false_eq_true, if_false, if_true, hm'] <;> omega
+    rcases k with _ | _ <;> simp only [Bool.false_eq_true, ite_false, ite_true, hm'] <;> omega
   have hs2' := (honest_step hOn (fun _ => k') h2m' hMb1' 0).2.1
   rw [hs3] at hs4
   refine ⟨by rw [step_base]; ring, by rw [step_base]; ring, ?_, ?_, ?_, ?_⟩
   · -- bool_check
     rw [step_z]
-    rcases k with _ | _ <;> simp only [Bool.false_eq_true, if_false, if_true] <;> ring
+    rcases k with _ | _ <;> simp only [Bool.false_eq_true, ite_false, ite_true] <;> ring
   · -- gradient_1
     rw [step_z, hxA, hl1, hl2]
     rcases k with _ | _ <;>
-      simp only [Bool.false_eq_true, if_false, if_true] at hs1 ⊢
+      simp only [Bool.false_eq_true, ite_false, ite_true] at hs1 ⊢
     · rw [show (stepPoint P false).y = -P.y from by unfold stepPoint; simp [Point.neg_y]] at hs1
       linear_combination (norm := (field_simp; ring))
         (-(2 : Fp)⁻¹) * hs1 + (2 : Fp)⁻¹ * hs2
@@ -665,7 +744,13 @@ def round (i : ℕ) : FormalRegionCircuit Fp Config Config (Unconstrained field)
     readState cfg (offset + 1)
 
   elaborated :=
-    { keygenRequirements := { gates cfg _ := [qMul2Gate cfg] }
+    { keygenRequirements :=
+        { gates cfg _ := [qMul2Gate cfg]
+          readCells _ _ alpha := (Witgen.valueBuilderReads (value := field) alpha).map (·.cell)
+          readRelativeCells cfg _ _ :=
+            [(cfg.z, 0), (cfg.xA, 1), (cfg.lambda1, 1), (cfg.lambda2, 1), (cfg.xP, 1), (cfg.yP, 1)] }
+      adviceColumnRequirements cfg :=
+        ColumnsDistinct [cfg.xA, cfg.lambda1, cfg.lambda2, cfg.xP, cfg.yP]
       registered := by keygen_registration
       synthesisSummary config offset _ _ :=
         .ofColumns
@@ -778,7 +863,7 @@ theorem honest_of_steps {n : ℕ} (st : ℕ → State Fp) (bits : ℕ → Bool)
     have hBound' : 4 * (2 * accScalar m bits v + (if bits v then 1 else 0) * 2 - 1) + 3
         < PALLAS_SCALAR_CARD := by
       have h254 := pow254_lt_card
-      rcases hb : bits v <;> simp only [Bool.false_eq_true, if_false, if_true] <;> omega
+      rcases hb : bits v <;> simp only [Bool.false_eq_true, ite_false, ite_true] <;> omega
     have := step_honest (bits (v + 1)) hprev hBound'
     rw [← hstep ⟨v, hv⟩] at this
     simpa [accScalar] using this
@@ -821,7 +906,7 @@ theorem sound_last_step {z xA l1 l2 bx yb oz oxA oy : Fp}
     have hYP : 2 * (m • P).y - 2 * l1 * ((m • P).x - P.x) = 2 * (stepPoint P k).y := by
       unfold stepPoint
       rcases k with _ | _ <;>
-        simp only [Bool.false_eq_true, if_false, if_true] at hkv ⊢
+        simp only [Bool.false_eq_true, ite_false, ite_true] at hkv ⊢
       · show _ = 2 * (-P).y
         rw [Point.neg_y]
         linear_combination (-2) * hg1 - 2 * hay + 2 * l1 * hax + 4 * P.y * hkv
@@ -843,10 +928,10 @@ theorem sound_last_step {z xA l1 l2 bx yb oz oxA oy : Fp}
       linear_combination hYB
     rw [hyB, hxB]
   rcases mul_eq_zero.mp hbool with hk | hk
-  · exact ⟨false, by simp only [Bool.false_eq_true, if_false]; linear_combination hk,
-      core false (by simp only [Bool.false_eq_true, if_false]; linear_combination hk)⟩
-  · exact ⟨true, by simp only [if_true]; linear_combination -hk,
-      core true (by simp only [if_true]; linear_combination -hk)⟩
+  · exact ⟨false, by simp only [Bool.false_eq_true, ite_false]; linear_combination hk,
+      core false (by simp only [Bool.false_eq_true, ite_false]; linear_combination hk)⟩
+  · exact ⟨true, by simp only [ite_true]; linear_combination -hk,
+      core true (by simp only [ite_true]; linear_combination -hk)⟩
 
 /-- The honest final row satisfies `q_mul_3`'s polynomials (completeness counterpart). -/
 theorem last_gates {w : State Fp} {m : ℕ} {k k' : Bool} (hH : w.Honest m k) :

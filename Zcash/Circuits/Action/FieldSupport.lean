@@ -1,6 +1,10 @@
-import Zcash.Circuits.Action.Shape
-import Clean.Halo2.Compiler.FieldSupport
-import Zcash.Arithmetic.Domain
+module
+
+public import Zcash.Circuits.Action.Shape
+public import Clean.Halo2.Compiler.FieldSupport
+public import Zcash.Arithmetic.Domain
+
+@[expose] public section
 
 /-! # The Action circuit fits the Pasta evaluation domain and column names -/
 

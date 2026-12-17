@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.OrchardConsensusBounds
-import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
+module
+
+public import Zcash.Snark.Soundness.Composition.OrchardConsensusBounds
+public import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
+
+@[expose] public section
 
 /-!
 # Consensus-maximum concrete inputs for the primary straight-line AGM capstone
@@ -78,7 +82,7 @@ theorem straightLineConstraintFailure_prob_le_at_consensus_max
       ((20470 : Nat) / (Fintype.card Fp : ENNReal)))
     (profile : family.StraightLineConstraintDlogProfile B)
     {T : Nat} (hQ : family.Q <= T) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ (shape orchardConsensusMaxProofs).k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen (shape orchardConsensusMaxProofs) family.init.length 10 +
@@ -100,6 +104,7 @@ theorem straightLineConstraintFailure_prob_le_at_consensus_max
   rw [consensusPinnedRootMultiopenModel]
   simp only [show (shape orchardConsensusMaxProofs).k = 11 from rfl]
   -- Relax `Q` to `T` in the capstone's own association, then reassociate the shared DLOG term.
+  have hQT : family.Q + (11 + 11) + 1 ≤ T + 23 := by omega
   calc
     _ <= (T + 1 : Nat) * (1 / (Fintype.card Fp : ENNReal)) +
           (T + 1 : Nat) * (((11 : Nat) : ENNReal) * (2 / (Fintype.card Fp : ENNReal))) +
@@ -127,7 +132,7 @@ theorem straightLineConstraintFailure_prob_le_at_consensus_max_generatorRO
     (profile : family.StraightLineConstraintDlogProfile B)
     {T : Nat} (hQ : family.Q <= T) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen (shape orchardConsensusMaxProofs) family.init.length 10 +
             3 * (shape orchardConsensusMaxProofs).k) -> Fp))).toOuterMeasure
@@ -150,6 +155,7 @@ theorem straightLineConstraintFailure_prob_le_at_consensus_max_generatorRO
   rw [consensusPinnedRootMultiopenModel]
   simp only [show (shape orchardConsensusMaxProofs).k = 11 from rfl]
   -- Relax `Q` to `T` in the capstone's own association, then reassociate the shared DLOG term.
+  have hQT : family.Q + (11 + 11) + 1 ≤ T + 23 := by omega
   calc
     _ <= (T + 1 : Nat) * (1 / (Fintype.card Fp : ENNReal)) +
           (T + 1 : Nat) * (((11 : Nat) : ENNReal) * (2 / (Fintype.card Fp : ENNReal))) +
@@ -212,7 +218,7 @@ theorem orchard_deployed_straightline_consensus_2pow123_generatorRO_finite_secur
       ((20470 : Nat) / (Fintype.card Fp : ENNReal)))
     (profile : family.StraightLineDirectDlogProfile B (2 ^ 123)) :
     ((independentProductPMF (orchardGeneratorROSetup query)
-        (PMF.uniformOfFintype
+        (uniformPMF
           (BTranscript Fp VestaG
             (preIpaLen (shape orchardConsensusMaxProofs) family.init.length 10 +
               3 * (shape orchardConsensusMaxProofs).k) -> Fp))).toOuterMeasure

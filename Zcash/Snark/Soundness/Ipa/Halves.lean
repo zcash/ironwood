@@ -1,7 +1,11 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+
+@[expose] public section
 
 /-!
 # Splitting a power-of-two vector into halves
@@ -42,8 +46,8 @@ theorem append_loHalf_hiHalf {α : Type*} {k : ℕ} (a : Fin (2 ^ (k + 1)) → �
     append (loHalf a) (hiHalf a) = a := by
   funext i
   rcases lt_or_ge i.val (2 ^ k) with h | h
-  · simp only [append, dif_pos h, loHalf]
-  · simp only [append, dif_neg (not_lt.mpr h), hiHalf]
+  · simp only [append, dite_eq_left h, loHalf]
+  · simp only [append, dite_eq_right (not_lt.mpr h), hiHalf]
     refine congrArg a (Fin.ext ?_)
     show 2 ^ k + (i.val - 2 ^ k) = i.val
     omega

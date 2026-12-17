@@ -1,6 +1,10 @@
-import Zcash.Common.DiscreteLogRelation
-import Zcash.Security.BindingSignature.Orchard
-import Zcash.Security.BindingSignature.Sapling
+module
+
+public import Zcash.Common.DiscreteLogRelation
+public import Zcash.Security.BindingSignature.Orchard
+public import Zcash.Security.BindingSignature.Sapling
+
+@[expose] public section
 
 /-!
 # Binding-signature relations as discrete logs
@@ -48,7 +52,7 @@ def NontrivialRelation.toAlgebraicRelationWitnessAt {m : ℕ} {Vbase Rbase : M}
         (fun i => (if i = v_idx then rel.α else 0) + (if i = r_idx then rel.β else 0))
         = rel.α • basis v_idx + rel.β • basis r_idx := by
       simp only [representationEval, add_smul, ite_smul, zero_smul,
-        Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, if_true]
+        Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     rw [hsplit, hV, hR]
     have hr := rel.relation
     simpa [NontrivialRelation.α, NontrivialRelation.β, representationEval,

@@ -1,10 +1,19 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Arithmetic.Msm
-import Zcash.Snark.Fingerprint.SchwartzZippel
-import Zcash.Snark.Verifier.Assemble
+public import Zcash.Arithmetic.Msm
+public import Zcash.Snark.Fingerprint.SchwartzZippel
+public import Zcash.Snark.Verifier.Assemble
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Arithmetic.Msm
+public meta import Zcash.Snark.Fingerprint.SchwartzZippel
+public meta import Zcash.Snark.Verifier.Assemble
+
+@[expose] public section
 
 /-!
 # The fingerprint match

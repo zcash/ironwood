@@ -1,6 +1,10 @@
-import Zcash.Common.Oracle.LabeledOracleComp
-import Zcash.Security.Ledger.ConservationExperiment
-import Zcash.Security.Ledger.Capstone
+module
+
+public import Zcash.Common.Oracle.LabeledOracleComp
+public import Zcash.Security.Ledger.ConservationExperiment
+public import Zcash.Security.Ledger.Capstone
+
+@[expose] public section
 
 /-!
 # The integrity experiment: the non-negativity and conservation arms in one sample space
@@ -173,7 +177,7 @@ theorem balanceIntegrityBefore_measure_le_experimentAt {ι : Type u} (p : PMF ι
         (ledgerEventAt m v_idx r_idx queryOf P₀ toSig basis LA
           (balanceSubsetArmsUpTo (kv := kv) (issuance := issuance)
             (maxActions := maxActions) k)) ≤ ε_nonneg)
-    (hrel : ∀ j : ι, (PMF.uniformOfFintype (Q → ZMod r)).toOuterMeasure
+    (hrel : ∀ j : ι, (uniformPMF (Q → ZMod r)).toOuterMeasure
         (conservationRelFiberAt m v_idx r_idx queryOf P₀ toSig hne_idx k (LA j) basis)
       ≤ ε_valuedlr) :
     (challengeTableExperiment p).toOuterMeasure

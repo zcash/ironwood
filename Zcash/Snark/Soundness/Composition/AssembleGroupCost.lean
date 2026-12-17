@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Composition.ActionBudget
+module
+
+public import Zcash.Snark.Soundness.Composition.ActionBudget
+
+@[expose] public section
 
 /-!
 # Group-operation cost of the assembled fingerprint MSM
@@ -337,7 +341,7 @@ theorem constructIntermediateSets_termCount_le {shape : Shape}
   classical
   have hqlen := assembleQueries_length_le vk ic ps ch
   rw [MultiopenGrouped.termCount]
-  refine le_trans (List.sum_le_card_nsmul _
+  refine le_trans (List.sum_le_length_nsmul _
     (queryBudget shape * (shape.numQuotientPieces + 1)) ?_) ?_
   · intro n hn
     obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hn
@@ -345,7 +349,7 @@ theorem constructIntermediateSets_termCount_le {shape : Shape}
     have hgetD : (constructIntermediateSets (assembleQueries vk ic ps ch)).sets.getD i []
         = (constructIntermediateSets (assembleQueries vk ic ps ch)).sets[i] :=
       List.getD_eq_getElem _ _ hi
-    refine le_trans (List.sum_le_card_nsmul _ (shape.numQuotientPieces + 1) ?_) ?_
+    refine le_trans (List.sum_le_length_nsmul _ (shape.numQuotientPieces + 1) ?_) ?_
     · intro t ht
       obtain ⟨member, hmember, rfl⟩ := List.mem_map.mp ht
       obtain ⟨q, hq, hqc⟩ := constructIntermediateSets_sets_getD_commitment_mem

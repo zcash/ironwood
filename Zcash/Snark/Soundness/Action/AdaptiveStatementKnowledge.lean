@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementEvent
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementEvent
+
+@[expose] public section
 
 /-!
 # Adaptive-statement Action knowledge soundness
@@ -31,8 +35,6 @@ open Zcash.Circuits
 open Zcash.Circuits.Action
 open Zcash.Arithmetic (scalarFieldOrder)
 open scoped ENNReal
-
-local instance adaptiveStatementKnowledgeVestaInhabited : Inhabited VestaG := ⟨0⟩
 
 namespace ComputedAdaptiveActionStatementFSFamily
 
@@ -359,8 +361,9 @@ theorem adaptiveStatementKnowledgeExtractor_isSome_of_no_events {pp : ProofParam
               (family.ipaPoint basis j (family.runOutput basis O)) O ∧ _
         rw [outputIpaFallbackBad_actual]
         refine ⟨?_, hprovenance.2.2.1⟩
-        simpa only [runView_output, runView_pre, runView_rounds,
-          runIpaReads_apply, ipaPoint] using hj
+        simp only [runView_output, runView_pre, runView_rounds,
+          runIpaReads_apply, ipaPoint] at hj ⊢
+        exact hj
     | inr relation =>
         have hacceptsSome := family.accepts?V_isSome_of basis (runView family basis O)
           (by simpa only [acceptsV, accepts, runView_output, runView_pre, runView_rounds,
@@ -370,7 +373,7 @@ theorem adaptiveStatementKnowledgeExtractor_isSome_of_no_events {pp : ProofParam
           terminalRelationFinderWithAcceptanceV at hterminalNone
         rw [hacceptsEq] at hterminalNone
         dsimp only at hterminalNone
-        rw [dif_pos hz, dif_pos hattack, hsplit] at hterminalNone
+        rw [dite_eq_left hz, dite_eq_left hattack, hsplit] at hterminalNone
         simp at hterminalNone
   let hshifted := family.shiftedValue_of_accept_not_attack basis O haccepts hz hattack
   cases hout : family.batchOutcomeV basis (runView family basis O) with
@@ -383,7 +386,7 @@ theorem adaptiveStatementKnowledgeExtractor_isSome_of_no_events {pp : ProofParam
         terminalRelationFinderWithAcceptanceV at hterminalNone
       rw [hacceptsEq] at hterminalNone
       dsimp only at hterminalNone
-      rw [dif_pos hz, dif_neg hattack, hout] at hterminalNone
+      rw [dite_eq_left hz, dite_eq_right hattack, hout] at hterminalNone
       simp at hterminalNone
   | inl witness =>
       have hroots := witness.goodRoots_of_not_rootEvent family basis O hrootEvent
@@ -469,11 +472,11 @@ theorem adaptiveStatementKnowledgeExtractor_isSome_of_no_events {pp : ProofParam
               adaptiveStatementKnowledgeOutcomeCoreWithAcceptanceV
             rw [hacceptsEq]
             dsimp only
-            rw [dif_pos hz, dif_neg hattack, hout]
+            rw [dite_eq_left hz, dite_eq_right hattack, hout]
             dsimp only
             rw [hrootsEq]
             dsimp only
-            rw [dif_pos (by simpa only [difference, source, fixed, data, output]
+            rw [dite_eq_left (by simpa only [difference, source, fixed, data, output]
               using hsupport)]
             rw [houtcomeEq]
             rfl
@@ -511,12 +514,17 @@ theorem adaptiveStatementKnowledgeExtractor_isSome_of_no_events {pp : ProofParam
         have hdecode : run.decode = decode := by
           simp only [run, decode, decodeOfBatchGoodRoots_eq_reRound, rawDecode, runView_rounds]
         let good : family.SemanticExclusions basis O run :=
-          { xGood := by simpa only [run, hdecode, model, polynomial, chV] using hactionGood
-            yGood := by simpa only [run, hdecode, model, polynomial] using hexclusions.2.1
+          { xGood := by
+              simp only [run, model, polynomial, chV] at hactionGood ⊢
+              exact hactionGood
+            yGood := by
+              have hy := hexclusions.2.1
+              simp only [run] at hy ⊢
+              exact hy
             permutation := by
-              simpa only [run, hdecode, model, polynomial] using hexclusions.2.2.1
+              exact hexclusions.2.2.1
             lookup := by
-              simpa only [run, hdecode, model, polynomial] using hexclusions.2.2.2 }
+              exact hexclusions.2.2.2 }
         have houtcomeSome := family.semanticOutcome?V_isSome_of basis (runView family basis O) run good
         obtain ⟨outcome, houtcomeEq⟩ := Option.isSome_iff_exists.mp houtcomeSome
         cases outcome with
@@ -537,11 +545,11 @@ theorem adaptiveStatementKnowledgeExtractor_isSome_of_no_events {pp : ProofParam
               adaptiveStatementKnowledgeOutcomeCoreWithAcceptanceV
             rw [hacceptsEq]
             dsimp only
-            rw [dif_pos hz, dif_neg hattack, hout]
+            rw [dite_eq_left hz, dite_eq_right hattack, hout]
             dsimp only
             rw [hrootsEq]
             dsimp only
-            rw [dif_neg (by simpa only [difference, source, fixed, data, output]
+            rw [dite_eq_right (by simpa only [difference, source, fixed, data, output]
               using hsupport)]
             rw [show family.semanticOutcome?V basis (runView family basis O) _ = some (Sum.inl extracted) by
               simpa only [run] using houtcomeEq]
@@ -588,7 +596,7 @@ theorem adaptiveStatementKnowledgeFailure_prob_le {pp : ProofParams}
       (earlier : Fin (n : Nat) → Fp),
       uniformChallenge.toOuterMeasure
         (adaptiveActionSurfaceAtOf basis instanceCommitment n ps source earlier) ≤ epsilon n) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → Fp) ×
         family.Coins)).toOuterMeasure
       ((fun q => (scalarBasis B q.1, q.2)) ⁻¹'

@@ -1,5 +1,9 @@
-import Zcash.Snark.Contract.Knowledge
-import Zcash.Snark.Capstones.Action
+module
+
+public import Zcash.Snark.Contract.Knowledge
+public import Zcash.Snark.Capstones.Action
+
+@[expose] public section
 
 /-!
 # The Action circuit's knowledge-soundness contract
@@ -60,7 +64,7 @@ noncomputable def actionKnowledgeContract (numProofs : ℕ) {T : Type*} [Decidab
   -- Both drawn uniformly and independently; the oracle setup is
   -- `Soundness/AGM/ProbabilityVesta`'s.
   law :=
-    independentProductPMF (orchardGeneratorROSetup query) (PMF.uniformOfFintype family.Coins)
+    independentProductPMF (orchardGeneratorROSetup query) (uniformPMF family.Coins)
   -- Deployed halo2 acceptance (`Soundness/Action/AdaptiveStatementModel`), over the basis read
   -- from the run's oracle table.
   Accepts r := family.accepts (orchardGeneratorROBasis query r.1) r.2

@@ -1,14 +1,18 @@
-import Zcash.Circuits.Specs.Sinsemilla
-import Zcash.Circuits.Specs.Bitrange
-import Zcash.Circuits.Sinsemilla.ChainTheorems
-import Zcash.Circuits.Ecc.Defs
-import Zcash.Circuits.Ecc.DoubleAndAdd
-import Zcash.Circuits.Ecc.AddTheorems
-import Zcash.Circuits.Ecc.AddIncompleteTheorems
-import Zcash.Circuits.Ecc.MulAssignTheorems
-import Zcash.Circuits.Ecc.MulFixed.Theorems
-import Zcash.Circuits.Ecc.MulFixed.BaseFieldElemTheorems
-import Zcash.Circuits.Ecc.MulFixed.ShortTheorems
+module
+
+public import Zcash.Circuits.Specs.Sinsemilla
+public import Zcash.Circuits.Specs.Bitrange
+public import Zcash.Circuits.Sinsemilla.ChainTheorems
+public import Zcash.Circuits.Ecc.Defs
+public import Zcash.Circuits.Ecc.DoubleAndAdd
+public import Zcash.Circuits.Ecc.AddTheorems
+public import Zcash.Circuits.Ecc.AddIncompleteTheorems
+public import Zcash.Circuits.Ecc.MulAssignTheorems
+public import Zcash.Circuits.Ecc.MulFixed.Theorems
+public import Zcash.Circuits.Ecc.MulFixed.BaseFieldElemTheorems
+public import Zcash.Circuits.Ecc.MulFixed.ShortTheorems
+
+@[expose] public section
 
 /-!
 # `commit_ivk` message-piece chunk bridge

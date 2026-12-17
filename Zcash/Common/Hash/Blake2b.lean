@@ -1,5 +1,9 @@
-import Mathlib.Data.Nat.Notation
+module
+
+public import Mathlib.Data.Nat.Notation
 import Mathlib.Tactic.TypeStar
+
+@[expose] public section
 
 /-!
 # BLAKE2b

@@ -1,10 +1,14 @@
-import Mathlib.Algebra.BigOperators.GroupWithZero.Action
-import Mathlib.Algebra.Field.Defs
-import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Algebra.Module.Defs
-import Mathlib.Data.Fin.VecNotation
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Action
+public import Mathlib.Algebra.Field.Defs
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Module.Defs
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic.Abel
+
+@[expose] public section
 
 /-!
 # Nontrivial linear (discrete-log) relations, as computed data
@@ -137,7 +141,7 @@ theorem isPartialInv_const_slot {γ : Type*} [DecidableEq γ] (t : γ) :
   fin_cases x
   by_cases h : y = t
   · simp [h]
-  · simp only [h, if_false]
+  · simp only [h, ite_false]
     exact ⟨fun hc => absurd hc (by simp), fun ht => absurd ht.symm h⟩
 
 /-- Coefficients over `basis` whose MSM equals `target`.
@@ -358,7 +362,7 @@ def NontrivialRelation.toOne {n : ℕ} {g : Fin n → G} {U : G}
       have hr := rel.relation
       simp only [Fin.sum_univ_one, Matrix.cons_val_zero]
       simpa [NontrivialRelation.α, representationEval, Fintype.sum_sum_type,
-        Fin.sum_univ_two, augmentedBasis, BasisIndex.gen, BasisIndex.u] using hr)
+        Fin.sum_univ_two, augmentedBasis, BasisIndex.gen, BasisIndex.u, commitGen] using hr)
 
 /-! ### The known-log relation-to-DL dischargers
 

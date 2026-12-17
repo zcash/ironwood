@@ -1,6 +1,10 @@
-import Zcash.Security.KeyBinding.Basic
-import Zcash.Security.KeyBinding.Probability
-import Zcash.Security.Ledger.Statement
+module
+
+public import Zcash.Security.KeyBinding.Basic
+public import Zcash.Security.KeyBinding.Probability
+public import Zcash.Security.Ledger.Statement
+
+@[expose] public section
 
 /-!
 # Bridging the concrete key-binding layer to the games' `KeyBindingInterface`
@@ -52,11 +56,11 @@ noncomputable def kbExperiment {ι : Type u}
     (p : PMF ι) :
     PMF (ι × (SK → ASK) × (SK → NK) × (FinalQuery AK NK RIVK QK SK → RIVK)) := do
   let j ← p
-  let Hask ← PMF.uniformOfFintype (SK → ASK)
-  let Hnk ← PMF.uniformOfFintype (SK → NK)
-  let Hleg ← PMF.uniformOfFintype (SK → RIVK)
-  let Hext ← PMF.uniformOfFintype (QK → AK → NK → RIVK)
-  let Hint ← PMF.uniformOfFintype (RIVK → AK → NK → RIVK)
+  let Hask ← uniformPMF (SK → ASK)
+  let Hnk ← uniformPMF (SK → NK)
+  let Hleg ← uniformPMF (SK → RIVK)
+  let Hext ← uniformPMF (QK → AK → NK → RIVK)
+  let Hint ← uniformPMF (RIVK → AK → NK → RIVK)
   pure (j, Hask, Hnk, FinalQuery.eval Hleg Hext Hint)
 
 /-- The probabilistic key-binding bound, delivered at the games' interface: over the
@@ -76,7 +80,7 @@ theorem toInterface_break_measure_le {ι : Type u}
       (KeyBinding.Witness G IVK AK NK RIVK QK SK × KeyBinding.Witness G IVK AK NK RIVK QK SK)}
     {n : ℕ} (hQ : ∀ i Hask Hnk, (A i Hask Hnk).QueryBound n) :
     ((kbExperiment p)).toOuterMeasure
-        (setOf fun (i, Hask, Hnk, O) =>
+        (Set.ofPred fun (i, Hask, Hnk, O) =>
           (KeyBinding.toInterface Extract S hfn Ggen
               ⟨Hask, Hnk, fun sk => O (.legacy sk),
                 fun qk ak nk => O (.ext qk ak nk),

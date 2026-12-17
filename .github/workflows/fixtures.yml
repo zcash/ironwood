@@ -102,6 +102,7 @@ jobs:
               - 'Zcash/Snark/Fixtures/MultiAction/Random/Fixture.lean'
               - 'Zcash/Snark/Fixtures/MultiAction/Random/proof-bytes.hex'
               - 'scripts/regenerate-fingerprint-fixtures.sh'
+              - 'scripts/patch_fixture_to_module.py'
               - '.github/workflows/fixtures.yml'
 
   verify:

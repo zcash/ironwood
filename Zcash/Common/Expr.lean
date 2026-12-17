@@ -1,4 +1,8 @@
-import Mathlib.Algebra.Lie.OfAssociative
+module
+
+public import Mathlib.Algebra.Lie.OfAssociative
+
+@[expose] public section
 
 /-!
 # The verifier's gate-polynomial AST

@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.AdaptiveOnline
+module
+
+public import Zcash.Snark.Soundness.AGM.AdaptiveOnline
+
+public section
 
 /-!
 # Costed adaptive oracle computations
@@ -51,15 +55,15 @@ def cost : VestaGroupOperation → Nat
   | .msm terms => terms.length
 
 /-- A reified addition costs one modeled group operation. -/
-@[simp] theorem cost_add (left right : VestaG) : cost (.add left right) = 1 := rfl
+@[simp] theorem cost_add (left right : VestaG) : cost (.add left right) = 1 := by rfl
 /-- A reified negation costs one modeled group operation. -/
-@[simp] theorem cost_neg (point : VestaG) : cost (.neg point) = 1 := rfl
+@[simp] theorem cost_neg (point : VestaG) : cost (.neg point) = 1 := by rfl
 /-- A reified scalar multiplication costs one modeled group operation. -/
 @[simp] theorem cost_scalarMul (scalar : Fp) (point : VestaG) :
-    cost (.scalarMul scalar point) = 1 := rfl
+    cost (.scalarMul scalar point) = 1 := by rfl
 /-- An MSM costs one unit per term, so its price is fixed by the term list the node carries. -/
 @[simp] theorem cost_msm (terms : List (Fp × VestaG)) :
-    cost (.msm terms) = terms.length := rfl
+    cost (.msm terms) = terms.length := by rfl
 
 end VestaGroupOperation
 
@@ -104,7 +108,7 @@ def erase (A : CostedLabeledOracleComp T F Label α) : LabeledOracleComp T F Lab
   eraseCore A.core
 
 /-- Run the erased computation against an ordinary oracle table. -/
-def run (A : CostedLabeledOracleComp T F Label α) (O : T → F) : α :=
+@[expose] def run (A : CostedLabeledOracleComp T F Label α) (O : T → F) : α :=
   A.erase.run O
 
 /-- Group work on the private syntax, summing node costs along the branch one oracle table
@@ -119,7 +123,7 @@ def groupWork (A : CostedLabeledOracleComp T F Label α) (O : T → F) : Nat :=
   groupWorkCore A.core O
 
 /-- A structural worst-case group-work certificate. -/
-def GroupWorkBound (A : CostedLabeledOracleComp T F Label α) (bound : Nat) : Prop :=
+@[expose] def GroupWorkBound (A : CostedLabeledOracleComp T F Label α) (bound : Nat) : Prop :=
   ∀ O, A.groupWork O ≤ bound
 
 /-- External staging judgment for the shallow cost language.  It means that construction of
@@ -192,12 +196,12 @@ def vestaMsmCertified (terms : List (Fp × VestaG)) :
 
 /-- Erasing group-free data gives the corresponding pure oracle computation. -/
 @[simp] theorem erase_pure (a : α) :
-    (pure a : CostedLabeledOracleComp T F Label α).erase = .pure a := rfl
+    (pure a : CostedLabeledOracleComp T F Label α).erase = .pure a := by rfl
 
 /-- Erasure passes through a query node, leaving its label and continuation in place. -/
 @[simp] theorem erase_query (t : T) (label : Label t)
     (k : F → CostedLabeledOracleComp T F Label α) :
-    (query t label k).erase = .query t label (fun answer => (k answer).erase) := rfl
+    (query t label k).erase = .query t label (fun answer => (k answer).erase) := by rfl
 
 /-- Erasure distributes over sequencing on the private syntax; the induction behind `erase_bind`. -/
 private theorem eraseCore_bindCore (core : CostedLabeledOracleCompCore T F Label α)
@@ -224,12 +228,12 @@ at a time. -/
 
 /-- Running group-free data returns it. -/
 @[simp] theorem run_pure (a : α) (O : T → F) :
-    (pure a : CostedLabeledOracleComp T F Label α).run O = a := rfl
+    (pure a : CostedLabeledOracleComp T F Label α).run O = a := by rfl
 
 /-- Running a query consults the table once and continues at the answer. -/
 @[simp] theorem run_query (t : T) (label : Label t)
     (k : F → CostedLabeledOracleComp T F Label α) (O : T → F) :
-    (query t label k).run O = (k (O t)).run O := rfl
+    (query t label k).run O = (k (O t)).run O := by rfl
 
 /-- Running a bind runs the prefix, then the continuation at the prefix's value. -/
 @[simp] theorem run_bind (A : CostedLabeledOracleComp T F Label α)
@@ -239,40 +243,40 @@ at a time. -/
 
 /-- The reified addition node returns the sum it charges for. -/
 @[simp] theorem run_vestaAdd (left right : VestaG) (O : T → F) :
-    (vestaAdd (T := T) (F := F) (Label := Label) left right).run O = left + right := rfl
+    (vestaAdd (T := T) (F := F) (Label := Label) left right).run O = left + right := by rfl
 
 /-- The reified negation node returns the negation it charges for. -/
 @[simp] theorem run_vestaNeg (point : VestaG) (O : T → F) :
-    (vestaNeg (T := T) (F := F) (Label := Label) point).run O = -point := rfl
+    (vestaNeg (T := T) (F := F) (Label := Label) point).run O = -point := by rfl
 
 /-- The reified scalar multiplication returns the multiple it charges for. -/
 @[simp] theorem run_vestaScalarMul (scalar : Fp) (point : VestaG) (O : T → F) :
     (vestaScalarMul (T := T) (F := F) (Label := Label) scalar point).run O =
-      scalar • point := rfl
+      scalar • point := by rfl
 
 /-- Equality returns the decided comparison. It is a data test, so no group operation is charged. -/
 @[simp] theorem run_vestaEq (left right : VestaG) (O : T → F) :
     (vestaEq (T := T) (F := F) (Label := Label) left right).run O =
-      decide (left = right) := rfl
+      decide (left = right) := by rfl
 
 /-- The reified MSM returns the sum of its own terms: value and price come from the same list. -/
 @[simp] theorem run_vestaMsm (terms : List (Fp × VestaG)) (O : T → F) :
     (vestaMsm (T := T) (F := F) (Label := Label) terms).run O =
-      (terms.map fun term => term.1 • term.2).sum := rfl
+      (terms.map fun term => term.1 • term.2).sum := by rfl
 
 /-- The proof-carrying MSM returns that same sum, together with the equation identifying it. -/
 @[simp] theorem run_vestaMsmCertified (terms : List (Fp × VestaG)) (O : T → F) :
     (vestaMsmCertified (T := T) (F := F) (Label := Label) terms).run O =
-      ⟨(terms.map fun term => term.1 • term.2).sum, rfl⟩ := rfl
+      ⟨(terms.map fun term => term.1 • term.2).sum, rfl⟩ := by rfl
 
 /-- Group-free data costs nothing. -/
 @[simp] theorem groupWork_pure (a : α) (O : T → F) :
-    (pure a : CostedLabeledOracleComp T F Label α).groupWork O = 0 := rfl
+    (pure a : CostedLabeledOracleComp T F Label α).groupWork O = 0 := by rfl
 
 /-- A query charges no group work; counting continues along the branch its answer selects. -/
 @[simp] theorem groupWork_query (t : T) (label : Label t)
     (k : F → CostedLabeledOracleComp T F Label α) (O : T → F) :
-    (query t label k).groupWork O = (k (O t)).groupWork O := rfl
+    (query t label k).groupWork O = (k (O t)).groupWork O := by rfl
 
 /-- Group work adds across sequencing on the private syntax; the induction behind
 `groupWork_bind`. -/
@@ -284,7 +288,8 @@ private theorem groupWorkCore_bindCore
   induction core with
   | mkPure a => simp [bindCore, groupWork, groupWorkCore, eraseCore, LabeledOracleComp.run]
   | mkQuery t label k ih =>
-      simpa only [bindCore, groupWorkCore, eraseCore, LabeledOracleComp.run] using ih (O t)
+      simpa only [bindCore, groupWorkCore, eraseCore, LabeledOracleComp.run,
+        LabeledOracleComp.erase, OracleComp.run] using ih (O t)
   | mkGroup op next ih =>
       simp only [bindCore, groupWorkCore, eraseCore, LabeledOracleComp.run, ih, Nat.add_assoc]
 
@@ -451,53 +456,53 @@ namespace CostedVestaComp
 variable {α β : Type*}
 
 /-- Execute a closed costed Vesta computation. -/
-def run (A : CostedVestaComp α) : α :=
+@[expose] def run (A : CostedVestaComp α) : α :=
   CostedLabeledOracleComp.run A (fun _ => ())
 
 /-- Group work executed by the same closed program. -/
-def groupWork (A : CostedVestaComp α) : Nat :=
+@[expose] def groupWork (A : CostedVestaComp α) : Nat :=
   CostedLabeledOracleComp.groupWork A (fun _ => ())
 
 /-- Embed group-free data. -/
-def pure (a : α) : CostedVestaComp α :=
+@[expose] def pure (a : α) : CostedVestaComp α :=
   CostedLabeledOracleComp.pure a
 
 /-- Sequence two closed costed computations. -/
-def bind (A : CostedVestaComp α) (f : α → CostedVestaComp β) : CostedVestaComp β :=
+@[expose] def bind (A : CostedVestaComp α) (f : α → CostedVestaComp β) : CostedVestaComp β :=
   CostedLabeledOracleComp.bind A f
 
 /-- Apply a group-free function to a costed result. -/
-def map (f : α → β) (A : CostedVestaComp α) : CostedVestaComp β :=
+@[expose] def map (f : α → β) (A : CostedVestaComp α) : CostedVestaComp β :=
   bind A (fun a => pure (f a))
 
 /-- Reified closed Vesta addition. -/
-def vestaAdd (left right : VestaG) : CostedVestaComp VestaG :=
+@[expose] def vestaAdd (left right : VestaG) : CostedVestaComp VestaG :=
   CostedLabeledOracleComp.vestaAdd left right
 
 /-- Reified closed Vesta negation. -/
-def vestaNeg (point : VestaG) : CostedVestaComp VestaG :=
+@[expose] def vestaNeg (point : VestaG) : CostedVestaComp VestaG :=
   CostedLabeledOracleComp.vestaNeg point
 
 /-- Reified closed Vesta scalar multiplication. -/
-def vestaScalarMul (scalar : Fp) (point : VestaG) : CostedVestaComp VestaG :=
+@[expose] def vestaScalarMul (scalar : Fp) (point : VestaG) : CostedVestaComp VestaG :=
   CostedLabeledOracleComp.vestaScalarMul scalar point
 
 /-- Group-free equality over two already-computed Vesta points. -/
-def vestaEq (left right : VestaG) : CostedVestaComp Bool :=
+@[expose] def vestaEq (left right : VestaG) : CostedVestaComp Bool :=
   CostedLabeledOracleComp.vestaEq left right
 
 /-- Reified closed Vesta MSM. -/
-def vestaMsm (terms : List (Fp × VestaG)) : CostedVestaComp VestaG :=
+@[expose] def vestaMsm (terms : List (Fp × VestaG)) : CostedVestaComp VestaG :=
   CostedLabeledOracleComp.vestaMsm terms
 
 /-- Reified closed MSM with its defining equation. -/
-def vestaMsmCertified (terms : List (Fp × VestaG)) :
+@[expose] def vestaMsmCertified (terms : List (Fp × VestaG)) :
     CostedVestaComp
       {value : VestaG // value = (terms.map fun term => term.1 • term.2).sum} :=
   CostedLabeledOracleComp.vestaMsmCertified terms
 
 /-- Execute a list of concrete MSMs in order and retain their values. -/
-def evalMsms : List (List (Fp × VestaG)) → CostedVestaComp (List VestaG)
+@[expose] def evalMsms : List (List (Fp × VestaG)) → CostedVestaComp (List VestaG)
   | [] => pure []
   | terms :: rest =>
       bind (vestaMsm terms) fun value =>
@@ -506,7 +511,7 @@ def evalMsms : List (List (Fp × VestaG)) → CostedVestaComp (List VestaG)
 /-- Execute a list of MSMs while retaining a proof that every returned point is the evaluation of
 its corresponding term list.  This dependent result is the value-coupling interface used by
 reduction code that must feed the computed points into later verifier stages. -/
-def evalMsmsCertified (termSets : List (List (Fp × VestaG))) :
+@[expose] def evalMsmsCertified (termSets : List (List (Fp × VestaG))) :
     CostedVestaComp
       {values : List VestaG //
         values = termSets.map fun terms => (terms.map fun term => term.1 • term.2).sum} :=
@@ -518,7 +523,7 @@ def evalMsmsCertified (termSets : List (List (Fp × VestaG))) :
           pure ⟨value.1 :: values.1, by rw [value.2, values.2]; rfl⟩
 
 /-- Execute a matrix of MSMs, retaining both its row shape and the equation for every result. -/
-def evalMsmMatrixCertified (matrix : List (List (List (Fp × VestaG)))) :
+@[expose] def evalMsmMatrixCertified (matrix : List (List (List (Fp × VestaG)))) :
     CostedVestaComp
       {values : List (List VestaG) //
         values = matrix.map fun row =>
@@ -531,7 +536,7 @@ def evalMsmMatrixCertified (matrix : List (List (List (Fp × VestaG)))) :
           pure ⟨values.1 :: rows.1, by rw [values.2, rows.2]; rfl⟩
 
 /-- Running group-free data returns it. -/
-@[simp] theorem run_pure (a : α) : run (pure a) = a := rfl
+@[simp] theorem run_pure (a : α) : run (pure a) = a := by rfl
 
 /-- Running a bind runs the prefix, then the continuation at the prefix's value. -/
 @[simp] theorem run_bind (A : CostedVestaComp α) (f : α → CostedVestaComp β) :
@@ -545,27 +550,27 @@ def evalMsmMatrixCertified (matrix : List (List (List (Fp × VestaG)))) :
 
 /-- The reified addition node returns the sum it charges for. -/
 @[simp] theorem run_vestaAdd (left right : VestaG) :
-    run (vestaAdd left right) = left + right := rfl
+    run (vestaAdd left right) = left + right := by rfl
 
 /-- The reified negation node returns the negation it charges for. -/
-@[simp] theorem run_vestaNeg (point : VestaG) : run (vestaNeg point) = -point := rfl
+@[simp] theorem run_vestaNeg (point : VestaG) : run (vestaNeg point) = -point := by rfl
 
 /-- The reified scalar multiplication returns the multiple it charges for. -/
 @[simp] theorem run_vestaScalarMul (scalar : Fp) (point : VestaG) :
-    run (vestaScalarMul scalar point) = scalar • point := rfl
+    run (vestaScalarMul scalar point) = scalar • point := by rfl
 
 /-- Equality returns the decided comparison, with no group operation charged. -/
 @[simp] theorem run_vestaEq (left right : VestaG) :
-    run (vestaEq left right) = decide (left = right) := rfl
+    run (vestaEq left right) = decide (left = right) := by rfl
 
 /-- The reified MSM returns the sum of its own terms. -/
 @[simp] theorem run_vestaMsm (terms : List (Fp × VestaG)) :
-    run (vestaMsm terms) = (terms.map fun term => term.1 • term.2).sum := rfl
+    run (vestaMsm terms) = (terms.map fun term => term.1 • term.2).sum := by rfl
 
 /-- The proof-carrying MSM returns that same sum, together with the equation identifying it. -/
 @[simp] theorem run_vestaMsmCertified (terms : List (Fp × VestaG)) :
     run (vestaMsmCertified terms) =
-      ⟨(terms.map fun term => term.1 • term.2).sum, rfl⟩ := rfl
+      ⟨(terms.map fun term => term.1 • term.2).sum, rfl⟩ := by rfl
 
 /-- Evaluating a list of MSMs returns their sums in order. -/
 @[simp] theorem run_evalMsms (termSets : List (List (Fp × VestaG))) :
@@ -591,7 +596,7 @@ identifying them. -/
   (run (evalMsmMatrixCertified matrix)).2
 
 /-- Group-free data costs nothing. -/
-@[simp] theorem groupWork_pure (a : α) : groupWork (pure a) = 0 := rfl
+@[simp] theorem groupWork_pure (a : α) : groupWork (pure a) = 0 := by rfl
 
 /-- Group work adds across sequencing: the prefix's work plus the continuation's work at the prefix
 value. -/

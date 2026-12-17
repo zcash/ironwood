@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.AGM.DeployedPinnedRoots
-import Zcash.Snark.Soundness.Composition.DeployedRuntime
+module
+
+public import Zcash.Snark.Soundness.AGM.DeployedPinnedRoots
+public import Zcash.Snark.Soundness.Composition.DeployedRuntime
+
+@[expose] public section
 
 /-!
 # The retained deployed AGM root decode
@@ -16,8 +20,6 @@ open Classical
 open ComputedAlgebraicFSFamily
 open ComputedDeployedRootFSFamily
 open scoped ENNReal
-
-local instance vestaInhabitedDeployedRootContainment : Inhabited VestaG := ⟨0⟩
 
 variable {shape : Shape}
 

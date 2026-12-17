@@ -1,6 +1,10 @@
-import Zcash.Snark.Fixtures.MultiAction.Honest.Degree
-import Zcash.Snark.Fixtures.MultiAction.Honest.StaticChecks
-import Zcash.Snark.Soundness.Composition.ScheduleBudget
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Honest.Degree
+public import Zcash.Snark.Fixtures.MultiAction.Honest.StaticChecks
+public import Zcash.Snark.Soundness.Composition.ScheduleBudget
+
+@[expose] public section
 
 /-!
 # The `x`-squeeze schedule at the captured key
@@ -22,7 +26,7 @@ open scoped ENNReal
 
 /-- **The `x`-squeeze schedule at the captured key.** The degree caps are discharged from the
 captured verifying key, so `epsilonX` is the concrete `20470 / |𝔽|`. -/
-def deployedConstraintXSqueezeSchedule_captured
+theorem deployedConstraintXSqueezeSchedule_captured
     (family : ComputedDeployedConstraintFSFamily shape)
     (hvk : ∀ basis, CapturedVerifierKeyProfile (family.vk basis)) :
     DeployedConstraintXSqueezeSchedule family.toRootFamily

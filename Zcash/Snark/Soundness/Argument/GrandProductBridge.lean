@@ -1,14 +1,18 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Set
-import CompPoly.Bivariate.ToPoly
-import Zcash.Snark.Soundness.Argument.GrandProduct
-import Zcash.Snark.Soundness.Argument.RunningProduct
-import Zcash.Snark.Soundness.Argument.Permutation
-import Zcash.Snark.Soundness.Argument.PermutationConstruction
-import Zcash.Snark.Soundness.Constraint.Constraints
+public import CompPoly.Bivariate.ToPoly
+public import Zcash.Snark.Soundness.Argument.GrandProduct
+public import Zcash.Snark.Soundness.Argument.RunningProduct
+public import Zcash.Snark.Soundness.Argument.Permutation
+public import Zcash.Snark.Soundness.Argument.PermutationConstruction
+public import Zcash.Snark.Soundness.Constraint.Constraints
+
+@[expose] public section
 
 /-!
 # From the verifier's product check to the multiset identity
@@ -101,28 +105,28 @@ theorem multiset_pair_eq_of_map_eq {sp tp : Multiset (Fp × Fp)} {β : Fp}
   have hD : pairProdDiff sp tp ≠ 0 := pairProdDiff_ne_zero hne
   obtain ⟨j, hj⟩ : ∃ j, CPolynomial.coeff (pairProdDiff sp tp) j ≠ 0 := by
     by_contra hall
-    exact hD (ext_coeff fun j => by simpa using not_exists.mp hall j)
+    exact hD (eq_zero_iff_coeff_zero.mpr fun j => by simpa using not_exists.mp hall j)
   have hjC : pairProdDiffCoeff sp tp j ≠ 0 := by
     rw [toPoly_pairProdDiffCoeff]
     exact hj
   refine (not_mem_szBadSet.mp (hgoodβ j)) hjC ?_
   -- Fixing `β` is a coefficient map, and it kills the difference: both sides become the same
   -- product of linear factors once the `value + β·name` multisets agree.
-  have hmapped : CompPoly.CPolynomial.map (evalRingHom β) (pairProdDiff sp tp) = 0 := by
+  have hmapped : CompPoly.CPolynomial.map (evalHom β) (pairProdDiff sp tp) = 0 := by
     have hconv : ∀ m : Multiset (Fp × Fp),
-        CompPoly.CPolynomial.map (evalRingHom β)
+        CompPoly.CPolynomial.map (evalHom β)
             ((m.map (fun p => (X + C (encPair p) : CBiPoly))).prod)
           = ((m.map (fun p => p.1 + p.2 * β)).map (fun u => X + C u)).prod := by
       intro m
       rw [CompPoly.CPolynomial.map_multiset_prod, Multiset.map_map, Multiset.map_map]
       refine congrArg Multiset.prod (Multiset.map_congr rfl fun p _ => ?_)
       rw [Function.comp_apply, Function.comp_apply, CompPoly.CPolynomial.map_add,
-        CompPoly.CPolynomial.map_X, CompPoly.CPolynomial.map_C, coe_evalRingHom, encPair,
+        CompPoly.CPolynomial.map_X, CompPoly.CPolynomial.map_C, coe_evalHom, encPair,
         eval_add, eval_C, eval_mul, eval_C, eval_X]
     rw [pairProdDiff, CompPoly.CPolynomial.map_sub, hconv sp, hconv tp, h, sub_self]
-  have hcoeff : CPolynomial.coeff (CompPoly.CPolynomial.map (evalRingHom β) (pairProdDiff sp tp)) j
+  have hcoeff : CPolynomial.coeff (CompPoly.CPolynomial.map (evalHom β) (pairProdDiff sp tp)) j
       = CPolynomial.coeff (0 : CPoly) j := by rw [hmapped]
-  rw [CompPoly.CPolynomial.coeff_map, coe_evalRingHom, coeff_zero] at hcoeff
+  rw [CompPoly.CPolynomial.coeff_map, coe_evalHom, coeff_zero] at hcoeff
   rw [toPoly_pairProdDiffCoeff]
   exact hcoeff
 
@@ -191,18 +195,18 @@ def lookupProdDiffGamma (a s inp tbl : Multiset Fp) (beta : Fp) : CPoly :=
 /-- Fixing `β` is exactly mapping the coefficient ring by evaluation at `β`. -/
 theorem lookupProdDiffGamma_eq_map (a s inp tbl : Multiset Fp) (beta : Fp) :
     lookupProdDiffGamma a s inp tbl beta
-      = CompPoly.CPolynomial.map (evalRingHom beta) (lookupProdDiff a s inp tbl) := by
+      = CompPoly.CPolynomial.map (evalHom beta) (lookupProdDiff a s inp tbl) := by
   have hprod : ∀ m : Multiset Fp,
-      CompPoly.CPolynomial.map (evalRingHom beta) ((m.map (fun u => (X + C (C u) : CBiPoly))).prod)
+      CompPoly.CPolynomial.map (evalHom beta) ((m.map (fun u => (X + C (C u) : CBiPoly))).prod)
         = (m.map (fun u => X + C u)).prod := by
     intro m
     rw [CompPoly.CPolynomial.map_multiset_prod, Multiset.map_map]
     refine congrArg Multiset.prod (Multiset.map_congr rfl fun u _ => ?_)
     rw [Function.comp_apply, CompPoly.CPolynomial.map_add, CompPoly.CPolynomial.map_X,
-      CompPoly.CPolynomial.map_C, coe_evalRingHom, eval_C]
+      CompPoly.CPolynomial.map_C, coe_evalHom, eval_C]
   rw [lookupProdDiffGamma, lookupProdDiff, CompPoly.CPolynomial.map_sub,
     CompPoly.CPolynomial.map_mul, CompPoly.CPolynomial.map_mul, CompPoly.CPolynomial.map_C,
-    CompPoly.CPolynomial.map_C, hprod s, hprod tbl, coe_evalRingHom]
+    CompPoly.CPolynomial.map_C, hprod s, hprod tbl, coe_evalHom]
 
 /-- Evaluating the lookup difference at the sampled challenges is the verifier's own product
 comparison. -/
@@ -226,22 +230,22 @@ theorem lookup_multisets_of_prod_eval_eq {a s inp tbl : Multiset Fp} {β γ : Fp
     lookupProdDiff a s inp tbl = 0 := by
   have hev : eval γ (lookupProdDiffGamma a s inp tbl β) = 0 := by
     rw [eval_lookupProdDiff, h, sub_self]
-  have hmap : CompPoly.CPolynomial.map (evalRingHom β) (lookupProdDiff a s inp tbl) = 0 := by
+  have hmap : CompPoly.CPolynomial.map (evalHom β) (lookupProdDiff a s inp tbl) = 0 := by
     by_contra hne
     refine (not_mem_szBadSet.mp hgoodγ) ?_ hev
     rwa [Ne, lookupProdDiffGamma_eq_map]
   by_contra hne
   obtain ⟨j, hj⟩ : ∃ j, CPolynomial.coeff (lookupProdDiff a s inp tbl) j ≠ 0 := by
     by_contra hall
-    exact hne (ext_coeff fun j => by simpa using not_exists.mp hall j)
+    exact hne (eq_zero_iff_coeff_zero.mpr fun j => by simpa using not_exists.mp hall j)
   have hjC : lookupProdDiffCoeff a s inp tbl j ≠ 0 := by
     rw [toPoly_lookupProdDiffCoeff]
     exact hj
   refine (not_mem_szBadSet.mp (hgoodβ j)) hjC ?_
   have hcoeff : CPolynomial.coeff
-      (CompPoly.CPolynomial.map (evalRingHom β) (lookupProdDiff a s inp tbl)) j
+      (CompPoly.CPolynomial.map (evalHom β) (lookupProdDiff a s inp tbl)) j
       = CPolynomial.coeff (0 : CPoly) j := by rw [hmap]
-  rw [CompPoly.CPolynomial.coeff_map, coe_evalRingHom, coeff_zero] at hcoeff
+  rw [CompPoly.CPolynomial.coeff_map, coe_evalHom, coeff_zero] at hcoeff
   rw [toPoly_lookupProdDiffCoeff]
   exact hcoeff
 

@@ -1,3 +1,7 @@
+module
+
+@[expose] public section
+
 /-!
 # The circuit fixture content stamp
 

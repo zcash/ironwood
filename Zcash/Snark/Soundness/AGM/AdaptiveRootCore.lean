@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.AdaptiveRootSurfaces
+module
+
+public import Zcash.Snark.Soundness.AGM.AdaptiveRootSurfaces
+
+@[expose] public section
 
 /-!
 # Deterministic deployed-root core for adaptive online AGM
@@ -14,8 +18,6 @@ open Classical
 open scoped ENNReal
 
 set_option maxRecDepth 10000
-
-local instance vestaInhabitedAdaptiveRootCore : Inhabited VestaG := ⟨0⟩
 
 variable {shape : Shape}
 
@@ -134,22 +136,22 @@ theorem adaptiveRootSurfaceAt_measure_le
       deployedRootEventBudget shape (adaptiveRootEventIndex 5)
     by_cases hm : AdaptiveMembersCovered vk instanceCommitment ps
         (adaptiveRootMemberSource 5 ps source)
-    · rw [adaptiveRootSurfaceAt, dif_pos hm]
-      simpa [adaptiveRootEventIndex, deployedRootEventBudget] using
+    · rw [adaptiveRootSurfaceAt, dite_eq_left hm]
+      simpa [adaptiveRootEventIndex, deployedRootEventBudget, uniformChallenge] using
         adaptiveX1AllRootSet_measure_le vk instanceCommitment ps
           (adaptiveRootMemberSource 5 ps source) hm (adaptiveEarlierRecord 5 earlier)
-    · rw [adaptiveRootSurfaceAt, dif_neg hm]
+    · rw [adaptiveRootSurfaceAt, dite_eq_right hm]
       simp [adaptiveRootEventIndex, deployedRootEventBudget]
   · change uniformChallenge.toOuterMeasure
         (adaptiveRootSurfaceAt vk instanceCommitment 6 ps source earlier) ≤
       deployedRootEventBudget shape (adaptiveRootEventIndex 6)
     by_cases hm : AdaptiveMembersCovered vk instanceCommitment ps
         (adaptiveRootMemberSource 6 ps source)
-    · rw [adaptiveRootSurfaceAt, dif_pos hm]
-      simpa [adaptiveRootEventIndex, deployedRootEventBudget] using
+    · rw [adaptiveRootSurfaceAt, dite_eq_left hm]
+      simpa [adaptiveRootEventIndex, deployedRootEventBudget, uniformChallenge] using
         adaptiveX2RootSet_measure_le vk instanceCommitment ps
           (adaptiveRootMemberSource 6 ps source) hm (adaptiveEarlierRecord 6 earlier)
-    · rw [adaptiveRootSurfaceAt, dif_neg hm]
+    · rw [adaptiveRootSurfaceAt, dite_eq_right hm]
       simp [adaptiveRootEventIndex, deployedRootEventBudget]
   · change uniformChallenge.toOuterMeasure
         (adaptiveRootSurfaceAt vk instanceCommitment 7 ps source earlier) ≤
@@ -158,16 +160,16 @@ theorem adaptiveRootSurfaceAt_measure_le
         (adaptiveRootMemberSource 7 ps source)
     · by_cases hq : CommitmentRefCovered (adaptiveRootQSource ps source)
           (.point ps.multiopenQPrime)
-      · rw [adaptiveRootSurfaceAt, dif_pos hm, dif_pos hq]
+      · rw [adaptiveRootSurfaceAt, dite_eq_left hm, dite_eq_left hq]
         simpa [adaptiveRootEventIndex, deployedRootEventBudget] using
           adaptiveX3RootSet_measure_le vk instanceCommitment ps
             (adaptiveRootMemberSource 7 ps source) (adaptiveRootQSource ps source)
             hm hq (adaptiveEarlierRecord 7 earlier)
-      · rw [adaptiveRootSurfaceAt, dif_pos hm]
+      · rw [adaptiveRootSurfaceAt, dite_eq_left hm]
         norm_num
-        rw [dif_neg hq]
+        rw [dite_eq_right hq]
         simp [adaptiveRootEventIndex, deployedRootEventBudget]
-    · rw [adaptiveRootSurfaceAt, dif_neg hm]
+    · rw [adaptiveRootSurfaceAt, dite_eq_right hm]
       simp [adaptiveRootEventIndex, deployedRootEventBudget]
   · change uniformChallenge.toOuterMeasure
         (adaptiveRootSurfaceAt vk instanceCommitment 8 ps source earlier) ≤
@@ -176,18 +178,18 @@ theorem adaptiveRootSurfaceAt_measure_le
         (adaptiveRootMemberSource 8 ps source)
     · by_cases hq : CommitmentRefCovered (adaptiveRootQSource ps source)
           (.point ps.multiopenQPrime)
-      · rw [adaptiveRootSurfaceAt, dif_pos hm]
+      · rw [adaptiveRootSurfaceAt, dite_eq_left hm]
         norm_num
-        rw [dif_pos hq]
+        rw [dite_eq_left hq]
         simpa [adaptiveRootEventIndex, deployedRootEventBudget] using
           adaptiveX4RootSet_measure_le vk instanceCommitment ps
             (adaptiveRootMemberSource 8 ps source) (adaptiveRootQSource ps source)
             hm hq (adaptiveEarlierRecord 8 earlier)
-      · rw [adaptiveRootSurfaceAt, dif_pos hm]
+      · rw [adaptiveRootSurfaceAt, dite_eq_left hm]
         norm_num
-        rw [dif_neg hq]
+        rw [dite_eq_right hq]
         simp [adaptiveRootEventIndex, deployedRootEventBudget]
-    · rw [adaptiveRootSurfaceAt, dif_neg hm]
+    · rw [adaptiveRootSurfaceAt, dite_eq_right hm]
       simp [adaptiveRootEventIndex, deployedRootEventBudget]
   · change uniformChallenge.toOuterMeasure
         (adaptiveRootSurfaceAt vk instanceCommitment 9 ps source earlier) ≤
@@ -198,22 +200,22 @@ theorem adaptiveRootSurfaceAt_measure_le
           (.point ps.multiopenQPrime)
       · by_cases hs : CommitmentRefCovered (adaptiveRootSSource ps source)
             (.point ps.ipaS)
-        · rw [adaptiveRootSurfaceAt, dif_pos hm]
+        · rw [adaptiveRootSurfaceAt, dite_eq_left hm]
           norm_num
-          rw [dif_pos hq, dif_pos hs]
+          rw [dite_eq_left hq, dite_eq_left hs]
           simpa [adaptiveRootEventIndex, deployedRootEventBudget] using
             adaptiveXiRootSet_measure_le vk instanceCommitment ps
               (adaptiveRootMemberSource 9 ps source) (adaptiveRootQSource ps source)
               (adaptiveRootSSource ps source) hm hq hs (adaptiveEarlierRecord 9 earlier)
-        · rw [adaptiveRootSurfaceAt, dif_pos hm]
+        · rw [adaptiveRootSurfaceAt, dite_eq_left hm]
           norm_num
-          rw [dif_pos hq, dif_neg hs]
+          rw [dite_eq_left hq, dite_eq_right hs]
           simp [adaptiveRootEventIndex, deployedRootEventBudget]
-      · rw [adaptiveRootSurfaceAt, dif_pos hm]
+      · rw [adaptiveRootSurfaceAt, dite_eq_left hm]
         norm_num
-        rw [dif_neg hq]
+        rw [dite_eq_right hq]
         simp [adaptiveRootEventIndex, deployedRootEventBudget]
-    · rw [adaptiveRootSurfaceAt, dif_neg hm]
+    · rw [adaptiveRootSurfaceAt, dite_eq_right hm]
       simp [adaptiveRootEventIndex, deployedRootEventBudget]
   · change uniformChallenge.toOuterMeasure
         (adaptiveRootSurfaceAt vk instanceCommitment 10 ps source earlier) ≤
@@ -224,22 +226,22 @@ theorem adaptiveRootSurfaceAt_measure_le
           (.point ps.multiopenQPrime)
       · by_cases hs : CommitmentRefCovered (adaptiveRootSSource ps source)
             (.point ps.ipaS)
-        · rw [adaptiveRootSurfaceAt, dif_pos hm]
+        · rw [adaptiveRootSurfaceAt, dite_eq_left hm]
           norm_num
-          rw [dif_pos hq, dif_pos hs]
+          rw [dite_eq_left hq, dite_eq_left hs]
           simpa [adaptiveRootEventIndex, deployedRootEventBudget] using
             adaptiveZRootSet_measure_le vk instanceCommitment ps
               (adaptiveRootMemberSource 10 ps source) (adaptiveRootQSource ps source)
               (adaptiveRootSSource ps source) hm hq hs (adaptiveEarlierRecord 10 earlier)
-        · rw [adaptiveRootSurfaceAt, dif_pos hm]
+        · rw [adaptiveRootSurfaceAt, dite_eq_left hm]
           norm_num
-          rw [dif_pos hq, dif_neg hs]
+          rw [dite_eq_left hq, dite_eq_right hs]
           simp [adaptiveRootEventIndex, deployedRootEventBudget]
-      · rw [adaptiveRootSurfaceAt, dif_pos hm]
+      · rw [adaptiveRootSurfaceAt, dite_eq_left hm]
         norm_num
-        rw [dif_neg hq]
+        rw [dite_eq_right hq]
         simp [adaptiveRootEventIndex, deployedRootEventBudget]
-    · rw [adaptiveRootSurfaceAt, dif_neg hm]
+    · rw [adaptiveRootSurfaceAt, dite_eq_right hm]
       simp [adaptiveRootEventIndex, deployedRootEventBudget]
 
 /-- Canonicalize proof fields emitted after a deployed squeeze.  Making this projection explicit

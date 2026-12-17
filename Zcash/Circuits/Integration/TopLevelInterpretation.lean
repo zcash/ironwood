@@ -1,12 +1,16 @@
-import Zcash.Circuits.Integration.FixedColumns
-import Clean.Halo2.Compiler.ConstraintsCompiled
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.Multiopen.InstanceColumns
-import Zcash.Circuits.Integration.PolynomialConstraints
-import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
-import Zcash.Circuits.Integration.Assignment
-import Zcash.Circuits.Integration.Permutation
-import Zcash.Snark.Keygen.Pipeline
+module
+
+public import Zcash.Circuits.Integration.FixedColumns
+public import Clean.Halo2.Compiler.ConstraintsCompiled
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.Multiopen.InstanceColumns
+public import Zcash.Circuits.Integration.PolynomialConstraints
+public import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
+public import Zcash.Circuits.Integration.Assignment
+public import Zcash.Circuits.Integration.Permutation
+public import Zcash.Snark.Keygen.Pipeline
+
+@[expose] public section
 
 /-! # Interpreting accepted polynomials in a top-level circuit
 

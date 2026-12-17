@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.StraightLineDeployed
-import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
+module
+
+public import Zcash.Snark.Soundness.Composition.StraightLineDeployed
+public import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
+
+@[expose] public section
 
 /-!
 # Sequential online-AGM provers lift to the staged family
@@ -26,8 +30,6 @@ open Zcash.Common
 open Classical CompPoly.CPolynomial
 
 variable {shape : Shape}
-
-local instance vestaInhabitedSequentialLift : Inhabited VestaG := ⟨0⟩
 
 /-! ## The pre-`x` view and its total difference -/
 
@@ -539,7 +541,7 @@ theorem SequentialCut.state_stable {family : ComputedAlgebraicFSFamily shape}
     (c.pre basis).run (Function.update O (algebraicFullPrefixesPre family.init
         ((family.adversary basis).run O) n) v) = (c.pre basis).run O := by
   refine ((OracleComp.run_congr_of_agree _ O _ (fun t ht => ?_)).1).symm
-  rw [Function.update_apply, if_neg]
+  rw [Function.update_apply, ite_eq_right]
   intro hEq
   have hshort := c.pre_short basis O t ht
   have hlen : (algebraicFullPrefixesPre family.init
@@ -571,8 +573,8 @@ theorem SequentialCut.surfaceEvent_basis_le {family : ComputedAlgebraicFSFamily 
     (basis : AugmentedIndex (2 ^ shape.k) → VestaG)
     (bad : (AugmentedIndex (2 ^ shape.k) → VestaG) → c.State → Set Fp)
     {epsilon : ENNReal}
-    (hbad : ∀ basis s, (PMF.uniformOfFintype Fp).toOuterMeasure (bad basis s) ≤ epsilon) :
-    (PMF.uniformOfFintype (BTranscript Fp VestaG
+    (hbad : ∀ basis s, (uniformPMF Fp).toOuterMeasure (bad basis s) ≤ epsilon) :
+    (uniformPMF (BTranscript Fp VestaG
         (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp)).toOuterMeasure
       {O | O (algebraicFullPrefixesPre family.init ((family.adversary basis).run O) n) ∈
         bad basis ((c.pre basis).run O)}
@@ -594,9 +596,9 @@ theorem SequentialCut.surfaceEvent_prob_le {T' : Type*} [DecidableEq T']
     (query : AugmentedIndex (2 ^ shape.k) → T')
     (bad : (AugmentedIndex (2 ^ shape.k) → VestaG) → c.State → Set Fp)
     {epsilon : ENNReal}
-    (hbad : ∀ basis s, (PMF.uniformOfFintype Fp).toOuterMeasure (bad basis s) ≤ epsilon) :
+    (hbad : ∀ basis s, (uniformPMF Fp).toOuterMeasure (bad basis s) ≤ epsilon) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype (BTranscript Fp VestaG
+      (uniformPMF (BTranscript Fp VestaG
         (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹' c.surfaceEvent bad)
       ≤ (family.Q + 1 : ℕ) * epsilon := by
@@ -612,10 +614,10 @@ theorem SequentialCut.surfaceEvent_prob_le {T' : Type*} [DecidableEq T']
           bad (orchardGeneratorROBasis query setup)
             ((c.pre (orchardGeneratorROBasis query setup)).run O)}) x.1} := by
     ext p
-    simp only [Set.mem_preimage, Set.mem_setOf_eq, SequentialCut.surfaceEvent]
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq, SequentialCut.surfaceEvent]
   rw [hset]
   refine independentProductPMF_fiber_bound (orchardGeneratorROSetup query)
-    (PMF.uniformOfFintype (BTranscript Fp VestaG
+    (uniformPMF (BTranscript Fp VestaG
       (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp))
     (fun setup => {O | O (algebraicFullPrefixesPre family.init
         ((family.adversary (orchardGeneratorROBasis query setup)).run O) n) ∈

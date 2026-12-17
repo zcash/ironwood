@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Pricing.GoodChallenge
+module
+
+public import Zcash.Snark.Soundness.Pricing.GoodChallenge
+
+@[expose] public section
 
 /-!
 # Recovering the unshifted multiopen value
@@ -88,7 +92,7 @@ theorem ipaShiftXiPolynomial_natDegree_le (delta sEval : Fp) :
   change (C delta + C sEval * X).natDegree ≤ 1
   refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
   · exact (natDegree_C delta).le.trans (by omega)
-  · exact natDegree_mul_le.trans
+  · exact (natDegree_mul_le _ _).trans
       (Nat.add_le_add (natDegree_C sEval).le natDegree_X_le)
 
 theorem ipaShiftZPolynomial_natDegree_le (delta pU sU sEval xi : Fp) :
@@ -97,7 +101,7 @@ theorem ipaShiftZPolynomial_natDegree_le (delta pU sU sEval xi : Fp) :
     C (delta + xi * sEval) * X).natDegree ≤ 1
   refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
   · exact (natDegree_C (-(pU + xi * sU))).le.trans (by omega)
-  · exact natDegree_mul_le.trans
+  · exact (natDegree_mul_le _ _).trans
       (Nat.add_le_add (natDegree_C (delta + xi * sEval)).le
         natDegree_X_le)
 

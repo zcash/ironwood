@@ -1,6 +1,10 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.Multiopen.RowBinding
-import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.Multiopen.RowBinding
+public import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
+
+@[expose] public section
 
 /-!
 # Public-instance commitment provenance

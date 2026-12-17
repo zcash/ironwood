@@ -1,5 +1,9 @@
-import Zcash.Common.Oracle.MultiOracleComp
-import Zcash.Security.GroupHash.Indiff
+module
+
+public import Zcash.Common.Oracle.MultiOracleComp
+public import Zcash.Security.GroupHash.Indiff
+
+@[expose] public section
 
 /-!
 # Two-oracle → one-oracle collapse
@@ -38,7 +42,11 @@ group hash. -/
 inductive TwoOracle
   | pair
   | hash
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+/-- There are two oracles. -/
+instance : Fintype TwoOracle :=
+  ⟨{.pair, .hash}, fun x => by cases x <;> simp⟩
 
 /-- Each oracle's answer type: pairs in `F × F` for `pair`, group elements in
 `G` for `hash`. -/
@@ -107,10 +115,10 @@ theorem twoOracleIndiffFromRO [DecidableEq M] [Fintype F] [DecidableEq F] [Nonem
     [Fintype G] [DecidableEq G] [Nonempty G] (f : F → G) {q : TwoOracle → ℕ} {δ : ℝ≥0∞}
     (hIndiff : IndiffFromRO f (q .pair + q .hash) δ)
     {B : MultiOracleComp (twoSpec M F G) Bool} (hB : B.QueryBound q) :
-    PMFEventBiasLE (((collapse f B).dedup []).runFreshPMF (PMF.uniformOfFintype (F × F)))
+    PMFEventBiasLE (((collapse f B).dedup []).runFreshPMF (uniformPMF (F × F)))
         (((collapse f B).dedup []).runFreshPMF (idealLaw f)) δ
       ∧ PMFEventBiasLE (((collapse f B).dedup []).runFreshPMF (idealLaw f))
-        (((collapse f B).dedup []).runFreshPMF (PMF.uniformOfFintype (F × F))) δ :=
+        (((collapse f B).dedup []).runFreshPMF (uniformPMF (F × F))) δ :=
   hIndiff ((collapse f B).dedup [])
     (OracleComp.dedup_queryBound (collapse_queryBound f hB) [])
 

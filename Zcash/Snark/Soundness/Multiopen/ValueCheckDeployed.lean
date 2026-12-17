@@ -1,10 +1,14 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Snark.Soundness.Multiopen.ValueCheck
-import Zcash.Snark.Soundness.Multiopen.Deployed
-import Zcash.Snark.Soundness.Multiopen.Opened
+public import Zcash.Snark.Soundness.Multiopen.ValueCheck
+public import Zcash.Snark.Soundness.Multiopen.Deployed
+public import Zcash.Snark.Soundness.Multiopen.Opened
+
+@[expose] public section
 
 /-!
 # The deployed grouping data for the value check

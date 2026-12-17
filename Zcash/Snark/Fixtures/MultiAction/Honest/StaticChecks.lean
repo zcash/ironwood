@@ -1,5 +1,9 @@
-import Zcash.Snark.Fixtures.MultiAction.Honest.VkCertificate
-import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Honest.VkCertificate
+public import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+
+@[expose] public section
 
 /-!
 # The captured verifying key's non-group profile

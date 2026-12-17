@@ -1,8 +1,19 @@
-import Clean.Halo2.Keygen
-import Zcash.Circuits.Tests.TestVkLayoutAdd
-import Zcash.Circuits.Tests.TestVkLayoutMul
-import Zcash.Circuits.Tests.TestVkLayoutAction
-import Zcash.Circuits.Tests.TestVkLayoutActionBase
+module
+
+public import Clean.Halo2.Keygen
+public import Zcash.Circuits.Tests.TestVkLayoutAdd
+public import Zcash.Circuits.Tests.TestVkLayoutMul
+public import Zcash.Circuits.Tests.TestVkLayoutAction
+public import Zcash.Circuits.Tests.TestVkLayoutActionBase
+
+-- Checks below execute compiled code from these modules.
+public meta import Clean.Halo2.Keygen
+public meta import Zcash.Circuits.Tests.TestVkLayoutAdd
+public meta import Zcash.Circuits.Tests.TestVkLayoutMul
+public meta import Zcash.Circuits.Tests.TestVkLayoutAction
+public meta import Zcash.Circuits.Tests.TestVkLayoutActionBase
+
+@[expose] public section
 
 /-!
 # Floor-planner derivation test: region starts computed from the operation stream

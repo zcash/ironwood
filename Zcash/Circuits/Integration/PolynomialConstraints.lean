@@ -1,13 +1,17 @@
-import Clean.Halo2.Compiler.CompiledGates
-import Clean.Halo2.Compiler.FieldSupport
-import Zcash.Snark.Soundness.Argument.PermutationRows
-import Zcash.Circuits.Integration.PolynomialEnvironment
-import Zcash.Circuits.Integration.TopLevelConstraintModel
-import Clean.Halo2.Compiler.CompiledLookups
-import Zcash.Snark.Soundness.Pricing.TupleCompression
-import Zcash.Snark.Soundness.Canonical.ConstraintModel
-import Zcash.Snark.Soundness.Pricing.ChallengePricing
-import Zcash.Circuits.Integration.Assignment
+module
+
+public import Clean.Halo2.Compiler.CompiledGates
+public import Clean.Halo2.Compiler.FieldSupport
+public import Zcash.Snark.Soundness.Argument.PermutationRows
+public import Zcash.Circuits.Integration.PolynomialEnvironment
+public import Zcash.Circuits.Integration.TopLevelConstraintModel
+public import Clean.Halo2.Compiler.CompiledLookups
+public import Zcash.Snark.Soundness.Pricing.TupleCompression
+public import Zcash.Snark.Soundness.Canonical.ConstraintModel
+public import Zcash.Snark.Soundness.Pricing.ChallengePricing
+public import Zcash.Circuits.Integration.Assignment
+
+@[expose] public section
 
 /-!
 # Polynomial gate and lookup constraints
@@ -301,10 +305,12 @@ theorem compressedValues
       (top.usableRowsAt top.domainExponent) row) index
   rw [top.polynomialEnvironmentOfCommitments_eq_environment urs poly proofIndex hencoding] at hproject
   constructor
-  · rw [lookupInputPolyOfResolver_eq, top.toVerifierKey_lookupInputExprs,
+  · rw [lookupInputPolyOfResolver_eq (top.toVerifierKey urs) ch poly proofIndex index,
+      top.toVerifierKey_lookupInputExprs,
       compress_eval_eq_foldPoly, eval_foldPoly_eq_compressValues,
       top.verifierCS_lookupInputExprs, rowTuple, map_eval_toExpr, hproject.1]
-  · rw [lookupTablePolyOfResolver_eq, top.toVerifierKey_lookupTableExprs,
+  · rw [lookupTablePolyOfResolver_eq (top.toVerifierKey urs) ch poly proofIndex index,
+      top.toVerifierKey_lookupTableExprs,
       compress_eval_eq_foldPoly, eval_foldPoly_eq_compressValues,
       top.verifierCS_lookupTableExprs, rowTuple, map_eval_toExpr, hproject.2]
 

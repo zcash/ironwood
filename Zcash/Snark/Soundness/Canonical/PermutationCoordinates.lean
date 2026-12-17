@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Canonical.ConstraintModel
+module
+
+public import Zcash.Snark.Soundness.Canonical.ConstraintModel
+
+@[expose] public section
 
 /-! # Permutation arguments across coordinate systems
 

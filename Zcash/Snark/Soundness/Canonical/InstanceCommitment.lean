@@ -1,8 +1,12 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.Canonical.PolynomialEnvironment
-import Zcash.Snark.Soundness.Multiopen.Decode
-import Zcash.Snark.Soundness.Deployed.Binding
-import Zcash.Snark.Soundness.Multiopen.Compat
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.Canonical.PolynomialEnvironment
+public import Zcash.Snark.Soundness.Multiopen.Decode
+public import Zcash.Snark.Soundness.Deployed.Binding
+public import Zcash.Snark.Soundness.Multiopen.Compat
+
+@[expose] public section
 
 /-!
 # Public-instance commitment provenance
@@ -29,7 +33,7 @@ def polynomialCoefficients (n : ℕ) (p : CPoly) : Fin n → Fp :=
 theorem coeffsToPoly_polynomialCoefficients {n : ℕ} {p : CPoly}
     (hdegree : p.natDegree < n) :
     coeffsToPoly (polynomialCoefficients n p) = p := by
-  apply CPolynomial.toPoly_injective
+  apply CPolynomial.eq_of_toPoly_eq
   rw [coeffsToPoly, CPolynomial.toPoly_sum]
   simp only [CPolynomial.toPoly_mul, CPolynomial.C_toPoly, CPolynomial.toPoly_pow,
     CPolynomial.X_toPoly, polynomialCoefficients, CPolynomial.coeff_toPoly]
@@ -44,7 +48,7 @@ theorem rowPolynomial_eq_sum_single {n : ℕ}
       ∑ i : Fin n, values i • rowPolynomial omega (Pi.single i 1) := by
   let interpolation :=
     Lagrange.interpolate Finset.univ (fun i : Fin n => omega ^ (i : ℕ))
-  apply CPolynomial.toPoly_injective
+  apply CPolynomial.eq_of_toPoly_eq
   rw [toPoly_rowPolynomial, CPolynomial.toPoly_sum]
   simp_rw [CPolynomial.toPoly_smul, toPoly_rowPolynomial]
   change interpolation values =
@@ -161,9 +165,9 @@ def ofPrefix (urs : URS G) (omega : Fp) (generatorsPrefix : List G)
   generator_eq := by
     intro i
     by_cases hi : (i : ℕ) < generatorsPrefix.length
-    · rw [if_pos hi]
+    · rw [ite_eq_left hi]
       exact hprefix i hi
-    · rw [if_neg hi]
+    · rw [ite_eq_right hi]
 
 /--
 Build a commitment key from a complete executable generator list.
@@ -316,7 +320,7 @@ theorem ofPrefix_commitInstance_eq
     rw [← Fin.sum_univ_eq_sum_range summand (2 ^ urs.k)]
     apply Finset.sum_congr rfl
     intro i _
-    simp only [summand, dif_pos i.isLt]
+    simp only [summand, dite_eq_left i.isLt]
   simp only [zeroPaddedRows]
   rw [hdomainSum]
   symm
@@ -330,7 +334,7 @@ theorem ofPrefix_commitInstance_eq
       have hiDomain : i < 2 ^ urs.k := lt_of_lt_of_le hiValues' hvaluesDomain
       have hiPrefix : i < generatorsPrefix.length :=
         lt_of_lt_of_le hiValues' hvaluesPrefix
-      simp only [summand, dif_pos hiDomain,
+      simp only [summand, dite_eq_left hiDomain,
         ofPrefix_generator_of_lt urs omega generatorsPrefix hprefix ⟨i, hiDomain⟩
           hiPrefix]
     _ = ∑ i ∈ Finset.range (2 ^ urs.k), summand i := by
@@ -338,7 +342,7 @@ theorem ofPrefix_commitInstance_eq
       intro i hiDomain hiValues
       have hvalues : values.length ≤ i := by
         simpa only [Finset.mem_range, not_lt] using hiValues
-      simp only [summand, dif_pos (Finset.mem_range.mp hiDomain),
+      simp only [summand, dite_eq_left (Finset.mem_range.mp hiDomain),
         List.getD_eq_default values 0 hvalues, zero_smul]
 
 /--

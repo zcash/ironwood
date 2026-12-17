@@ -1,5 +1,9 @@
-import Mathlib.Probability.Distributions.Uniform
-import Zcash.Arithmetic
+module
+
+public import Zcash.Common.UniformMeasure
+public import Zcash.Arithmetic
+
+@[expose] public section
 
 /-!
 # The uniform-challenge idealization
@@ -18,12 +22,12 @@ open scoped ENNReal
 open Zcash.Arithmetic (Fp)
 
 /-- A fresh random-oracle squeeze, modeled as exactly uniform over `Fp`. -/
-noncomputable def uniformChallenge : PMF Fp := PMF.uniformOfFintype Fp
+noncomputable def uniformChallenge : PMF Fp := uniformPMF Fp
 
 /-- A uniform challenge lands in `bad` with probability `|bad| / |Fp|`. -/
 theorem uniformChallenge_badSet (bad : Finset Fp) :
     uniformChallenge.toOuterMeasure bad = (bad.card : ℝ≥0∞) / Fintype.card Fp := by
   rw [uniformChallenge, PMF.toOuterMeasure_apply_finset]
-  simp only [PMF.uniformOfFintype_apply, Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv]
+  simp only [uniformPMF_apply, Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv]
 
 end Zcash.Snark

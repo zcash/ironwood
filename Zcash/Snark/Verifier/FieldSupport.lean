@@ -1,5 +1,9 @@
-import Zcash.Snark.Verifier.Key
-import Clean.Utils.FieldDomainParams
+module
+
+public import Zcash.Snark.Verifier.Key
+public import Clean.Utils.FieldDomainParams
+
+@[expose] public section
 
 /-! # Field support for verifying keys
 
@@ -25,8 +29,7 @@ class FieldSupport (vk : VerifyingKey shape F G) : Prop where
 /-- Proof invocation parameters do not change a key's field support. -/
 instance fieldSupportWithProofParams (vk : VerifyingKey shape F G) [FieldSupport vk]
     (pp : ProofParams) : FieldSupport (shape := shape.withProofParams pp) vk := by
-  simpa only [Halo2.CircuitShape.withProofParams_toCircuitShape] using
-    (inferInstance : FieldSupport vk)
+  exact ‹FieldSupport vk›
 
 theorem fieldSupport_cast {other : CircuitShape} (hShape : shape = other)
     (vk : VerifyingKey shape F G) [FieldSupport vk] : FieldSupport (hShape ▸ vk) := by
@@ -58,7 +61,7 @@ theorem domainRowsInjective :
   exact Fin.ext (vk.omega_isPrimitiveRoot.pow_inj i.isLt j.isLt h)
 
 theorem n_cast_ne_zero : (vk.n : F) ≠ 0 := by
-  letI : NeZero vk.n := ⟨vk.n_pos.ne'⟩
+  let : NeZero vk.n := ⟨vk.n_pos.ne'⟩
   exact vk.omega_isPrimitiveRoot.neZero'.out
 
 theorem delta_ne_zero : vk.delta ≠ 0 := by

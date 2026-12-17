@@ -1,4 +1,8 @@
-import Zcash.Arithmetic.InvDft
+module
+
+public import Zcash.Arithmetic.InvDft
+
+@[expose] public section
 
 /-!
 # The executable scalar inverse DFT
@@ -18,7 +22,7 @@ open CompElliptic.Curves.Pasta.Fast.Msm (Fp)
 
 /-- `bestFftG`'s internal twiddle table, extracted verbatim (so that factoring it out of
 the loop nest is definitional). -/
-private def twArr (omega : Fp) (m : ℕ) : Array Fp := Id.run do
+def twArr (omega : Fp) (m : ℕ) : Array Fp := Id.run do
   let mut tw : Array Fp := Array.mkEmpty m
   let mut w : Fp := 1
   for _ in [0:m] do

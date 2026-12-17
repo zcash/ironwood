@@ -1,7 +1,11 @@
-import Zcash.Circuits.Integration.ExprRich
-import Zcash.Snark.Verifier.ConstraintSystem
-import Clean.Halo2.Keygen
-import Clean.Halo2.TopLevel
+module
+
+public import Zcash.Circuits.Integration.ExprRich
+public import Zcash.Snark.Verifier.ConstraintSystem
+public import Clean.Halo2.Keygen
+public import Clean.Halo2.TopLevel
+
+@[expose] public section
 
 /-!
 # Circuit-owned verifier data

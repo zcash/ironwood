@@ -1,9 +1,13 @@
+module
+
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Arithmetic
+public import Zcash.Arithmetic
+
+@[expose] public section
 
 /-!
 # Inner-product opening relation

@@ -1,7 +1,11 @@
-import Zcash.Snark.Fixtures.MultiAction.Random.FiatShamir
-import Zcash.Snark.Fixtures.MultiAction.Random.Transcript
-import Zcash.Snark.Fixtures.MultiAction.Random.VkCertificate
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Random.FiatShamir
+public import Zcash.Snark.Fixtures.MultiAction.Random.Transcript
+public import Zcash.Snark.Fixtures.MultiAction.Random.VkCertificate
+public import Mathlib.Util.AssertNoSorry
+
+@[expose] public section
 
 /-!
 # The trust boundary at the Lean-derived key (random two-action)

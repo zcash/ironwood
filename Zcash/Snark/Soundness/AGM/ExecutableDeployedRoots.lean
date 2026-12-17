@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.AdaptiveDecode
+module
+
+public import Zcash.Snark.Soundness.AGM.AdaptiveDecode
+
+@[expose] public section
 
 /-!
 # Executable certificates for the deployed AGM root decoder
@@ -56,7 +60,7 @@ def deployedX4RootAvoidance? [DecidableEq G] [Inhabited G] {shape : Shape}
         batches.x4.coeffs (x4BatchEvals vk instanceCommitment ps ch)) ch.x4 with
   | none => none
   | some hgood => some ⟨by
-      simpa only [deployedX4RootSet] using hgood.down⟩
+      exact hgood.down⟩
 
 theorem deployedX4RootAvoidance?_isSome_of [DecidableEq G] [Inhabited G]
     {shape : Shape} (urs : URS G) (hk : shape.k = urs.k)
@@ -71,7 +75,7 @@ theorem deployedX4RootAvoidance?_isSome_of [DecidableEq G] [Inhabited G]
   have hpoly : ch.x4 ∉ szBadSet
       (algebraicBatchErrorPolynomial (evalVector urs.k ch.x3)
         batches.x4.coeffs (x4BatchEvals vk instanceCommitment ps ch)) := by
-    simpa only [deployedX4RootSet] using hgood
+    exact hgood
   obtain ⟨certificate, hcertificate⟩ := Option.isSome_iff_exists.mp
     ((szBadSetAvoidance?_isSome_iff _ _).2 hpoly)
   simp [deployedX4RootAvoidance?, hcertificate]
@@ -288,7 +292,7 @@ theorem deployedX1RootAvoidance?_isSome_of [DecidableEq G] [Inhabited G]
     apply hgood
     apply mem_deployedX1AllRootSet_of_mem urs hk vk instanceCommitment ps ch batches
       i i.isLt
-    rw [deployedX1RootSet, dif_pos i.isLt]
+    rw [deployedX1RootSet, dite_eq_left i.isLt]
     exact ⟨idx, Finset.mem_univ _, hbad⟩
   obtain ⟨certificates, hcertificates⟩ := Option.isSome_iff_exists.mp hchecks
   simp [deployedX1RootAvoidance?, hcertificates]
@@ -328,8 +332,6 @@ theorem deployedZRootAvoidance?_isSome_of (delta pU sU sEval xi z : Fp)
 namespace ComputedAdaptiveOnlineAGMFSFamily
 
 variable {shape : Shape}
-
-local instance vestaInhabitedExecutableDeployedRoots : Inhabited VestaG := ⟨0⟩
 
 /-- Run all six finite deployed-root checks on the successful adaptive batch witness. -/
 def adaptiveDeployedGoodRoots?

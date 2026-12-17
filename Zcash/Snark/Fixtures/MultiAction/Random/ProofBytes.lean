@@ -1,6 +1,15 @@
-import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
-import Zcash.Snark.Fixtures.Shared.Hex
-import Zcash.Snark.Verifier.ProofBytes
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
+public import Zcash.Snark.Fixtures.Shared.Hex
+public import Zcash.Snark.Verifier.ProofBytes
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
+public meta import Zcash.Snark.Fixtures.Shared.Hex
+public meta import Zcash.Snark.Verifier.ProofBytes
+
+@[expose] public section
 
 /-!
 # Proof-string byte check for the random two-action capture

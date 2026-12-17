@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Ipa.CommitFold
-import Zcash.Common.DiscreteLogRelation
+module
+
+public import Zcash.Snark.Soundness.Ipa.CommitFold
+public import Zcash.Common.DiscreteLogRelation
+
+@[expose] public section
 
 /-!
 # Binding as a discrete-log-relation reduction over the augmented generators

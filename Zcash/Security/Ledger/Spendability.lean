@@ -1,8 +1,12 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Security.Ledger.Balance
+public import Zcash.Security.Ledger.Balance
+
+@[expose] public section
 
 /-!
 # Spendability: the Faerie-Gold core and persistence

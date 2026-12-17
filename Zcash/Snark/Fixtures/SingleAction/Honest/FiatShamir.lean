@@ -1,6 +1,15 @@
-import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
-import Zcash.Snark.Fixtures.Shared.ScheduleMarker
-import Zcash.Snark.Verifier.Deployed
+module
+
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+public import Zcash.Snark.Fixtures.Shared.ScheduleMarker
+public import Zcash.Snark.Verifier.Deployed
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+public meta import Zcash.Snark.Fixtures.Shared.ScheduleMarker
+public meta import Zcash.Snark.Verifier.Deployed
+
+@[expose] public section
 
 /-!
 # Fiat–Shamir schedule check for the single-action capture

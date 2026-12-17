@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Canonical.InstanceCommitment
-import Zcash.Snark.Soundness.Multiopen.ConstraintResolver
+module
+
+public import Zcash.Snark.Soundness.Canonical.InstanceCommitment
+public import Zcash.Snark.Soundness.Multiopen.ConstraintResolver
+
+@[expose] public section
 
 /-! # Binding routed polynomials to committed rows
 

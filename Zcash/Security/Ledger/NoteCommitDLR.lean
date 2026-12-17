@@ -1,10 +1,14 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Security.Ledger.Statement
-import Zcash.Security.Ledger.Pool
-import Zcash.Security.Ledger.SinsemillaDLR
+public import Zcash.Security.Ledger.Statement
+public import Zcash.Security.Ledger.Pool
+public import Zcash.Security.Ledger.SinsemillaDLR
+
+@[expose] public section
 
 /-!
 # The Orchard-protocol note-commitment break computes a discrete-log relation
@@ -124,6 +128,7 @@ def relationOfNoteCommitBreak {MSG SIG : Type*}
     (hg := by intro x y; fin_cases x <;> cases y <;> decide)
     (hpt := fun i => by fin_cases i <;> rfl) <|
   relationOfChainPmEq (Q := noteQ) (Or.inl noteQ_onCurve) (W := noteCommitRpt)
+    (r₁ := brk.rcm₁) (r₂ := brk.rcm₂)
     (fun _ hm => chunksOf_mem_lt hm) (fun _ hm => chunksOf_mem_lt hm)
     (by simp [Pool.noteScalars])
     (Option.some_get (noteCommit_hash_isSome brk.open₁)).symm

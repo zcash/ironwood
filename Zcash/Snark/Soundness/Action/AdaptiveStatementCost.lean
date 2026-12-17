@@ -1,7 +1,11 @@
-import Zcash.Snark.Soundness.AGM.CostedOracle
-import Zcash.Snark.Soundness.Action.AdaptiveStatementCached
-import Zcash.Snark.Soundness.Action.AdaptiveStatementReads
-import Zcash.Snark.Soundness.Composition.AssembleGroupCost
+module
+
+public import Zcash.Snark.Soundness.AGM.CostedOracle
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementCached
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementReads
+public import Zcash.Snark.Soundness.Composition.AssembleGroupCost
+
+public section
 
 /-!
 # Certified adaptive-statement work accounting
@@ -52,8 +56,6 @@ open Zcash.Common
 open Zcash.Circuits.Action (actionShape actionCircuit_shape_eq)
 
 open Keygen
-
-local instance adaptiveStatementCostVestaInhabited : Inhabited VestaG := ⟨0⟩
 
 namespace ComputedAdaptiveActionStatementFSFamily
 
@@ -218,7 +220,7 @@ theorem certifiedCachedRun_inputs_eq {pp : ProofParams}
 end AdaptiveStatementAdversaryCostCertificate
 
 /-- Number of fixed augmented-basis entries evaluated by one full-width representation. -/
-def adaptiveStatementBasisWidth (pp : ProofParams) : Nat :=
+@[expose] def adaptiveStatementBasisWidth (pp : ProofParams) : Nat :=
   2 ^ (AdaptiveActionStatementShape pp).k + 2
 
 /-! ## Concrete MSM encodings
@@ -503,8 +505,7 @@ theorem commitment_eq {pp : ProofParams} {family : ComputedAdaptiveActionStateme
       (congrFun (adaptiveActionStatementInstanceCommitment_eq_bounded pp basis output.inputs) p)
       column
     rw [hbounded]
-    simp only [boundedAdaptiveStatementInstanceCommitment, if_neg hcolumn,
-      ursOfAugmentedBasis]
+    simp only [boundedAdaptiveStatementInstanceCommitment, ite_eq_right hcolumn]
 
 end AdaptiveStatementCanonicalInstanceCache
 
@@ -993,7 +994,6 @@ def adaptiveStatementExtractorReductionProgram {pp : ProofParams}
       rw [CostedVestaComp.run_bind,
         adaptiveStatementFinderReductionProgram_run_value]
       split <;> simp_all [adaptiveStatementKnowledgeExtractorWithAcceptanceV]
-      all_goals rfl
 
 /-- At the plan built by `adaptiveStatementProvenancePlan`, the costed extractor is the original
 extractor on the cached finder's relation. -/
@@ -1117,8 +1117,8 @@ theorem adaptiveStatementReductionGroupWork_eq (pp : ProofParams) :
 
 /-- Internal representation of one instrumented execution.  Its constructor is private so callers
 cannot attach an unrelated work object to a value. -/
-private inductive AdaptiveStatementInstrumentationSeal where
-  | seal
+inductive AdaptiveStatementInstrumentationSeal where
+  | private seal
 
 /-- Value returned by the one composed execution.  The adversary output and reduction result are
 projections of the same closed costed program, so neither can be paired with a detached counter. -/
@@ -1132,11 +1132,11 @@ structure AdaptiveStatementCostedExecutionResult {pp : ProofParams}
 
 /-- Private syntax of one composed execution. The private constructor stops a caller pairing an
 adversary program, an oracle table, and an unrelated costed program. -/
-private inductive AdaptiveStatementCostedExecutionCore (pp : ProofParams)
+inductive AdaptiveStatementCostedExecutionCore (pp : ProofParams)
     (family : ComputedAdaptiveActionStatementFSFamily pp)
     (basis : AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → VestaG)
     (α : Type*) where
-  | mk (marker : AdaptiveStatementInstrumentationSeal)
+  | private mk (marker : AdaptiveStatementInstrumentationSeal)
       (adversaryProgram : CostedLabeledOracleComp (AdaptiveActionStatementTranscript pp) Fp
         (AlgebraicTranscriptQuery (F := Fp) basis)
         (AdaptiveActionStatementOutput pp basis (family.fixedRepresentations basis)))
@@ -1182,7 +1182,7 @@ def adversaryOutput (execution : AdaptiveStatementCostedExecution family basis �
 private theorem adversaryOutput_mk (adversaryProgram) (oracle)
     (program : CostedVestaComp (AdaptiveStatementCostedExecutionResult family basis α)) :
     adversaryOutput (AdaptiveStatementCostedExecutionCore.mk AdaptiveStatementInstrumentationSeal.seal
-      adversaryProgram oracle program) = program.run.adversaryOutput := rfl
+      adversaryProgram oracle program) = program.run.adversaryOutput := by rfl
 
 /-- The reduction's returned value, read from the same program run that produced the adversary
 output. -/
@@ -1193,7 +1193,7 @@ def value (execution : AdaptiveStatementCostedExecution family basis α) : α :=
 private theorem value_mk (adversaryProgram) (oracle)
     (program : CostedVestaComp (AdaptiveStatementCostedExecutionResult family basis α)) :
     value (AdaptiveStatementCostedExecutionCore.mk AdaptiveStatementInstrumentationSeal.seal
-      adversaryProgram oracle program) = program.run.value := rfl
+      adversaryProgram oracle program) = program.run.value := by rfl
 
 /-- Adversary work is evaluated from the carried syntax on the carried oracle path; it cannot be
 supplied as a detached natural number. -/
@@ -1880,14 +1880,14 @@ adversary's. -/
     (family : ComputedAdaptiveActionStatementFSFamily pp) (hchar) {workLimit : Nat}
     (certificate : AdaptiveStatementAdversaryCostCertificate family workLimit) (basis) (O) :
     (family.costedCachedRelationFinder hchar certificate basis O).adversaryProgram =
-      certificate.program basis := rfl
+      certificate.program basis := by rfl
 
 /-- The extractor execution carries the same certified program. -/
 @[simp] theorem costedCachedKnowledgeExtractor_adversaryProgram {pp : ProofParams}
     (family : ComputedAdaptiveActionStatementFSFamily pp) (hchar) {workLimit : Nat}
     (certificate : AdaptiveStatementAdversaryCostCertificate family workLimit) (basis) (O) :
     (family.costedCachedKnowledgeExtractor hchar certificate basis O).adversaryProgram =
-      certificate.program basis := rfl
+      certificate.program basis := by rfl
 
 /-- The output threaded into postprocessing is the adversary's output at this table. -/
 @[simp] theorem costedCachedRelationFinder_adversaryOutput {pp : ProofParams}
@@ -1938,14 +1938,14 @@ adversary's. -/
     (family : ComputedAdaptiveActionStatementFSFamily pp) (hchar) {workLimit : Nat}
     (certificate : AdaptiveStatementAdversaryCostCertificate family workLimit) (basis) (O) :
     (family.costedCachedRelationFinder hchar certificate basis O).proverGroupWork =
-      certificate.proverGroupWork basis O := rfl
+      certificate.proverGroupWork basis O := by rfl
 
 /-- Likewise for the extractor execution. -/
 @[simp] theorem costedCachedKnowledgeExtractor_proverGroupWork {pp : ProofParams}
     (family : ComputedAdaptiveActionStatementFSFamily pp) (hchar) {workLimit : Nat}
     (certificate : AdaptiveStatementAdversaryCostCertificate family workLimit) (basis) (O) :
     (family.costedCachedKnowledgeExtractor hchar certificate basis O).proverGroupWork =
-      certificate.proverGroupWork basis O := rfl
+      certificate.proverGroupWork basis O := by rfl
 
 /-- The programmed execution succeeds exactly where the finder at the reduction's scalar basis
 succeeds. -/
@@ -2183,7 +2183,7 @@ theorem costedProgrammedCachedKnowledgeExtractor_groupWork_le {pp : ProofParams}
     (family.programmedCachedKnowledgeExtractorReductionProgram_groupWork_le hchar B C x y O)
 
 /-- One adversary execution plus one materialization of the canonical challenge vectors. -/
-def adaptiveStatementCachedRandomOracleQueries {pp : ProofParams}
+@[expose] def adaptiveStatementCachedRandomOracleQueries {pp : ProofParams}
     (family : ComputedAdaptiveActionStatementFSFamily pp) : Nat :=
   family.Q + 11 + (AdaptiveActionStatementShape pp).k
 

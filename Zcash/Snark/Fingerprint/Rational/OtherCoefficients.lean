@@ -1,9 +1,13 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Snark.Fingerprint.Rational.GroupingTable
-import Zcash.Snark.Fingerprint.Rational.OpeningWalk
+public import Zcash.Snark.Fingerprint.Rational.GroupingTable
+public import Zcash.Snark.Fingerprint.Rational.OpeningWalk
+
+@[expose] public section
 
 /-!
 # The `other` term list, and the fixed functions behind it

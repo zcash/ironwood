@@ -1,4 +1,8 @@
-import Mathlib.Probability.Distributions.Uniform
+module
+
+public import Mathlib.Probability.Distributions.Uniform
+
+@[expose] public section
 
 /-!
 # One-sided bias interfaces for oracle experiments
@@ -58,7 +62,7 @@ theorem PMFEventBiasLE.weightedBiasLE {Ω : Type*} [Fintype Ω]
       ≤ ideal x * w x + if ideal x < actual x then actual x - ideal x else 0 := by
     intro x
     by_cases hx : ideal x < actual x
-    · rw [if_pos hx]
+    · rw [ite_eq_left hx]
       calc actual x * w x
           = (ideal x + (actual x - ideal x)) * w x := by
             rw [add_tsub_cancel_of_le hx.le]
@@ -66,7 +70,7 @@ theorem PMFEventBiasLE.weightedBiasLE {Ω : Type*} [Fintype Ω]
         _ ≤ ideal x * w x + (actual x - ideal x) := by
             gcongr
             exact mul_le_of_le_one_right' (hw x)
-    · rw [if_neg hx, add_zero]
+    · rw [ite_eq_right hx, add_zero]
       gcongr
       exact not_lt.mp hx
   calc ∑ x, actual x * w x

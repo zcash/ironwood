@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Composition.StraightLineConstraint
+module
+
+public import Zcash.Snark.Soundness.Composition.StraightLineConstraint
+
+@[expose] public section
 
 /-!
 # The algebraic decode behind the straight-line constraint event
@@ -10,8 +14,6 @@ constraint outcome. Callers identify run artifacts with circuit artifacts.
 namespace Zcash.Snark
 
 open Classical
-
-local instance vestaInhabitedStraightLineDecodeSupply : Inhabited VestaG := ⟨0⟩
 
 variable {shape : Shape}
 
@@ -105,7 +107,7 @@ theorem straightLineRunReads_eq
     wrappedPreIpaReads (straightLineRunOutput family basis O) =
       fun i => O (algebraicFullPrefixesPre family.init
         ((family.adversary basis).run O) i) := by
-  simpa [runReads, runProof] using wrappedPreIpaReads_run family.toFamily basis O
+  exact wrappedPreIpaReads_run family.toFamily basis O
 
 /-- A decoding run is an accepting run: the event's own acceptance component, restated at the
 run's proof string and complete challenge record. -/

@@ -1,10 +1,14 @@
-import Zcash.Common.RelationWitness
-import Zcash.Snark.Soundness.Multiopen.RowBinding
-import Clean.Halo2.Compiler.Fixed
-import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
-import Clean.Halo2.Compiler.SelectorCompression
-import Zcash.Circuits.Integration.Assignment
-import Zcash.Snark.Keygen.Lagrange
+module
+
+public import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.Multiopen.RowBinding
+public import Clean.Halo2.Compiler.Fixed
+public import Zcash.Snark.Soundness.Multiopen.CanonicalRelation
+public import Clean.Halo2.Compiler.SelectorCompression
+public import Zcash.Circuits.Integration.Assignment
+public import Zcash.Snark.Keygen.Lagrange
+
+@[expose] public section
 
 /-!
 # Fixed-column commitment provenance

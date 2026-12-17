@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.AGM.AdaptiveSurfaces
-import Zcash.Snark.Soundness.AGM.DirectX4Columns
-import Zcash.Snark.Soundness.AGM.StraightLinePinnedRoots
+module
+
+public import Zcash.Snark.Soundness.AGM.AdaptiveSurfaces
+public import Zcash.Snark.Soundness.AGM.DirectX4Columns
+public import Zcash.Snark.Soundness.AGM.StraightLinePinnedRoots
+
+@[expose] public section
 
 /-!
 # Direct root surfaces for arbitrary adaptive online-AGM adversaries
@@ -15,8 +19,6 @@ open Classical CompPoly.CPolynomial
 open scoped ENNReal
 
 set_option maxRecDepth 10000
-
-local instance vestaInhabitedAdaptiveRootSurfaces : Inhabited VestaG := ⟨0⟩
 
 variable {shape : Shape}
 
@@ -47,7 +49,7 @@ theorem decodePreIpaPrefix?_isSome
     (decodePreIpaPrefix? (shape := shape) init n (fullPrefixesPre init p n)).isSome := by
   have h : Nonempty (DecodedPreIpaPrefix (shape := shape) init n
       (fullPrefixesPre init p n)) := ⟨⟨p, rfl⟩⟩
-  rw [decodePreIpaPrefix?, dif_pos h]
+  rw [decodePreIpaPrefix?, dite_eq_left h]
   rfl
 
 /-- Query-time representations of precisely the prover commitment points available at `n`,
@@ -208,7 +210,7 @@ theorem adaptiveX1AllRootSet_measure_le
     (source : List (AlgebraicPoint (F := Fp) basis))
     (hcovered : AdaptiveMembersCovered vk instanceCommitment ps source)
     (nu : Fin 11 → Fp) :
-    (PMF.uniformOfFintype Fp).toOuterMeasure
+    (uniformPMF Fp).toOuterMeasure
         (adaptiveX1AllRootSet vk instanceCommitment ps source hcovered nu) ≤
       ((shape.numPointSets * queryBudget shape * queryBudget shape : Nat) : ENNReal) /
         Fintype.card Fp := by
@@ -224,7 +226,7 @@ theorem adaptiveX1AllRootSet_measure_le
   rw [tsum_fintype]
   calc
     ∑ i : Fin shape.numPointSets,
-        (PMF.uniformOfFintype Fp).toOuterMeasure
+        (uniformPMF Fp).toOuterMeasure
           (adaptiveX1RootSet vk instanceCommitment ps source hcovered nu i)
       ≤ ∑ _i : Fin shape.numPointSets,
           (((queryBudget shape * queryBudget shape : Nat) : ENNReal) /
@@ -310,7 +312,7 @@ theorem adaptiveX2RootSet_measure_le
     (source : List (AlgebraicPoint (F := Fp) basis))
     (hcovered : AdaptiveMembersCovered vk instanceCommitment ps source)
     (nu : Fin 11 → Fp) :
-    (PMF.uniformOfFintype Fp).toOuterMeasure
+    (uniformPMF Fp).toOuterMeasure
         (adaptiveX2RootSet vk instanceCommitment ps source hcovered nu) ≤
       ((shape.numPointSets * queryBudget shape : Nat) : ENNReal) /
         Fintype.card Fp := by
@@ -429,7 +431,7 @@ theorem adaptiveX4ColumnCommitment
   by_cases hj : (j : Nat) < deployedX4PairCount vk instanceCommitment ps
       (chRecord nu (fun _ => 0))
   · simp only [adaptiveX4ColumnCoeffs, adaptiveX4ColumnUComp,
-      adaptiveX4ColumnWComp, dif_pos hj]
+      adaptiveX4ColumnWComp, dite_eq_left hj]
     let i := x4ColumnSetIndex vk instanceCommitment ps
       (chRecord nu (fun _ => 0)) (j : Nat)
     let members := adaptiveMemberRepresentations vk instanceCommitment ps memberSource hcovered nu i
@@ -438,8 +440,8 @@ theorem adaptiveX4ColumnCommitment
       (x4BatchCommitments_eq_memberPowerSum _ rfl vk instanceCommitment ps
         (chRecord nu (fun _ => 0)) hj).symm
   · simp only [adaptiveX4ColumnCoeffs, adaptiveX4ColumnUComp,
-      adaptiveX4ColumnWComp, dif_neg hj]
-    simpa only [x4BatchCommitments, if_neg hj] using
+      adaptiveX4ColumnWComp, dite_eq_right hj]
+    simpa only [x4BatchCommitments, ite_eq_right hj] using
       onlinePointCoordinates_commitment qSource ps.multiopenQPrime hqPrime
 
 /-- Query-time coordinates for the `x₄` columns.  Set columns are the direct `x₁` power

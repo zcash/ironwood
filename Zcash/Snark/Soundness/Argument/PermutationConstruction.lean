@@ -1,5 +1,9 @@
-import Clean.Utils.PermutationConstruction
-import Zcash.Snark.Soundness.Argument.Permutation
+module
+
+public import Clean.Utils.PermutationConstruction
+public import Zcash.Snark.Soundness.Argument.Permutation
+
+@[expose] public section
 
 /-! # Copy equalities from the permutation argument
 

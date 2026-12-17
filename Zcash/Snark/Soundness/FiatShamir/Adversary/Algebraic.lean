@@ -1,8 +1,12 @@
-import Zcash.Common.RelationProbabilityCoins
-import Zcash.Snark.Soundness.Decoded.Vesta
-import Zcash.Snark.Soundness.AGM.ProbabilityVesta
-import Zcash.Snark.Soundness.FiatShamir.Adversary.PreIpa
-import Zcash.Snark.Soundness.FiatShamir.Adversary.DomainReduction
+module
+
+public import Zcash.Common.RelationProbabilityCoins
+public import Zcash.Snark.Soundness.Decoded.Vesta
+public import Zcash.Snark.Soundness.AGM.ProbabilityVesta
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.PreIpa
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.DomainReduction
+
+@[expose] public section
 
 /-!
 # Fiat–Shamir to AGM handoff
@@ -21,8 +25,6 @@ open Zcash.Common
 open Zcash.Arithmetic (Msm Msm.zero)
 
 open scoped ENNReal
-
-local instance : Inhabited VestaG := ⟨0⟩
 
 /-! ## Minimal deployed transcript interface -/
 
@@ -388,12 +390,12 @@ theorem bindingWin_unbounded_measure_le {shape : Shape}
     (hβ : ∀ A₀ : OracleComp
         (BTranscript Fp VestaG (preIpaLen shape init.length 10 + 3 * shape.k)) Fp
         (AlgebraicWfProof basis vk instanceCommitment), A₀.QueryBound Q →
-      (PMF.uniformOfFintype
+      (uniformPMF
           (BTranscript Fp VestaG
             (preIpaLen shape init.length 10 + 3 * shape.k) → Fp)).toOuterMeasure
         {O | fsWinsFull A₀ (fullAlgebraicBindingAttack basis vk instanceCommitment)
           (algebraicFullPrefixesPre init) (algebraicFullPrefixes init) O} ≤ β) :
-    (PMF.uniformOfFintype
+    (uniformPMF
         ((BTranscript Fp VestaG (preIpaLen shape init.length 10 + 3 * shape.k) ⊕
             {t // t ∈ A.reachSet}) → Fp)).toOuterMeasure
       {O' | fsWinsFull
@@ -422,31 +424,31 @@ theorem uniformURS_basis_transfer {k : ℕ} {C : Type*} [Fintype C] [Nonempty C]
     (basisOf : Ω → AugmentedIndex (2 ^ k) → VestaG)
     (E : Set ((AugmentedIndex (2 ^ k) → VestaG) × C))
     (hURS : OrchardUniformURSIdentification setup k B basisOf) :
-    (independentProductPMF setup (PMF.uniformOfFintype C)).toOuterMeasure
+    (independentProductPMF setup (uniformPMF C)).toOuterMeasure
         ((fun p => (basisOf p.1, p.2)) ⁻¹' E) =
-      (PMF.uniformOfFintype ((AugmentedIndex (2 ^ k) → Fp) × C)).toOuterMeasure
+      (uniformPMF ((AugmentedIndex (2 ^ k) → Fp) × C)).toOuterMeasure
         ((fun p => (scalarBasis B p.1, p.2)) ⁻¹' E) := by
-  let coinPMF := PMF.uniformOfFintype C
+  let coinPMF := uniformPMF C
   have hprod :
       (independentProductPMF setup coinPMF).map (fun p => (basisOf p.1, p.2)) =
         (independentProductPMF
-          (PMF.uniformOfFintype (AugmentedIndex (2 ^ k) → Fp)) coinPMF).map
+          (uniformPMF (AugmentedIndex (2 ^ k) → Fp)) coinPMF).map
             (fun p => (scalarBasis B p.1, p.2)) := by
     calc
       _ = independentProductPMF (setup.map basisOf) coinPMF :=
         independentProductPMF_map_left setup coinPMF basisOf
       _ = independentProductPMF
-          ((PMF.uniformOfFintype (AugmentedIndex (2 ^ k) → Fp)).map (scalarBasis B))
+          ((uniformPMF (AugmentedIndex (2 ^ k) → Fp)).map (scalarBasis B))
           coinPMF := congrArg (fun p => independentProductPMF p coinPMF) hURS
       _ = _ := (independentProductPMF_map_left
-        (PMF.uniformOfFintype (AugmentedIndex (2 ^ k) → Fp)) coinPMF
+        (uniformPMF (AugmentedIndex (2 ^ k) → Fp)) coinPMF
         (scalarBasis B)).symm
   have hmeasure := congrArg
     (fun p : PMF ((AugmentedIndex (2 ^ k) → VestaG) × C) => p.toOuterMeasure E) hprod
   change ((independentProductPMF setup coinPMF).map
       (fun p => (basisOf p.1, p.2))).toOuterMeasure E =
     ((independentProductPMF
-      (PMF.uniformOfFintype (AugmentedIndex (2 ^ k) → Fp)) coinPMF).map
+      (uniformPMF (AugmentedIndex (2 ^ k) → Fp)) coinPMF).map
         (fun p => (scalarBasis B p.1, p.2))).toOuterMeasure E at hmeasure
   rw [PMF.toOuterMeasure_map_apply, PMF.toOuterMeasure_map_apply] at hmeasure
   rw [hmeasure, independentProductPMF_uniform]
@@ -571,7 +573,7 @@ theorem multiopenCommitment_eq_eval
 attribute [local irreducible] multiopenMsm
 
 /-- Evaluating against the reconstructed URS is invariant under structure eta. -/
-private theorem eval_urs_eta (m : Msm shape.k Fp VestaG) :
+theorem eval_urs_eta (m : Msm shape.k Fp VestaG) :
     m.eval (⟨shape.k, (ursOfAugmentedBasis shape.k basis).g,
         (ursOfAugmentedBasis shape.k basis).w,
         (ursOfAugmentedBasis shape.k basis).u⟩ : URS VestaG)
@@ -594,7 +596,7 @@ structure RepresentedMultiopen
     = reps.map (fun t => (t.1, t.2.point))
 
 /-- Rebuild a scalar–point list from lookups into a covering list of represented points. -/
-private theorem list_eq_map_pmap_lookup {β : Type*} (point : β → VestaG)
+theorem list_eq_map_pmap_lookup {β : Type*} (point : β → VestaG)
     (L : List β) : (l : List (Fp × VestaG)) →
     (H : ∀ pr ∈ l, (L.find? (fun ap => point ap = pr.2)).isSome) →
     l = (l.pmap (fun pr h => (pr.1, (L.find? (fun ap => point ap = pr.2)).get h)) H).map

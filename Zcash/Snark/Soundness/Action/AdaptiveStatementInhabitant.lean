@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementModel
-import Zcash.Snark.Soundness.Multiopen.PermutationColumns
-import Zcash.Snark.Soundness.AGM.ZeroFamily
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementModel
+public import Zcash.Snark.Soundness.Multiopen.PermutationColumns
+public import Zcash.Snark.Soundness.AGM.ZeroFamily
+
+@[expose] public section
 
 /-!
 # Non-vacuity of the adaptive-statement Action interface
@@ -23,8 +27,6 @@ open Halo2 Keygen
 open Zcash.Circuits
 open Zcash.Circuits.Action
 open Zcash.Arithmetic (Msm derivedUrsGLagrange derivedUrsGLagrange_length omegaOf)
-
-local instance adaptiveInhabitantVestaInhabited : Inhabited VestaG := ⟨0⟩
 
 /-! ## Representations of monomial commitments -/
 
@@ -97,15 +99,9 @@ theorem adaptiveStatementLagrangePrefix :
               (omegaOf (ursOfAugmentedBasis (AdaptiveActionStatementShape pp).k basis).k)
               (Pi.single i (1 : Fp)))) :=
   ofPrefix_setup_of_closed _
-    (by
-      simpa only [ursOfAugmentedBasis_k, AdaptiveActionStatementShape,
-        Halo2.CircuitShape.withProofParams_k] using
-          Nat.le_of_lt_succ actionCircuit.domainExponent_lt)
+    (Nat.le_of_lt_succ actionCircuit.domainExponent_lt)
     (derivedUrsGLagrange_generator_eq _
-      (by
-        simpa only [ursOfAugmentedBasis_k, AdaptiveActionStatementShape,
-          Halo2.CircuitShape.withProofParams_k] using
-            Nat.le_of_lt_succ actionCircuit.domainExponent_lt))
+      (Nat.le_of_lt_succ actionCircuit.domainExponent_lt))
 
 /-- The canonical augmented-basis representation of a fixed-column commitment, using the dense
 keygen row and Halo2's default blind `1`. -/
@@ -157,9 +153,7 @@ def canonicalActionPermutationRepresentation
         rw [← hk]
         exact Nat.le_of_lt_succ actionCircuit.domainExponent_lt
       let setup := LagrangePrefixSetup.ofDerived urs hkUrs
-      have hcTop : (c : ℕ) < actionCircuit.permutationColumnCount := by
-        simpa only [AdaptiveActionStatementShape,
-          Halo2.CircuitShape.withProofParams_numPermutationColumns] using c.isLt
+      have hcTop : (c : ℕ) < actionCircuit.permutationColumnCount := c.isLt
       have hcommit := actionCircuit.permutationCommitments_getD_eq_commitInstance
         urs hk setup.length_eq setup.generator_eq (c : ℕ) hcTop
       have hrows :
@@ -174,17 +168,14 @@ def canonicalActionPermutationRepresentation
                   (actionCircuit.permutationRows (c : ℕ)) 1 :=
             (LagrangeCommitmentKey.commitInstance_eq _ _ 1).symm
           _ = _ := hcommit.symm
-      let cTop : Fin actionCircuit.permutationColumnCount :=
-        ⟨c, by simpa only [AdaptiveActionStatementShape,
-          Halo2.CircuitShape.withProofParams_numPermutationColumns] using c.isLt⟩
       have hVk :
           commit urs
                 (instanceCoefficients (2 ^ urs.k) (omegaOf urs.k)
                   (actionCircuit.permutationRows (c : ℕ))) +
                 (1 : Fp) • urs.w =
-              (actionCircuit.toVerifierKey urs).permutationCommonCommitment cTop := by
-        rw [actionCircuit.toVerifierKey_permutationCommonCommitment]
-        simpa only [cTop, Fin.val_cast] using hrows
+              (actionCircuit.toVerifierKey urs).permutationCommonCommitment c := by
+        rw [actionCircuit.toVerifierKey_permutationCommonCommitment urs c]
+        exact hrows
       simpa only [urs, adaptiveActionStatementVk,
         TopLevelCircuit.omega, Zcash.Arithmetic.pastaDomain_omega_eq, hk] using hVk)
 
@@ -566,7 +557,7 @@ theorem zeroAdaptiveSource_instance
   · have hbound := congrFun (congrFun
       (adaptiveActionStatementInstanceCommitment_eq_bounded pp basis (zeroAdaptiveInputs pp)) p)
       column
-    rw [boundedAdaptiveStatementInstanceCommitment, if_neg hcolumn] at hbound
+    rw [boundedAdaptiveStatementInstanceCommitment, ite_eq_right hcolumn] at hbound
     exact ⟨blindAlgebraicPoint basis,
       mem_zeroAdaptiveSource_of_mem_fixed pp basis
         (blindAlgebraicPoint_mem_zeroAdaptiveFixedRepresentations pp basis), hbound.symm⟩

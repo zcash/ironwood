@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
-import Zcash.Snark.Soundness.Pricing.DegreeWalk
+module
+
+public import Zcash.Snark.Soundness.Composition.DeployedConstraintContainment
+public import Zcash.Snark.Soundness.Pricing.DegreeWalk
+
+@[expose] public section
 
 /-!
 # Pricing the deployed `x`-squeeze schedule
@@ -87,12 +91,12 @@ theorem natDegree_preXQuotient_mul_le {d : ℕ} (n : ℕ) (hp : Fin d → CPoly)
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · simp [preXQuotient]
   · obtain ⟨d', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.pos_iff_ne_zero.mp hd)
-    refine le_trans natDegree_mul_le ?_
+    refine le_trans (natDegree_mul_le _ _) ?_
     have h1 : (preXQuotient n hp).natDegree ≤ n * d' + Bq := by
       rw [preXQuotient]
       refine natDegree_sum_le_of_forall_le _ _ ?_
       intro i _
-      refine le_trans natDegree_mul_le ?_
+      refine le_trans (natDegree_mul_le _ _) ?_
       rw [show ((X : CPoly) ^ (n * i.val)).natDegree = n * i.val from by
         rw [natDegree_toPoly, toPoly_pow, X_toPoly, Polynomial.natDegree_X_pow]]
       exact Nat.add_le_add (Nat.mul_le_mul_left n (Nat.lt_succ_iff.mp i.isLt)) (h i)
@@ -193,8 +197,6 @@ theorem natDegree_committedPreXConstraintDifference_le {G : Type*} [Inhabited G]
 
 variable {shape : Shape}
 
-local instance vestaInhabitedScheduleBudget : Inhabited VestaG := ⟨0⟩
-
 /-- The deployed constraint difference's degree cap: the point polynomials and quotient pieces
 are coordinate polynomials of degree below the basis size `2^k`. -/
 theorem natDegree_deployedConstraintDifferencePreX_le
@@ -232,7 +234,7 @@ theorem deployedConstraintXBadSet_measure_le
     (O : BTranscript Fp VestaG (preIpaLen shape family.init.length 10 + 3 * shape.k) → Fp)
     {D : ℕ}
     (hdeg : (deployedConstraintDifferencePreX family basis O).natDegree ≤ D) :
-    (PMF.uniformOfFintype Fp).toOuterMeasure (deployedConstraintXBadSet family basis O)
+    (uniformPMF Fp).toOuterMeasure (deployedConstraintXBadSet family basis O)
       ≤ (D : ℝ≥0∞) / (Fintype.card Fp : ℝ≥0∞) := by
   refine le_trans (uniformChallenge_szBadSet _) ?_
   gcongr
@@ -242,7 +244,7 @@ theorem deployedConstraintXBadSet_measure_le
 /-- **The deployed `x`-squeeze schedule from the degree caps.** The pricing half is discharged
 outright at `epsilonX = max D Dq / |𝔽|`. This generic constructor consumes the derived
 pinning equation; captured deployed families obtain it from `DeployedConstraintXOnlineTrace`. -/
-def deployedConstraintXSqueezeSchedule_of_pinned
+theorem deployedConstraintXSqueezeSchedule_of_pinned
     (family : ComputedDeployedRootFSFamily shape)
     {B W Dc D Dq : ℕ} (hB : 1 ≤ B) (hkB : 2 ^ shape.k - 1 ≤ B)
     (hnB : ∀ basis, (family.vk basis).n - 1 ≤ B)
@@ -266,7 +268,7 @@ def deployedConstraintXSqueezeSchedule_of_pinned
   pinned := hpinned
 
 /-- A stronger convenience constructor deriving exact pinning from strict prefix determination. -/
-def deployedConstraintXSqueezeSchedule_of_prefixDetermined
+theorem deployedConstraintXSqueezeSchedule_of_prefixDetermined
     (family : ComputedDeployedRootFSFamily shape)
     (hcausal : DeployedConstraintXPrefixDetermined family)
     {B W Dc D Dq : ℕ} (hB : 1 ≤ B) (hkB : 2 ^ shape.k - 1 ≤ B)

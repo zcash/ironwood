@@ -1,12 +1,40 @@
-import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
-import Zcash.Snark.Fixtures.MultiAction.Random.Faithfulness
-import Zcash.Snark.Fixtures.MultiAction.Random.Negative
-import Zcash.Snark.Fixtures.MultiAction.Random.Boundary
-import Zcash.Snark.Fixtures.MultiAction.Random.Epsilon
-import Zcash.Snark.Fixtures.PostNu63Random
-import Zcash.Snark.Fixtures.MultiAction.Random.Transcript
-import Zcash.Snark.Fixtures.MultiAction.Random.ProofBytes
-import Zcash.Meta.AxiomCheck
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
+public import Zcash.Snark.Fixtures.MultiAction.Random.Faithfulness
+public import Zcash.Snark.Fixtures.MultiAction.Random.Negative
+public import Zcash.Snark.Fixtures.MultiAction.Random.Boundary
+public import Zcash.Snark.Fixtures.MultiAction.Random.Epsilon
+public import Zcash.Snark.Fixtures.PostNu63Random
+public import Zcash.Snark.Fixtures.MultiAction.Random.Transcript
+public import Zcash.Snark.Fixtures.MultiAction.Random.ProofBytes
+public import Zcash.Meta.AxiomCheck
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.Fixture
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.Faithfulness
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.Negative
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.Boundary
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.Epsilon
+public meta import Zcash.Snark.Fixtures.PostNu63Random
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.Transcript
+public meta import Zcash.Snark.Fixtures.MultiAction.Random.ProofBytes
+public meta import Zcash.Meta.AxiomCheck
+-- The modules that own the compiled checks pinned below: the census reads where each
+-- check's axiom was emitted, which is in its owner's private scope.
+import all CompElliptic.Curves.PastaOrder
+import all CompElliptic.Fields.Pasta
+import all Zcash.Snark.Fixtures.MultiAction.Random.Epsilon
+import all Zcash.Snark.Fixtures.MultiAction.Random.Faithfulness
+import all Zcash.Snark.Fixtures.MultiAction.Random.FiatShamir
+import all Zcash.Snark.Fixtures.MultiAction.Random.Fixture
+import all Zcash.Snark.Fixtures.MultiAction.Random.Negative
+import all Zcash.Snark.Fixtures.MultiAction.Random.ProofBytes
+import all Zcash.Snark.Fixtures.MultiAction.Random.Transcript
+import all Zcash.Snark.Fixtures.PostNu63Random
+import all Zcash.Snark.Keygen.Certificate
+
+@[expose] public section
 
 /-!
 # Checked trust boundary of the random two-action fixture
@@ -178,14 +206,14 @@ assert_axioms Zcash.Snark.FixtureRandom2.nonInteractiveFingerprint_matches_deriv
 /-- info: 'Zcash.Snark.FixtureRandom2.nonInteractiveFingerprint_matches_derived' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
- Zcash.Snark.FixtureRandom2.deriveChallenges_matches_captured_schedule._native.native_decide.ax_1_1,
- Zcash.Snark.FixtureRandom2.fingerprint_matches._native.native_decide.ax_1_1,
- Zcash.Snark.FixtureRandom2.instance_commitments_derived._native.native_decide.ax_1_1,
- Zcash.Snark.Keygen.certificate._native.native_decide.ax_1_1,
  Zcash.Snark.PostNu63Fixture.randomMulti_uses_same_fixedCommitments._native.native_decide.ax_1_1,
  Zcash.Snark.PostNu63Fixture.randomMulti_uses_same_permutationCommonCommitments._native.native_decide.ax_1_1,
  Zcash.Snark.PostNu63Fixture.randomMulti_uses_same_ursG._native.native_decide.ax_1_1,
  Zcash.Snark.PostNu63Fixture.randomMulti_uses_same_wu._native.native_decide.ax_1_1,
+ Zcash.Snark.Keygen.certificate._native.native_decide.ax_1_1,
+ Zcash.Snark.FixtureRandom2.deriveChallenges_matches_captured_schedule._native.native_decide.ax_1_1,
+ Zcash.Snark.FixtureRandom2.fingerprint_matches._native.native_decide.ax_1_1,
+ Zcash.Snark.FixtureRandom2.instance_commitments_derived._native.native_decide.ax_1_1,
  CompElliptic.Curves.Pasta.Pallas.q_nsmul_Gpt._native.native_decide.ax_1_1,
  CompElliptic.Curves.Pasta.Vesta.p_nsmul_Gpt._native.native_decide.ax_1_1] -/
 #guard_msgs (whitespace := lax) in
@@ -338,12 +366,12 @@ assert_axioms Zcash.Snark.FixtureRandom2.fingerprint_matches_positional +native(
   Zcash.Snark.FixtureRandom2.valid_capture_assembles)
 
 /-- info: 'Zcash.Snark.FixtureRandom2.fingerprint_matches_positional' depends on axioms: [propext,
-Classical.choice,
-Quot.sound,
-Zcash.Snark.FixtureRandom2.capturedMsm_other_bases_nodup._native.native_decide.ax_1_1,
-Zcash.Snark.FixtureRandom2.fingerprint_matches._native.native_decide.ax_1_1,
-Zcash.Snark.FixtureRandom2.otherLen_eq._native.native_decide.ax_1_1,
-Zcash.Snark.FixtureRandom2.valid_capture_assembles._native.native_decide.ax_1_1] -/
+ Classical.choice,
+ Quot.sound,
+ Zcash.Snark.FixtureRandom2.capturedMsm_other_bases_nodup._native.native_decide.ax_1_1,
+ Zcash.Snark.FixtureRandom2.otherLen_eq._native.native_decide.ax_1_1,
+ Zcash.Snark.FixtureRandom2.fingerprint_matches._native.native_decide.ax_1_1,
+ Zcash.Snark.FixtureRandom2.valid_capture_assembles._native.native_decide.ax_1_1] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Zcash.Snark.FixtureRandom2.fingerprint_matches_positional
 

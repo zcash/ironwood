@@ -1,9 +1,13 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Mathlib.Algebra.MvPolynomial.SchwartzZippel
-import Zcash.Arithmetic
+public import Mathlib.Algebra.MvPolynomial.SchwartzZippel
+public import Zcash.Arithmetic
+
+@[expose] public section
 
 /-!
 # The Schwartz–Zippel soundness bound for the fingerprint

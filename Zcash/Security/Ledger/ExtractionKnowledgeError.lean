@@ -1,10 +1,14 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Security.Ledger.ExtractionArm
-import Zcash.Security.RedDSA.KnowledgeError
-import Zcash.Security.KeyBinding.Probability
+public import Zcash.Security.Ledger.ExtractionArm
+public import Zcash.Security.RedDSA.KnowledgeError
+public import Zcash.Security.KeyBinding.Probability
+
+@[expose] public section
 
 /-!
 # The extraction-failure arm's κ in the oracle model
@@ -75,7 +79,7 @@ is the Pedersen commitment at the slots `𝒱 = basis v_idx`, `ℛ = basis r_idx
 is the Schnorr equation at base ℛ, with the challenge read off the table at the query point
 `queryOf R vk m`. A record update of `P₀`, so the tree depth —and with it the ledger
 type— depends on neither the basis nor the table. -/
-def primitivesAtBasis (basis : Fin m → G) (table : Q → ZMod r) :
+abbrev primitivesAtBasis (basis : Fin m → G) (table : Q → ZMod r) :
     Primitives (ZMod r) G IVK NK RHO PSI MHASH MENC MSG SIG :=
   { P₀ with
     valueCommit := fun v rcv => (v : ZMod r) • basis v_idx + rcv • basis r_idx
@@ -226,7 +230,7 @@ def allConservedOrBreak_extractFail
       rw [allConservedOrBreak] at h
       by_cases heq : txNetValue tx = tx.vBalance
       · rw [ValueShape.premissOrBreakFallible] at h
-        rw [dif_pos heq] at h
+        rw [dite_eq_left heq] at h
         simp only at h
         split at h
         next brk hb =>
@@ -237,12 +241,12 @@ def allConservedOrBreak_extractFail
           rw [List.find?_cons_of_neg (by simp [heq]), hfind]
         next hall => exact absurd h (by simp)
       · rw [ValueShape.premissOrBreakFallible] at h
-        rw [dif_neg heq] at h
+        rw [dite_eq_right heq] at h
         by_cases hex : tx.bvk P
             = extractor (tx.bvk P) tx.sighash (binding.toSig tx.bindingSig) • shape.Rbase
-        · rw [dif_pos hex] at h
+        · rw [dite_eq_left hex] at h
           exact absurd h (by simp)
-        · rw [dif_neg hex] at h
+        · rw [dite_eq_right hex] at h
           simp only [PSum.inr.injEq] at h
           subst h
           exact ⟨tx, List.find?_cons_of_pos (by simp [heq]), rfl, rfl, rfl⟩
@@ -422,7 +426,6 @@ theorem extractFail_mem_kappaEventAt
         (queryOf (toSig tx.bindingSig).R (bvkAt m v_idx r_idx P₀ basis tx)
           tx.sighash) <;>
       simp [hfindAnnK]
-    rfl
   constructor
   · -- the game's verification equation, from the ledger's, through the effective evaluations
     unfold VerifiesAt dischargeChallengeAt

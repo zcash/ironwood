@@ -1,8 +1,12 @@
+module
+
 import Mathlib.Tactic.Ring
-import Zcash.Common.Oracle.LabeledOracleComp
-import Zcash.Security.Ledger.ExtractionKnowledgeError
-import Zcash.Security.BindingSignature.DiscreteLog
-import Zcash.Common.RelationProbabilityCoins
+public import Zcash.Common.Oracle.LabeledOracleComp
+public import Zcash.Security.Ledger.ExtractionKnowledgeError
+public import Zcash.Security.BindingSignature.DiscreteLog
+public import Zcash.Common.RelationProbabilityCoins
+
+@[expose] public section
 
 /-!
 # The conservation relation arm in the oracle model
@@ -82,7 +86,7 @@ def allConservedOrBreak_valueRelation
       rw [allConservedOrBreak] at h
       by_cases heq : txNetValue tx = tx.vBalance
       · rw [ValueShape.premissOrBreakFallible] at h
-        rw [dif_pos heq] at h
+        rw [dite_eq_left heq] at h
         simp only at h
         split at h
         next brk hb =>
@@ -93,11 +97,11 @@ def allConservedOrBreak_valueRelation
           rw [List.find?_cons_of_neg (by simp [heq]), hfind]
         next hall => exact absurd h (by simp)
       · rw [ValueShape.premissOrBreakFallible] at h
-        rw [dif_neg heq] at h
+        rw [dite_eq_right heq] at h
         by_cases hex : tx.bvk P
             = extractor (tx.bvk P) tx.sighash (binding.toSig tx.bindingSig) • shape.Rbase
         · exact ⟨tx, List.find?_cons_of_pos (by simp [heq]), hex⟩
-        · rw [dif_neg hex] at h
+        · rw [dite_eq_right hex] at h
           exact absurd h (by simp)
 
 /-- The conservation reduction's relation arm at prefix `i` breaks at the prefix's first
@@ -216,7 +220,6 @@ theorem valueRelation_finder_isSomeAt [DecidableEq (ZMod r)]
         (queryOf (toSig tx.bindingSig).R (bvkAt m v_idx r_idx P₀ basis tx)
           tx.sighash) <;>
       simp [hfindAnnK]
-    rfl
   -- decide the three guards from validity and the selection
   have heqtx : txNetValue tx ≠ tx.vBalance := by
     have := List.find?_some hfind
@@ -243,7 +246,7 @@ theorem valueRelation_finder_isSomeAt [DecidableEq (ZMod r)]
   unfold valueRelFinder
   rw [hfindAnnK]
   dsimp only
-  rw [dif_pos ⟨hc1, hc2, hc3⟩]
+  rw [dite_eq_left ⟨hc1, hc2, hc3⟩]
   rfl
 
 end ArmBound

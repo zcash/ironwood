@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.AGM.DeployedSyntheticOpened
-import Zcash.Snark.Soundness.AGM.DeployedRootDecode
+module
+
+public import Zcash.Snark.Soundness.AGM.DeployedSyntheticOpened
+public import Zcash.Snark.Soundness.AGM.DeployedRootDecode
+
+@[expose] public section
 
 /-!
 # A decode presented through the opened-batch interface

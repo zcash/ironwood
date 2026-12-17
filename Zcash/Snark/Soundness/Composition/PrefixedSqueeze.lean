@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.DeployedRuntime
-import Zcash.Snark.Soundness.FiatShamir.PinnedSqueeze
+module
+
+public import Zcash.Snark.Soundness.Composition.DeployedRuntime
+public import Zcash.Snark.Soundness.FiatShamir.PinnedSqueeze
+
+@[expose] public section
 
 /-!
 # The prefixed `x` squeeze
@@ -165,7 +169,7 @@ theorem badX_le_via_squeeze_prefixed {T' : Type*} [DecidableEq T']
         algebraicFullPrefixesPre family.init ((family.adversary basis).run O) 4)
     {epsilon : ENNReal}
     (hbad : forall basis t nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (badF basis t nu) <= epsilon)
+      (uniformPMF Fp).toOuterMeasure (badF basis t nu) <= epsilon)
     (hcontX : forall basis, {coins : family.Coins | ¬ goodX basis coins} <=
       {coins : family.Coins |
         coins (algebraicFullPrefixesPre family.init
@@ -175,7 +179,7 @@ theorem badX_le_via_squeeze_prefixed {T' : Type*} [DecidableEq T']
             (fun i : Fin 4 => coins (algebraicFullPrefixesPre family.init
               ((family.adversary basis).run coins) (i.castLE (by omega))))}) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.Coins)).toOuterMeasure
+      (uniformPMF family.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           {q : (AugmentedIndex (2 ^ shape.k) -> VestaG) × family.Coins | ¬ goodX q.1 q.2})
       <= (family.Q + 1 : Nat) * epsilon := by
@@ -186,10 +190,10 @@ theorem badX_le_via_squeeze_prefixed {T' : Type*} [DecidableEq T']
         (fun setup => {coins : family.Coins |
           ¬ goodX (orchardGeneratorROBasis query setup) coins}) x.1} := by
     ext p
-    simp only [Set.mem_preimage, Set.mem_setOf_eq]
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq]
   rw [hset]
   refine independentProductPMF_fiber_bound (orchardGeneratorROSetup query)
-    (PMF.uniformOfFintype family.Coins)
+    (uniformPMF family.Coins)
     (fun setup => {coins : family.Coins |
       ¬ goodX (orchardGeneratorROBasis query setup) coins}) ?_
   intro setup
@@ -243,7 +247,7 @@ theorem badAt_le_via_squeeze_prefixed {T' : Type*} [DecidableEq T'] (n : Fin 11)
         algebraicFullPrefixesPre family.init ((family.adversary basis).run O) n)
     {epsilon : ENNReal}
     (hbad : forall basis t nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (badF basis t nu) <= epsilon)
+      (uniformPMF Fp).toOuterMeasure (badF basis t nu) <= epsilon)
     (hcont : forall basis, {coins : family.Coins | ¬ good basis coins} <=
       {coins : family.Coins |
         coins (algebraicFullPrefixesPre family.init
@@ -254,7 +258,7 @@ theorem badAt_le_via_squeeze_prefixed {T' : Type*} [DecidableEq T'] (n : Fin 11)
               ((family.adversary basis).run coins)
               (i.castLE (le_of_lt n.isLt))))}) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype family.Coins)).toOuterMeasure
+      (uniformPMF family.Coins)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           {q : (AugmentedIndex (2 ^ shape.k) -> VestaG) × family.Coins | ¬ good q.1 q.2})
       <= (family.Q + 1 : Nat) * epsilon := by
@@ -265,10 +269,10 @@ theorem badAt_le_via_squeeze_prefixed {T' : Type*} [DecidableEq T'] (n : Fin 11)
         (fun setup => {coins : family.Coins |
           ¬ good (orchardGeneratorROBasis query setup) coins}) x.1} := by
     ext p
-    simp only [Set.mem_preimage, Set.mem_setOf_eq]
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq]
   rw [hset]
   refine independentProductPMF_fiber_bound (orchardGeneratorROSetup query)
-    (PMF.uniformOfFintype family.Coins)
+    (uniformPMF family.Coins)
     (fun setup => {coins : family.Coins |
       ¬ good (orchardGeneratorROBasis query setup) coins}) ?_
   intro setup
@@ -321,8 +325,8 @@ theorem badAt_table_le_via_squeeze_prefixed (n : Fin 11)
             ((family.adversary basis).run O) n) v)) n =
         algebraicFullPrefixesPre family.init ((family.adversary basis).run O) n)
     {epsilon : ENNReal}
-    (hbad : forall t nu, (PMF.uniformOfFintype Fp).toOuterMeasure (badF t nu) <= epsilon) :
-    (PMF.uniformOfFintype (BTranscript Fp VestaG
+    (hbad : forall t nu, (uniformPMF Fp).toOuterMeasure (badF t nu) <= epsilon) :
+    (uniformPMF (BTranscript Fp VestaG
         (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp)).toOuterMeasure
       {O | O (algebraicFullPrefixesPre family.init ((family.adversary basis).run O) n) ∈
         badF (algebraicFullPrefixesPre family.init ((family.adversary basis).run O) n)
@@ -391,9 +395,9 @@ theorem squeezeSurfaceEvent_prob_le {T' : Type*} [DecidableEq T'] (n : Fin 11)
         algebraicFullPrefixesPre family.init ((family.adversary basis).run O) n)
     {epsilon : ENNReal}
     (hbad : forall basis t nu,
-      (PMF.uniformOfFintype Fp).toOuterMeasure (badF basis t nu) <= epsilon) :
+      (uniformPMF Fp).toOuterMeasure (badF basis t nu) <= epsilon) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype (BTranscript Fp VestaG
+      (uniformPMF (BTranscript Fp VestaG
         (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           squeezeSurfaceEvent n family badF)
@@ -414,10 +418,10 @@ theorem squeezeSurfaceEvent_prob_le {T' : Type*} [DecidableEq T'] (n : Fin 11)
               ((family.adversary (orchardGeneratorROBasis query setup)).run O)
               (i.castLE (le_of_lt n.isLt))))}) x.1} := by
     ext p
-    simp only [Set.mem_preimage, Set.mem_setOf_eq, squeezeSurfaceEvent]
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq, squeezeSurfaceEvent]
   rw [hset]
   refine independentProductPMF_fiber_bound (orchardGeneratorROSetup query)
-    (PMF.uniformOfFintype (BTranscript Fp VestaG
+    (uniformPMF (BTranscript Fp VestaG
       (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))
     (fun setup => {O | O (algebraicFullPrefixesPre family.init
         ((family.adversary (orchardGeneratorROBasis query setup)).run O) n) ∈
@@ -466,7 +470,7 @@ theorem hstab_of_prefixDeterminedAt (family : ComputedAlgebraicFSFamily shape) (
   intro basis O v
   refine hdet basis _ O ?_
   intro t ht
-  rw [Function.update_apply, if_neg]
+  rw [Function.update_apply, ite_eq_right]
   intro hEq
   have hlen : (algebraicFullPrefixesPre family.init
       ((family.adversary basis).run O) n).val.length
@@ -502,7 +506,7 @@ theorem hstab_of_xPrefixDetermined (family : ComputedAlgebraicFSFamily shape)
   intro basis O v
   refine hdet basis _ O ?_
   intro t ht
-  rw [Function.update_apply, if_neg]
+  rw [Function.update_apply, ite_eq_right]
   intro hEq
   have hlen : (algebraicFullPrefixesPre family.init
       ((family.adversary basis).run O) 4).val.length

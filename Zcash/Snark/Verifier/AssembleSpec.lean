@@ -1,4 +1,8 @@
-import Zcash.Snark.Verifier.Assemble
+module
+
+public import Zcash.Snark.Verifier.Assemble
+
+@[expose] public section
 
 /-!
 # What the rejecting assembly returns when it accepts
@@ -33,8 +37,8 @@ theorem constructIntermediateSets?_eq_some {k : ℕ} [DecidableEq F] [DecidableE
     grouped = constructIntermediateSets queries := by
   unfold constructIntermediateSets? at h
   by_cases hd : hasDuplicateCommitmentPoint queries = true
-  · rw [if_pos hd] at h; exact absurd h (by simp)
-  · rw [if_neg hd] at h; exact (Option.some.injEq _ _ |>.mp h).symm
+  · rw [ite_eq_left hd] at h; exact absurd h (by simp)
+  · rw [ite_eq_right hd] at h; exact (Option.some.injEq _ _ |>.mp h).symm
 
 omit [AddCommGroup G] [Module F G] in
 /-- `assembleOpening?` returning `some` is the non-rejecting opening. -/
@@ -44,8 +48,8 @@ theorem assembleOpening?_eq_some {k : ℕ} (x1 x2 x3 x4 : F) (qPrime : G) (u : L
     opened = assembleOpening x1 x2 x3 x4 qPrime u grouped incoming := by
   unfold assembleOpening? at h
   by_cases hc : u.length = grouped.sets.length ∧ grouped.points.length = grouped.sets.length
-  · rw [if_pos hc] at h; exact (Option.some.injEq _ _ |>.mp h).symm
-  · rw [if_neg hc] at h; exact absurd h (by simp)
+  · rw [ite_eq_left hc] at h; exact (Option.some.injEq _ _ |>.mp h).symm
+  · rw [ite_eq_right hc] at h; exact absurd h (by simp)
 
 omit [AddCommGroup G] [Module F G] in
 /-- `assembleFinalMsm?` returning `some` is the non-rejecting final MSM. -/
@@ -74,21 +78,21 @@ theorem assemble?_eq_some {shape : Shape} [DecidableEq F] [DecidableEq G] [Inhab
     m = assembleFinalMsm ps ch (constructIntermediateSets (assembleQueries vk instanceCommitment ps ch)) := by
   unfold assemble? at h
   by_cases hwf : proofStringWellFormed ps = true
-  · rw [if_pos hwf] at h
+  · rw [ite_eq_left hwf] at h
     by_cases hxn : ch.x ^ vk.n = (1 : F)
-    · rw [if_pos hxn] at h; exact absurd h (by simp)
-    · rw [if_neg hxn] at h
+    · rw [ite_eq_left hxn] at h; exact absurd h (by simp)
+    · rw [ite_eq_right hxn] at h
       cases hcis : constructIntermediateSets? (assembleQueries vk instanceCommitment ps ch) with
       | none => rw [hcis] at h; exact absurd h (by simp)
       | some grouped =>
           rw [hcis] at h
           simp only [] at h
           by_cases hpts : multiopenPointsAvoidX3 ch.x3 grouped = true
-          · rw [if_pos hpts] at h
+          · rw [ite_eq_left hpts] at h
             rw [← constructIntermediateSets?_eq_some hcis]
             exact assembleFinalMsm?_eq_some ps ch grouped h
-          · rw [if_neg hpts] at h; exact absurd h (by simp)
-  · rw [if_neg hwf] at h; exact absurd h (by simp)
+          · rw [ite_eq_right hpts] at h; exact absurd h (by simp)
+  · rw [ite_eq_right hwf] at h; exact absurd h (by simp)
 
 omit [AddCommGroup G] [Module F G] in
 /-- `assemble?` returning `some m` pins the total `assemble` to `m` — acceptance facts stated

@@ -1,4 +1,8 @@
-import Zcash.Circuits.Action.Shape.Compilation
+module
+
+public import Zcash.Circuits.Action.Shape.Compilation
+
+@[expose] public section
 
 namespace Zcash.Circuits.Action
 

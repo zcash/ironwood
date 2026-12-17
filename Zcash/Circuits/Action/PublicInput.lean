@@ -1,5 +1,9 @@
-import Clean.Halo2.TopLevel
-import Zcash.Circuits.Action.Bundle
+module
+
+public import Clean.Halo2.TopLevel
+public import Zcash.Circuits.Action.Bundle
+
+@[expose] public section
 
 /-!
 # Orchard Action public and private inputs

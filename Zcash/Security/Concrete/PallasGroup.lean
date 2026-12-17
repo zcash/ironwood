@@ -1,6 +1,10 @@
-import Zcash.Circuits.Specs.Pallas
-import CompElliptic.Curves.PastaOrder
-import Mathlib.Algebra.Module.ZMod
+module
+
+public import Zcash.Circuits.Specs.Pallas
+public import CompElliptic.Curves.PastaOrder
+public import Mathlib.Algebra.Module.ZMod
+
+@[expose] public section
 
 namespace Zcash.Security.Concrete
 
@@ -52,6 +56,10 @@ instance : Module Zcash.Circuits.Fq PallasGroup :=
 
 instance : NoZeroSMulDivisors Zcash.Circuits.Fq PallasGroup :=
   GroupWithZero.toNoZeroSMulDivisors
+
+/-- A point on the curve is valid. Stated at the type `P.Valid`, so that a group element built
+from it is in the form that the lemmas about `ofPoint` match. -/
+theorem valid_of_onCurve {P : Point Zcash.Circuits.Fp} (h : P.OnCurve) : P.Valid := Or.inl h
 
 /-- Turn a valid circuit-coordinate point into its group representation. -/
 def ofPoint (P : Point Zcash.Circuits.Fp) (hP : P.Valid) : PallasGroup :=
@@ -240,7 +248,7 @@ theorem eq_of_toPoint_x_eq_of_y_parity_eq {P Q : PallasGroup}
       have hQ : Q = 0 := pmfib_toPoint_injective (hQ0.trans toPoint_zero.symm)
       rw [hQ, neg_zero]
     · exfalso
-      haveI : NeZero (toPoint Q).y := ⟨hy0⟩
+      have : NeZero (toPoint Q).y := ⟨hy0⟩
       rw [show ((-Q).toPoint.y) = -(Q.toPoint.y) from rfl,
         ZMod.val_neg_of_ne_zero _] at hy
       have hlt := ZMod.val_lt (toPoint Q).y

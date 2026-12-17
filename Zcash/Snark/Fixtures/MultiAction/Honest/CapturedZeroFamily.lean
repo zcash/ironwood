@@ -1,5 +1,9 @@
-import Zcash.Snark.Fixtures.MultiAction.Honest.StaticChecks
-import Zcash.Snark.Soundness.Composition.ZeroStraightLine
+module
+
+public import Zcash.Snark.Fixtures.MultiAction.Honest.StaticChecks
+public import Zcash.Snark.Soundness.Composition.ZeroStraightLine
+
+@[expose] public section
 
 /-!
 # Captured-data straight-line interface test, with eleven live IPA rounds
@@ -92,7 +96,7 @@ instance capturedZeroVkWellFormed : VerifyingKey.WellFormed capturedZeroVk :=
 
 /-- **The constraint-`x` squeeze schedule at budget zero.**  The stage's root set is empty on
 every table, so the event costs nothing and its pinning is the staged trace's. -/
-def capturedZeroConstraintSchedule :
+theorem capturedZeroConstraintSchedule :
     DeployedConstraintXSqueezeSchedule capturedZeroStraightLineFamily.toRootFamily 0 where
   measure_le := fun basis O => by
     rw [show deployedConstraintXBadSet capturedZeroStraightLineFamily.toRootFamily basis O = ∅ from

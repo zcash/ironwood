@@ -1,3 +1,5 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
@@ -5,13 +7,15 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Set
-import Zcash.Snark.Soundness.Pricing.GoodChallenge
-import Zcash.Snark.Soundness.Constraint.FoldSplit
-import Zcash.Snark.Soundness.Argument.GrandProductBridge
-import Zcash.Snark.Soundness.Argument.LookupAssembly
-import Zcash.Snark.Soundness.Canonical.LookupSemantics
-import Zcash.Snark.Soundness.Canonical.PermutationSemantics
-import Zcash.Common.RelationWitness
+public import Zcash.Snark.Soundness.Pricing.GoodChallenge
+public import Zcash.Snark.Soundness.Constraint.FoldSplit
+public import Zcash.Snark.Soundness.Argument.GrandProductBridge
+public import Zcash.Snark.Soundness.Argument.LookupAssembly
+public import Zcash.Snark.Soundness.Canonical.LookupSemantics
+public import Zcash.Snark.Soundness.Canonical.PermutationSemantics
+public import Zcash.Common.RelationWitness
+
+@[expose] public section
 
 /-!
 # Pricing the new challenge surfaces
@@ -100,7 +104,7 @@ theorem goodY_failure_measure_le (cs : List (CPoly)) {n : ℕ} (hn : n ≠ 0) :
   have hset : {y : Fp | ∃ j, y ∈ szBadSet (foldSplitWitness cs n j)}
       = {y : Fp | ∃ j ∈ range n, y ∈ szBadSet (foldSplitWitness cs n j)} := by
     ext y
-    simp only [Set.mem_setOf_eq, mem_range]
+    simp only [Set.mem_ofPred_eq, mem_range]
     constructor
     · rintro ⟨j, hj⟩
       rcases lt_or_ge j n with hlt | hge
@@ -144,7 +148,7 @@ theorem natDegree_coeff_pairProdDiff_le (sp tp : Multiset (Fp × Fp)) (j : ℕ) 
     refine le_trans (CompPoly.CPolynomial.natDegree_add_le _ _) (max_le ?_ ?_)
     · rw [CompPoly.CPolynomial.natDegree_C]
       exact Nat.zero_le 1
-    · refine le_trans CompPoly.CPolynomial.natDegree_mul_le ?_
+    · refine le_trans (CompPoly.CPolynomial.natDegree_mul_le _ _) ?_
       rw [CompPoly.CPolynomial.natDegree_C]
       exact le_trans (Nat.add_le_add_left CompPoly.CPolynomial.natDegree_X_le 0) (by omega)
   -- Each `γ` coefficient is an elementary symmetric function of the `β`-linear encodings, so its
@@ -201,7 +205,7 @@ theorem perm_beta_failure_measure_le (sp tp : Multiset (Fp × Fp)) :
   have hset : {b : Fp | ∃ j, b ∈ szBadSet (pairProdDiffCoeff sp tp j)}
       = {b : Fp | ∃ j ∈ range (d + 1), b ∈ szBadSet (pairProdDiffCoeff sp tp j)} := by
     ext b
-    simp only [Set.mem_setOf_eq, mem_range]
+    simp only [Set.mem_ofPred_eq, mem_range]
     constructor
     · rintro ⟨j, hj⟩
       rcases lt_or_ge j (d + 1) with hlt | hge
@@ -282,10 +286,10 @@ theorem natDegree_coeff_lookupProdDiff_le
   rw [lookupProdDiff, CompPoly.CPolynomial.coeff_sub, CompPoly.CPolynomial.coeff_C_mul,
     CompPoly.CPolynomial.coeff_C_mul]
   refine le_trans (CompPoly.CPolynomial.natDegree_sub_le _ _) (max_le ?_ ?_)
-  · refine le_trans CompPoly.CPolynomial.natDegree_mul_le ?_
+  · refine le_trans (CompPoly.CPolynomial.natDegree_mul_le _ _) ?_
     exact le_trans (Nat.add_le_add (le_of_eq (hlin a)) (tableCoeff s))
       (by simp)
-  · refine le_trans CompPoly.CPolynomial.natDegree_mul_le ?_
+  · refine le_trans (CompPoly.CPolynomial.natDegree_mul_le _ _) ?_
     exact le_trans (Nat.add_le_add (le_of_eq (hlin inp)) (tableCoeff tbl))
       (by simp)
 
@@ -318,7 +322,7 @@ theorem lookup_beta_failure_measure_le (a s inp tbl : Multiset Fp) :
       = {b : Fp | ∃ j ∈ range (ds + 1),
           b ∈ szBadSet (lookupProdDiffCoeff a s inp tbl j)} := by
     ext b
-    simp only [Set.mem_setOf_eq, mem_range]
+    simp only [Set.mem_ofPred_eq, mem_range]
     constructor
     · rintro ⟨j, hj⟩
       rcases lt_or_ge j (ds + 1) with hlt | hge
@@ -663,7 +667,7 @@ theorem resolverLookupGoodChallenges?_isSome_of
   dsimp only [input] at hinput
   dsimp only [table] at htable
   simp only [resolverLookupGoodChallenges?, hgammaEq, hbetaEq]
-  rw [dif_pos hinput, dif_pos htable]
+  rw [dite_eq_left hinput, dite_eq_left htable]
   rfl
 
 theorem resolverLookupBundleExclusions?_isSome_of
@@ -1083,7 +1087,7 @@ theorem resolverPermutationGoodChallenges?_isSome_of
     (finForallOption_isSome_of _ hbetaFinite)
   dsimp only [source, target, d] at hbetaEq
   simp only [resolverPermutationGoodChallenges?, hrootEq, hbetaEq]
-  rw [dif_pos hfactor]
+  rw [dite_eq_left hfactor]
   rfl
 
 theorem resolverPermutationChallengeExclusions?_isSome_of

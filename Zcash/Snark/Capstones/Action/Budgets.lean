@@ -1,5 +1,9 @@
-import Zcash.Snark.Capstones.Action.Checks
-import Zcash.Snark.Soundness.Action.AdaptiveStatementCost
+module
+
+public import Zcash.Snark.Capstones.Action.Checks
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementCost
+
+@[expose] public section
 
 /-!
 # The Action semantic budgets, discharged and counted
@@ -365,6 +369,17 @@ theorem actionYBudget (numProofs : ℕ) {L : ℕ}
       rw [show (2 : ℕ) ^ 23 = 2 ^ 11 * 2 ^ 12 by norm_num]
       omega
 
+/-- The chunk count of the deployed Action key, with the key's shape and the proof count written
+through the extended shape, as they appear once the committed model is unfolded. -/
+private theorem vkAt_permutationChunksOfResolver_length (pp : ProofParams)
+    (basis : AugmentedIndex actionCircuit.n → VestaG) (poly : CommitmentId → CPoly)
+    (p : Fin (actionCircuit.shape.withProofParams pp).numProofs) :
+    (permutationChunksOfResolver
+      (shape := (actionCircuit.shape.withProofParams pp).toCircuitShape)
+      (vkAt basis) poly p).length =
+      min actionCircuit.shape.numPermutationSets (vkAt basis).permutationChunks.length :=
+  permutationChunksOfResolver_length (vkAt basis) poly p
+
 /-- Bound on the captured Action constraint count: the model has at most `2^12` constraints for
 every prover polynomial assignment.  `actionConstraintCount_bound` is the generic
 `numProofs`-dependent form. -/
@@ -382,7 +397,7 @@ theorem capturedActionConstraintCount_bound
     ConstraintPolyModel.gateConstraints ConstraintPolyModel.permutationConstraints
     ConstraintPolyModel.lookupConstraints
   simp only [List.length_flatten, permutationExpressions, lookupExpressions,
-    permutationChunksOfResolver_length, lookupEntriesOfResolver]
+    vkAt_permutationChunksOfResolver_length, lookupEntriesOfResolver]
   rw [actionCircuit.toVerifierKey_gates,
     actionCircuit.toVerifierKey_permutationChunks,
     derived_scalars.2.2.1, derived_scalars.2.2.2.2.2.2]
@@ -407,7 +422,7 @@ private theorem action_length_flatten_ofFn_le {α : Type*} {n : ℕ}
     (f : Fin n → List α) (c : ℕ) (hf : ∀ i, (f i).length ≤ c) :
     ((List.ofFn f).flatten).length ≤ n * c := by
   rw [List.length_flatten]
-  refine le_trans (List.sum_le_card_nsmul _ c ?_) ?_
+  refine le_trans (List.sum_le_length_nsmul _ c ?_) ?_
   · intro m hm
     obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hm
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hl
@@ -437,7 +452,7 @@ theorem actionConstraintCount_bound (numProofs : ℕ)
     ConstraintPolyModel.gateConstraints ConstraintPolyModel.permutationConstraints
     ConstraintPolyModel.lookupConstraints
   simp only [permutationExpressions, lookupExpressions,
-    permutationChunksOfResolver_length, lookupEntriesOfResolver]
+    vkAt_permutationChunksOfResolver_length, lookupEntriesOfResolver]
   rw [actionCircuit.toVerifierKey_gates,
     actionCircuit.toVerifierKey_permutationChunks,
     derived_scalars.2.2.1, derived_scalars.2.2.2.2.2.2]
@@ -562,34 +577,33 @@ theorem adaptiveActionXDegree_bound (numProofs : ℕ)
     refine ⟨⟨hpoly _, natDegree_comp_rotateData_le _ _ (hpoly _), hpoly _,
       natDegree_comp_rotateData_le _ _ (hpoly _), hpoly _⟩, ?_, ?_⟩
     · dsimp only [avk]
-      rw [ActionTerminal.vkAt, actionCircuit.toVerifierKey_lookupInputExprs,
+      rw [ActionTerminal.vkAt, (actionCircuit.toVerifierKey_lookupInputExprs _ l).trans
         (derived_lookups l).1]
       exact vk_lookup_input_degree_le _
     · dsimp only [avk]
-      rw [ActionTerminal.vkAt, actionCircuit.toVerifierKey_lookupTableExprs,
+      rw [ActionTerminal.vkAt, (actionCircuit.toVerifierKey_lookupTableExprs _ l).trans
         (derived_lookups l).2]
       exact vk_lookup_table_degree_le _
   have hmodel :
       adaptiveActionCommittedModel (actionProofParamsFor numProofs) basis inputs ps source ch =
         avk.constraintModel ch poly hblindingVk := by
     rfl
-  rw [adaptiveActionPreXDifference_eq]
+  rw [adaptiveActionPreXDifference_eq (actionProofParamsFor numProofs) basis inputs ps source ch]
   rw [hmodel]
   refine le_trans (natDegree_sub_le _ _) (max_le ?_ ?_)
   · apply natDegree_combineConstraints_le (B := 2047) (W := 7)
       (Dc := 8188) (D := 20470)
     · norm_num
-    · simpa only [VerifyingKey.constraintModel_fixedCols] using hfixed
+    · exact hfixed
     · intro p i
-      simpa only [VerifyingKey.constraintModel_adviceCols] using hadvice p i
+      exact hadvice p i
     · intro p i
-      simpa only [VerifyingKey.constraintModel_instanceCols] using hinstance p i
+      exact hinstance p i
     · have hgates : ∀ e ∈ actionCircuit.verifierCS.gates,
           e.degreeBound * 2047 ≤ 20470 := by
         rw [derived_scalars.2.2.1]
         exact vk_gates_degree_le
-      simpa only [VerifyingKey.constraintModel_gates, avk,
-        ActionTerminal.vkAt, actionCircuit.toVerifierKey_gates] using hgates
+      exact hgates
     · intro p s hs
       change s ∈ permutationSetsOfResolver avk poly p at hs
       obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hs
@@ -616,29 +630,25 @@ theorem adaptiveActionXDegree_bound (numProofs : ℕ)
         rw [← hpr']
         exact ⟨hpermutationColumn _ _, hpoly _⟩
     · intro p
-      simpa only [VerifyingKey.constraintModel_lookups] using hlookups p
-    · simpa only [VerifyingKey.constraintModel_l0, canonicalLagrangePolynomials,
-        avk, ActionTerminal.vkAt,
-        actionCircuit.toVerifierKey_omega] using
-        le_trans (Nat.le_pred_of_lt (rowSelectorPolynomial_natDegree_lt hrows _)) hnB
-    · simpa only [VerifyingKey.constraintModel_lLast, canonicalLagrangePolynomials,
-        avk, ActionTerminal.vkAt,
-        actionCircuit.toVerifierKey_omega] using
-        le_trans (Nat.le_pred_of_lt (rowSelectorPolynomial_natDegree_lt hrows _)) hnB
-    · simpa only [VerifyingKey.constraintModel_lBlind, canonicalLagrangePolynomials,
-        avk, ActionTerminal.vkAt,
-        actionCircuit.toVerifierKey_omega] using
-        le_trans (Nat.le_pred_of_lt (blindSelectorPolynomial_natDegree_lt hrows _)) hnB
+      exact hlookups p
+    · rw [VerifyingKey.constraintModel_l0 avk ch poly hblindingVk]
+      simp only [canonicalLagrangePolynomials]
+      exact le_trans (Nat.le_pred_of_lt (rowSelectorPolynomial_natDegree_lt hrows _)) hnB
+    · rw [VerifyingKey.constraintModel_lLast avk ch poly hblindingVk]
+      simp only [canonicalLagrangePolynomials]
+      exact le_trans (Nat.le_pred_of_lt (rowSelectorPolynomial_natDegree_lt hrows _)) hnB
+    · rw [VerifyingKey.constraintModel_lBlind avk ch poly hblindingVk]
+      simp only [canonicalLagrangePolynomials]
+      exact le_trans (Nat.le_pred_of_lt (blindSelectorPolynomial_natDegree_lt hrows _)) hnB
     · norm_num
     · norm_num
     · norm_num
     · norm_num
-  · rw [committedPreXQuotient_eq]
+  · unfold committedPreXQuotient
     refine le_trans (natDegree_preXQuotient_mul_le (Bq := 2047) _ _ ?_) ?_
     · intro j
       exact hpoint _
-    · dsimp only [avk]
-      have hquotient :
+    · have hquotient :
           actionCircuit.quotientPieceCount = shape.numQuotientPieces :=
         (actionDerivedShapeCounts numProofs).2.2.2.2
       simp only [Halo2.TopLevelCircuit.quotientPieceCount] at hquotient
@@ -744,8 +754,9 @@ private theorem actionCompressedStatisticalModelFor_le_consensus
     Zcash.Snark.FixtureMax.consensusStraightLineStatisticalModel,
     Zcash.Snark.FixtureMax.consensusPinnedRootMultiopenModel,
     hk]
+  have hQT : Q + (11 + 11) + 1 ≤ 2 ^ 123 + 23 := by omega
   gcongr
-  all_goals first | exact hroot | assumption_mod_cast | norm_num
+  all_goals first | assumption_mod_cast | norm_num
 
 /-- Consensus-valid bundles retain the `2^123` work target with a conservative `2^-83`
 statistical remainder: one `2^-84` compressed term plus one `2^-84` semantic term. -/
@@ -858,7 +869,6 @@ theorem actionStatisticalModel_at_2pow123 {Q : Nat} (hQ : Q <= 2 ^ 123) :
           2 ^ 160 : Nat) : ENNReal) / Fintype.card Fp := by
     rw [actionStatisticalModel, action_algebraicRootBudget_eq]
     have hk : actionCircuit.domainExponent = 11 := by
-      change actionCircuit.domainExponent = 11
       exact action_domainExponent_eq
     rw [hk]
     calc
@@ -975,7 +985,7 @@ theorem adaptive_action_constraint_count_of_le_for (numProofs : ℕ)
     ConstraintPolyModel.subProofConstraints ConstraintPolyModel.gateConstraints
     ConstraintPolyModel.permutationConstraints ConstraintPolyModel.lookupConstraints
   simp only [permutationExpressions, lookupExpressions,
-    permutationChunksOfResolver_length, lookupEntriesOfResolver]
+    vkAt_permutationChunksOfResolver_length, lookupEntriesOfResolver]
   rw [actionCircuit.toVerifierKey_gates,
     actionCircuit.toVerifierKey_permutationChunks,
     derived_scalars.2.2.1, derived_scalars.2.2.2.2.2.2]
@@ -1100,33 +1110,32 @@ private theorem adaptive_action_x_degree_of_le_for (numProofs : ℕ)
     refine ⟨⟨hpoly _, natDegree_comp_rotateData_le _ _ (hpoly _), hpoly _,
       natDegree_comp_rotateData_le _ _ (hpoly _), hpoly _⟩, ?_, ?_⟩
     · dsimp only [avk]
-      rw [ActionTerminal.vkAt, actionCircuit.toVerifierKey_lookupInputExprs,
+      rw [ActionTerminal.vkAt, (actionCircuit.toVerifierKey_lookupInputExprs _ l).trans
         (derived_lookups l).1]
       exact vk_lookup_input_degree_le _
     · dsimp only [avk]
-      rw [ActionTerminal.vkAt, actionCircuit.toVerifierKey_lookupTableExprs,
+      rw [ActionTerminal.vkAt, (actionCircuit.toVerifierKey_lookupTableExprs _ l).trans
         (derived_lookups l).2]
       exact vk_lookup_table_degree_le _
   have hmodel : adaptiveActionCommittedModelOf avk ic ps source ch hblindingVk =
       avk.constraintModel ch poly hblindingVk := by
     rfl
-  rw [adaptiveActionPreXDifferenceOf_eq]
+  rw [adaptiveActionPreXDifferenceOf_eq avk ic ps source ch hblindingVk]
   rw [hmodel]
   refine le_trans (natDegree_sub_le _ _) (max_le ?_ ?_)
   · apply natDegree_combineConstraints_le (B := 2047) (W := 7)
       (Dc := 8188) (D := 20470)
     · norm_num
-    · simpa only [VerifyingKey.constraintModel_fixedCols] using hfixed
+    · exact hfixed
     · intro p i
-      simpa only [VerifyingKey.constraintModel_adviceCols] using hadvice p i
+      exact hadvice p i
     · intro p i
-      simpa only [VerifyingKey.constraintModel_instanceCols] using hinstance p i
+      exact hinstance p i
     · have hgates : ∀ e ∈ actionCircuit.verifierCS.gates,
           e.degreeBound * 2047 ≤ 20470 := by
         rw [derived_scalars.2.2.1]
         exact vk_gates_degree_le
-      simpa only [VerifyingKey.constraintModel_gates, avk,
-        ActionTerminal.vkAt, actionCircuit.toVerifierKey_gates] using hgates
+      exact hgates
     · intro p s hs
       change s ∈ permutationSetsOfResolver avk poly p at hs
       obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hs
@@ -1153,24 +1162,21 @@ private theorem adaptive_action_x_degree_of_le_for (numProofs : ℕ)
         rw [← hpr']
         exact ⟨hpermutationColumn _ _, hpoly _⟩
     · intro p
-      simpa only [VerifyingKey.constraintModel_lookups] using hlookups p
-    · simpa only [VerifyingKey.constraintModel_l0, canonicalLagrangePolynomials,
-        avk, ActionTerminal.vkAt,
-        actionCircuit.toVerifierKey_omega] using
-        le_trans (Nat.le_pred_of_lt (rowSelectorPolynomial_natDegree_lt hrows _)) hnB
-    · simpa only [VerifyingKey.constraintModel_lLast, canonicalLagrangePolynomials,
-        avk, ActionTerminal.vkAt,
-        actionCircuit.toVerifierKey_omega] using
-        le_trans (Nat.le_pred_of_lt (rowSelectorPolynomial_natDegree_lt hrows _)) hnB
-    · simpa only [VerifyingKey.constraintModel_lBlind, canonicalLagrangePolynomials,
-        avk, ActionTerminal.vkAt,
-        actionCircuit.toVerifierKey_omega] using
-        le_trans (Nat.le_pred_of_lt (blindSelectorPolynomial_natDegree_lt hrows _)) hnB
+      exact hlookups p
+    · rw [VerifyingKey.constraintModel_l0 avk ch poly hblindingVk]
+      simp only [canonicalLagrangePolynomials]
+      exact le_trans (Nat.le_pred_of_lt (rowSelectorPolynomial_natDegree_lt hrows _)) hnB
+    · rw [VerifyingKey.constraintModel_lLast avk ch poly hblindingVk]
+      simp only [canonicalLagrangePolynomials]
+      exact le_trans (Nat.le_pred_of_lt (rowSelectorPolynomial_natDegree_lt hrows _)) hnB
+    · rw [VerifyingKey.constraintModel_lBlind avk ch poly hblindingVk]
+      simp only [canonicalLagrangePolynomials]
+      exact le_trans (Nat.le_pred_of_lt (blindSelectorPolynomial_natDegree_lt hrows _)) hnB
     · norm_num
     · norm_num
     · norm_num
     · norm_num
-  · rw [committedPreXQuotient_eq]
+  · unfold committedPreXQuotient
     refine le_trans (natDegree_preXQuotient_mul_le (Bq := 2047) _ _ ?_) ?_
     · intro j
       exact hpoint _

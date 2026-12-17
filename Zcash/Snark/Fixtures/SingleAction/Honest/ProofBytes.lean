@@ -1,7 +1,17 @@
-import Zcash.Snark.Fixtures.Shared.Hex
-import Zcash.Snark.Fixtures.SingleAction.Honest.Negative
-import Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
-import Zcash.Snark.Verifier.ProofBytes
+module
+
+public import Zcash.Snark.Fixtures.Shared.Hex
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Negative
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
+public import Zcash.Snark.Verifier.ProofBytes
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.Shared.Hex
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Negative
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Transcript
+public meta import Zcash.Snark.Verifier.ProofBytes
+
+@[expose] public section
 
 /-!
 # Byte-level acceptance for the honest single-action capture
@@ -39,7 +49,7 @@ separately pins the printed keygen-only fields. -/
 theorem capturedPinnedKeyDescription_describes : Describes capturedPinnedKeyDescription vk vk := by
   native_decide
 
-private def replaceStructField (fieldName : String) (replacement : DebugValue) :
+def replaceStructField (fieldName : String) (replacement : DebugValue) :
     DebugValue → DebugValue
   | .struct name fields => .struct name (fields.map fun field =>
       if field.1 == fieldName then (field.1, replacement) else field)
@@ -47,7 +57,7 @@ private def replaceStructField (fieldName : String) (replacement : DebugValue) :
 
 /-- A previously accepted non-Rust-emittable mutation: declare zero fixed columns and commitments
 while retaining the captured fixed-query layout. -/
-private def omittedFixedCoverageDescription : String :=
+def omittedFixedCoverageDescription : String :=
   let cs := replaceStructField "num_fixed_columns" (.atom "0")
     (descriptionCs capturedPinnedKeyDescription)
   let pinned := replaceStructField "cs" cs (descriptionValue capturedPinnedKeyDescription)

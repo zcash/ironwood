@@ -1,6 +1,10 @@
-import CompElliptic.Curves.Pasta.Fast.Projective
-import CompElliptic.Curves.Pasta.Fast.MsmProj
-import Zcash.Arithmetic.NatKernel
+module
+
+public import CompElliptic.Curves.Pasta.Fast.Projective
+public import CompElliptic.Curves.Pasta.Fast.MsmProj
+public import Zcash.Arithmetic.NatKernel
+
+@[expose] public section
 
 /-!
 # The `Nat` kernel is the proven projective arithmetic
@@ -179,8 +183,8 @@ private theorem map_scatterStep (a : Array P3) (p : ℕ × P3) :
     (scatterStep a p).map toPVes = MsmProj.pscatterStep (a.map toPVes) (p.1, toPVes p.2) := by
   unfold scatterStep MsmProj.pscatterStep
   by_cases h : p.1 = 0
-  · rw [if_pos h, if_pos h]
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_left h, ite_eq_left h]
+  · rw [ite_eq_right h, ite_eq_right h]
     exact map_modify toPVes _ _ (fun v => toPVes_padd v p.2) a (p.1 - 1)
 
 /-- The kernel's single-pass bucketing is `MsmProj.pbucketScatter` after `toPVes`. -/

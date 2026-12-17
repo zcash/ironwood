@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.Action.StraightLineTerminal
-import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
-import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
+module
+
+public import Zcash.Snark.Soundness.Action.StraightLineTerminal
+public import Zcash.Snark.Soundness.Composition.PrefixedSqueeze
+public import Zcash.Snark.Soundness.AGM.StraightLineFiniteSecurity
+
+@[expose] public section
 
 /-!
 # Action knowledge soundness as priced straight-line events
@@ -18,8 +22,6 @@ open Zcash.Circuits
 open Zcash.Circuits.Action
 open Zcash.Arithmetic (scalarFieldOrder)
 open scoped ENNReal
-
-local instance vestaInhabitedStraightLineActionEvent : Inhabited VestaG := ⟨0⟩
 
 variable (pp : ProofParams)
   (family : ComputedStraightLineDeployedFSFamily (actionCircuit.shape.withProofParams pp))
@@ -290,13 +292,13 @@ theorem actionKnowledgeOutcome_isSome_of_good
             · rfl
             · split <;> rfl
           · rename_i hlookupEq
-            simpa only [hlookupEq] using hlookupSome
+            exact absurd hlookupEq (Option.isSome_iff_ne_none.mp hlookupSome)
         · rename_i hpermutationEq
-          simpa only [hpermutationEq] using hpermutationSome
+          exact absurd hpermutationEq (Option.isSome_iff_ne_none.mp hpermutationSome)
       · rename_i hgoodYEq
-        simpa only [hgoodYEq] using hgoodYSome
+        exact absurd hgoodYEq (Option.isSome_iff_ne_none.mp hgoodYSome)
     · rename_i hxgoodEq
-      simpa only [hxgoodEq] using hxgoodSome
+      exact absurd hxgoodEq (Option.isSome_iff_ne_none.mp hxgoodSome)
 
 set_option maxHeartbeats 800000 in
 /-- Straight-line knowledge failure is covered by the compressed failure, the computed DLOG
@@ -484,7 +486,7 @@ theorem actionBaseUnion_probability_bound_of_dlogProfile
     (schedule : DeployedConstraintXSqueezeSchedule family.toRootFamily epsilonX)
     (profile : StraightLineActionDlogProfile pp family inputs hvk hI hchar B) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen (actionCircuit.shape.withProofParams pp) family.init.length 10
             + 3 * (actionCircuit.shape.withProofParams pp).k) → Fp))).toOuterMeasure
@@ -521,7 +523,7 @@ theorem actionKnowledgeFailure_probability_bound_of_baseUnionBound
     (query : AugmentedIndex (2 ^ (actionCircuit.shape.withProofParams pp).k) → T)
     {baseBound xyBound betaBound gammaBound thetaBound : ENNReal}
     (hbase : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen (actionCircuit.shape.withProofParams pp) family.init.length 10
             + 3 * (actionCircuit.shape.withProofParams pp).k) → Fp))).toOuterMeasure
@@ -530,23 +532,23 @@ theorem actionKnowledgeFailure_probability_bound_of_baseUnionBound
             family.straightLineRelationEvent
               (actionRelationFinder pp family inputs hvk hI hchar))) ≤ baseBound)
     (hXY : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype _)).toOuterMeasure
+      (uniformPMF _)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           actionXYFailureEvent pp family inputs hvk hI hchar) ≤ xyBound)
     (hBeta : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype _)).toOuterMeasure
+      (uniformPMF _)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           actionBetaFailureEvent pp family inputs hvk hI hchar) ≤ betaBound)
     (hGamma : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype _)).toOuterMeasure
+      (uniformPMF _)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           actionGammaFailureEvent pp family inputs hvk hI hchar) ≤ gammaBound)
     (hTheta : (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype _)).toOuterMeasure
+      (uniformPMF _)).toOuterMeasure
         ((fun p => (orchardGeneratorROBasis query p.1, p.2)) ⁻¹'
           actionThetaFailureEvent pp family inputs hvk hI hchar) ≤ thetaBound) :
     (independentProductPMF (orchardGeneratorROSetup query)
-      (PMF.uniformOfFintype
+      (uniformPMF
         (BTranscript Fp VestaG
           (preIpaLen (actionCircuit.shape.withProofParams pp) family.init.length 10
             + 3 * (actionCircuit.shape.withProofParams pp).k) → Fp))).toOuterMeasure

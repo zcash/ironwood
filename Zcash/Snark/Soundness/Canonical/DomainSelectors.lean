@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Canonical.PolynomialEnvironment
+module
+
+public import Zcash.Snark.Soundness.Canonical.PolynomialEnvironment
+
+@[expose] public section
 
 /-!
 # Canonical evaluation-domain selector polynomials
@@ -202,7 +206,7 @@ theorem blindSelectorPolynomial_eq_sum {n : ℕ}
           (fun row => lastUsable.val < row.val),
         rowSelectorPolynomial omega row := by
   classical
-  apply toPoly_injective
+  apply eq_of_toPoly_eq
   rw [blindSelectorPolynomial, toPoly_rowPolynomial, Lagrange.interpolate_apply, toPoly_sum]
   simp_rw [toPoly_rowSelectorPolynomial]
   rw [Finset.sum_filter]
@@ -237,7 +241,7 @@ theorem blindSelectorPolynomial_eval_eq_lagrangeBasis
           (-((j : ℤ) + 1)))).foldl (· + ·) 0 := by
   classical
   let e := blindingDomainRowEquiv hblinding
-  letI : Fintype
+  let : Fintype
       {row : Fin n // (lastUsableDomainRow hblinding).val < row.val} :=
     Fintype.ofEquiv (Fin blinding) e
   have hxRow (row : Fin n) : x ≠ omega ^ (row : ℕ) := by
@@ -245,7 +249,7 @@ theorem blindSelectorPolynomial_eval_eq_lagrangeBasis
     apply hxDomain
     rw [heq]
     rw [← pow_mul, Nat.mul_comm, pow_mul, hroot, one_pow]
-  rw [blindSelectorPolynomial_eq_sum, eval_finsetSum]
+  rw [blindSelectorPolynomial_eq_sum, eval_sum]
   rw [Finset.sum_subtype
     (p := fun row : Fin n =>
       (lastUsableDomainRow hblinding).val < row.val)

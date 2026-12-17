@@ -1,18 +1,22 @@
-import CompElliptic.Curves.Pasta
-import Zcash.Common.ParMap
-import Zcash.Arithmetic.Domain
-import Zcash.Arithmetic.Fft
-import CompElliptic.Curves.Pasta.Fast.Msm
-import Zcash.Circuits.Integration.ExprRich
-import Clean.Halo2.Compiler.FieldSupport
-import Clean.Halo2.Keygen.Layout
-import Clean.Halo2.Keygen
-import Clean.Halo2.TopLevel
-import Zcash.Arithmetic
-import Zcash.Snark.Keygen.Commitments
-import Zcash.Snark.Verifier.Assemble
-import Zcash.Snark.Verifier.Circuit
-import Zcash.Snark.Verifier.FieldSupport
+module
+
+public import CompElliptic.Curves.Pasta
+public import Zcash.Common.ParMap
+public import Zcash.Arithmetic.Domain
+public import Zcash.Arithmetic.Fft
+public import CompElliptic.Curves.Pasta.Fast.Msm
+public import Zcash.Circuits.Integration.ExprRich
+public import Clean.Halo2.Compiler.FieldSupport
+public import Clean.Halo2.Keygen.Layout
+public import Clean.Halo2.Keygen
+public import Clean.Halo2.TopLevel
+public import Zcash.Arithmetic
+public import Zcash.Snark.Keygen.Commitments
+public import Zcash.Snark.Verifier.Assemble
+public import Zcash.Snark.Verifier.Circuit
+public import Zcash.Snark.Verifier.FieldSupport
+
+@[expose] public section
 
 /-!
 # `TopLevelCircuit.toVerifierKey` — the circuit-side half of halo2 `keygen_vk`, generic

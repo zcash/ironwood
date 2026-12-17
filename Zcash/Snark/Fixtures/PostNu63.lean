@@ -1,6 +1,14 @@
-import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
-import Zcash.Snark.Fixtures.MultiAction.Honest.Fixture
-import Mathlib.Util.AssertNoSorry
+module
+
+public import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+public import Zcash.Snark.Fixtures.MultiAction.Honest.Fixture
+public import Mathlib.Util.AssertNoSorry
+
+-- Checks below execute compiled code from these modules.
+public meta import Zcash.Snark.Fixtures.SingleAction.Honest.Fixture
+public meta import Zcash.Snark.Fixtures.MultiAction.Honest.Fixture
+
+@[expose] public section
 
 /-!
 # Post-NU6.3 fixture provenance

@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Action.StraightLineTerminal
-import Zcash.Snark.Soundness.AGM.ExecutableDeployedRoots
+module
+
+public import Zcash.Snark.Soundness.Action.StraightLineTerminal
+public import Zcash.Snark.Soundness.AGM.ExecutableDeployedRoots
+
+@[expose] public section
 
 /-!
 # Shared Action terminal support
@@ -17,8 +21,6 @@ open Halo2 CompPoly.CPolynomial Keygen
 open Zcash.Circuits
 open Zcash.Circuits.Action
 open Zcash.Arithmetic (scalarFieldOrder)
-
-local instance vestaInhabitedAdaptiveActionTerminal : Inhabited VestaG := ⟨0⟩
 
 variable {shape : Shape}
 

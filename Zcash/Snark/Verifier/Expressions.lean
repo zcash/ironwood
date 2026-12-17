@@ -1,10 +1,14 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Set
-import Zcash.Common.Expr
-import Zcash.Snark.Core.ProofString
+public import Zcash.Common.Expr
+public import Zcash.Snark.Core.ProofString
+
+@[expose] public section
 
 /-!
 # The vanishing argument's `expected_h_eval`

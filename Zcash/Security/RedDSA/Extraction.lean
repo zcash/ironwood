@@ -1,10 +1,14 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Common.DiscreteLogRelation
-import Zcash.Security.RedDSA.Basic
+public import Zcash.Common.DiscreteLogRelation
+public import Zcash.Security.RedDSA.Basic
+
+@[expose] public section
 
 /-!
 # RedDSA extractability: a verifying binding signature computes a discrete-log relation
@@ -146,7 +150,7 @@ theorem assembled_ne_zero_of_ne_badChallenge {t : QueryRep F m} {r_idx j : Fin m
     simpa using this
   intro h0
   have hcoord := congrFun h0 j
-  simp only [assembled, if_neg hjprop.1, sub_zero, Pi.zero_apply] at hcoord
+  simp only [assembled, ite_eq_right hjprop.1, sub_zero, Pi.zero_apply] at hcoord
   apply hc
   rw [badChallenge, hj]
   show c = -(t.commitment j / t.key j)
@@ -175,7 +179,7 @@ def bindingSig_relation_of_nontrivial {m : ℕ} (basis : Fin m → M) (r_idx : F
           - S • basis r_idx := by
       simp only [representationEval, QueryRep.assembled, sub_smul, add_smul, ite_smul,
         zero_smul, mul_smul, Finset.sum_sub_distrib, Finset.sum_add_distrib,
-        Finset.sum_ite_eq' Finset.univ r_idx, Finset.mem_univ, if_true, Finset.smul_sum]
+        Finset.sum_ite_eq' Finset.univ r_idx, Finset.mem_univ, ite_true, Finset.smul_sum]
     rw [hsplit, ← hverify, sub_self]
 
 end Zcash.Security.RedDSA

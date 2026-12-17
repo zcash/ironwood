@@ -1,5 +1,9 @@
-import Zcash.Snark.Capstones.Action.Base
-import Zcash.Circuits.Action.Shape.PlannerTrace
+module
+
+public import Zcash.Snark.Capstones.Action.Base
+public import Zcash.Circuits.Action.Shape.PlannerTrace
+
+@[expose] public section
 
 /-!
 # The captured checks, scalars, and schedule at the derived key
@@ -86,28 +90,22 @@ theorem action_numLookups_eq :
   exact congrArg Halo2.CircuitShape.numLookups
     actionCircuitShape_eq_fixtureCircuitShape
 
-private theorem actionShape_numLookups_eq :
-    actionCircuit.lookupCount = shape.numLookups :=
-  congrArg Halo2.CircuitShape.numLookups
-    actionCircuitShape_eq_fixtureCircuitShape
-
 /-- The circuit-owned lookup expressions are the captured ones, up to the index cast. -/
 theorem derived_lookups
     (l : Fin actionCircuit.lookupCount) :
     actionCircuit.verifierCS.lookupInputExprs
         l =
-      vk.lookupInputExprs (Fin.cast actionShape_numLookups_eq l) ∧
+      vk.lookupInputExprs (Fin.cast action_numLookups_eq l) ∧
     actionCircuit.verifierCS.lookupTableExprs
         l =
-      vk.lookupTableExprs (Fin.cast actionShape_numLookups_eq l) := by
+      vk.lookupTableExprs (Fin.cast action_numLookups_eq l) := by
   have hcast := castVk_lookup actionCircuitShape_eq_fixtureCircuitShape
     (actionCircuit.toVerifierKey capturedURS) l
   have hvk : (actionCircuitShape_eq_fixtureCircuitShape ▸
       actionCircuit.toVerifierKey capturedURS :
       VerifyingKey shape Fp VestaG) = vk := vk_eq_toVerifierKey.symm
   rw [hvk] at hcast
-  simpa only [actionCircuit.toVerifierKey_lookupInputExprs,
-    actionCircuit.toVerifierKey_lookupTableExprs] using hcast
+  exact hcast
 
 /-! ## The captured checks and schedule at the derived shape -/
 
@@ -149,7 +147,7 @@ theorem action_domainExponent_eq :
 
 /-- **The captured `x`-squeeze schedule at the derived key**: the degree caps
 transfer through the scalar equalities, and pinning is the family's own derived projection. -/
-def capturedActionXSqueezeSchedule
+theorem capturedActionXSqueezeSchedule
     (family : ComputedStraightLineDeployedFSFamily
       (actionCircuit.shape.withProofParams actionProofParams))
     (hvk : ∀ basis, family.vk basis = actionCircuit.toVerifierKey
@@ -162,8 +160,7 @@ def capturedActionXSqueezeSchedule
     norm_num
   have hkShape :
       2 ^ (actionCircuit.shape.withProofParams actionProofParams).k - 1 = 2047 := by
-    simpa only [Halo2.CircuitShape.withProofParams_k,
-      ← actionCircuit.n_eq_two_pow_domainExponent] using hk
+    exact hk
   have h := deployedConstraintXSqueezeSchedule_of_pinned family.toRootFamily
     (B := 2047) (W := 7) (Dc := 8188) (D := 20470) (Dq := 20470)
     (by norm_num) (le_of_eq hkShape)
@@ -178,11 +175,11 @@ def capturedActionXSqueezeSchedule
         derived_scalars.2.2.2.2.2.2]
       exact vk_chunk_width_le)
     (fun basis l => by
-      rw [hvk basis, actionCircuit.toVerifierKey_lookupInputExprs,
+      rw [hvk basis, (actionCircuit.toVerifierKey_lookupInputExprs _ l).trans
         (derived_lookups l).1]
       exact vk_lookup_input_degree_le _)
     (fun basis l => by
-      rw [hvk basis, actionCircuit.toVerifierKey_lookupTableExprs,
+      rw [hvk basis, (actionCircuit.toVerifierKey_lookupTableExprs _ l).trans
         (derived_lookups l).2]
       exact vk_lookup_table_degree_le _)
     (fun basis => by
@@ -229,7 +226,7 @@ theorem actionDerivedShapeCounts (numProofs : ℕ) :
         congrArg (fun proofShape : Shape => proofShape.numQuotientPieces) h⟩
 
 /-- The captured `x`-squeeze schedule transported to an arbitrary Action bundle size. -/
-def actionXSqueezeSchedule (numProofs : ℕ)
+theorem actionXSqueezeSchedule (numProofs : ℕ)
     (family : ComputedStraightLineDeployedFSFamily
       (actionCircuit.shape.withProofParams (actionProofParamsFor numProofs)))
     (hvk : ∀ basis, family.vk basis =
@@ -246,8 +243,7 @@ def actionXSqueezeSchedule (numProofs : ℕ)
   have hkShape :
       2 ^ (actionCircuit.shape.withProofParams
           (actionProofParamsFor numProofs)).k - 1 = 2047 := by
-    simpa only [Halo2.CircuitShape.withProofParams_k,
-      ← actionCircuit.n_eq_two_pow_domainExponent] using hk
+    exact hk
   have h := deployedConstraintXSqueezeSchedule_of_pinned family.toRootFamily
     (B := 2047) (W := 7) (Dc := 8188) (D := 20470) (Dq := 20470)
     (by norm_num) (le_of_eq hkShape)
@@ -262,11 +258,11 @@ def actionXSqueezeSchedule (numProofs : ℕ)
         derived_scalars.2.2.2.2.2.2]
       exact vk_chunk_width_le)
     (fun basis l => by
-      rw [hvk basis, actionCircuit.toVerifierKey_lookupInputExprs,
+      rw [hvk basis, (actionCircuit.toVerifierKey_lookupInputExprs _ l).trans
         (derived_lookups l).1]
       exact vk_lookup_input_degree_le _)
     (fun basis l => by
-      rw [hvk basis, actionCircuit.toVerifierKey_lookupTableExprs,
+      rw [hvk basis, (actionCircuit.toVerifierKey_lookupTableExprs _ l).trans
         (derived_lookups l).2]
       exact vk_lookup_table_degree_le _)
     (fun basis => by

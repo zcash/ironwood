@@ -1,13 +1,17 @@
-import Zcash.Circuits.Integration.FixedColumns
-import Zcash.Common.RelationWitness
-import Zcash.Circuits.Integration.PermutationCompiler
-import Zcash.Snark.Soundness.Canonical.PermutationCoordinates
-import Zcash.Circuits.Integration.Assignment
-import Zcash.Circuits.Integration.TopLevelConstraintModel
-import Clean.Halo2.Compiler.CopyPermutation
-import Zcash.Snark.Soundness.Multiopen.PermutationColumns
-import Clean.Halo2.Compiler.CompiledCopies
-import Zcash.Snark.Soundness.Pricing.ChallengePricing
+module
+
+public import Zcash.Circuits.Integration.FixedColumns
+public import Zcash.Common.RelationWitness
+public import Zcash.Circuits.Integration.PermutationCompiler
+public import Zcash.Snark.Soundness.Canonical.PermutationCoordinates
+public import Zcash.Circuits.Integration.Assignment
+public import Zcash.Circuits.Integration.TopLevelConstraintModel
+public import Clean.Halo2.Compiler.CopyPermutation
+public import Zcash.Snark.Soundness.Multiopen.PermutationColumns
+public import Clean.Halo2.Compiler.CompiledCopies
+public import Zcash.Snark.Soundness.Pricing.ChallengePricing
+
+@[expose] public section
 
 /-! # Circuit-generic keygen permutation semantics
 
@@ -92,7 +96,7 @@ theorem chunkFlatten_apply_column
       (top.toVerifierKey urs) poly proofIndex top.n) :
     (((chunkFlatten top) pp urs poly proofIndex cell).2 : ℕ) =
       (cell.1 : ℕ) * top.chunkLen + (cell.2.2 : ℕ) := by
-  simpa only [chunkFlatten] using
+  exact
     PermutationCoordinates.chunkFlatten_apply_column
       (constraintSystem_chunkLen_pos top.constraintSystem)
       (permutationChunks_cover top)
@@ -104,7 +108,7 @@ theorem chunkFlatten_symm_apply_row
     (poly : CommitmentId → CPoly) (proofIndex : Fin pp.numProofs)
     (cell : Fin top.n × Fin top.permutationColumnCount) :
     (((chunkFlatten top) pp urs poly proofIndex).symm cell).2.1 = cell.1 := by
-  simpa only [chunkFlatten] using
+  exact
     PermutationCoordinates.chunkFlatten_symm_apply_row
       (constraintSystem_chunkLen_pos top.constraintSystem)
       (permutationChunks_cover top)
@@ -119,7 +123,7 @@ theorem chunkFlatten_symm_apply_column
           top.chunkLen +
         ((((chunkFlatten top) pp urs poly proofIndex).symm cell).2.2 : ℕ) =
       (cell.2 : ℕ) := by
-  simpa only [chunkFlatten] using
+  exact
     PermutationCoordinates.chunkFlatten_symm_apply_column
       (constraintSystem_chunkLen_pos top.constraintSystem)
       (permutationChunks_cover top)
@@ -160,14 +164,13 @@ theorem fullSigma_preservesActive
     (Equiv.prodComm (Fin top.permutationColumnCount) (Fin top.n)).symm
       ((chunkFlatten top) pp urs poly proofIndex
         (widenPermutationChunkCell top.usableRowsAt_domainExponent_le_n cell))
-  have hflat : (flat.2 : ℕ) < (top.usableRowsAt top.domainExponent) := by
-    simpa only [flat, Equiv.prodComm_symm, Equiv.prodComm_apply, chunkFlatten,
-      PermutationCoordinates.chunkFlatten_apply_row,
-      widenPermutationChunkCell_row] using cell.2.1.isLt
+  have hflat : (flat.2 : ℕ) < (top.usableRowsAt top.domainExponent) := cell.2.1.isLt
   have hreplay := (top.copyPermutation_preserves_usableRows) flat hflat
-  simpa only [fullSigma, chunkPermutationOfFlat_apply,
-    Equiv.permCongr_apply, Equiv.prodComm_apply, chunkFlatten,
-    PermutationCoordinates.chunkFlatten_symm_apply_row, flat] using hreplay
+  rw [show (((fullSigma top) pp urs poly proofIndex)
+      (widenPermutationChunkCell top.usableRowsAt_domainExponent_le_n cell)).2.1
+        = (top.copyPermutation flat).2 from
+    (chunkFlatten_symm_apply_row top) pp urs poly proofIndex _]
+  exact hreplay
 
 /-- Restrict the full circuit keygen replay to the usable-row prefix. -/
 def activeSigma
@@ -220,8 +223,9 @@ def activeChunkCell
     ((chunkFlatten top) pp urs poly proofIndex).symm (flat.2, flat.1)
   ⟨full.1,
     ⟨(full.2.1 : ℕ), by
-      simpa only [chunkFlatten,
-        PermutationCoordinates.chunkFlatten_symm_apply_row] using hrow⟩,
+      rw [show full.2.1 = flat.2 from
+        (chunkFlatten_symm_apply_row top) pp urs poly proofIndex (flat.2, flat.1)]
+      exact hrow⟩,
     full.2.2⟩
 
 /-- Widening the active chunk encoding recovers the full inverse flattening. -/
@@ -305,9 +309,7 @@ theorem activeChunkCell_columnAddress
         pp urs poly proofIndex flat hrow
     have hsecond :=
       congrArg (fun coordinate => (coordinate.2 : ℕ)) hflatten
-    simpa only [chunkFlatten,
-      PermutationCoordinates.chunkFlatten,
-      cell, vk, top.toVerifierKey_chunkLen] using hsecond
+    exact ((chunkFlatten_apply_column top) pp urs poly proofIndex _).symm.trans hsecond
   have hindex :
       (vk.permutationChunks.take cell.1).flatten.length +
           (cell.2.2 : ℕ) =
@@ -385,11 +387,10 @@ theorem copyValue_eq_activeChunkRowValue
   have hcellRow : (cell.2.1 : ℕ) = (flat.2 : ℕ) := by
     have h := congrArg (fun coordinate => (coordinate.1 : ℕ))
       (activeChunkCell_flatten top pp urs poly proofIndex flat hrow)
-    simpa only [chunkFlatten, PermutationCoordinates.chunkFlatten_apply_row,
-      widenPermutationChunkCell_row] using h
+    exact h
   rw [haddress, hcellRow] at hread
-  simpa only [permutationValue, top.toVerifierKey_omega, ResolverPermutationPairs]
-    using hread.symm
+  simpa only [permutationValue, top.toVerifierKey_omega, ResolverPermutationPairs, hcellRow,
+    vk, cell] using hread.symm
 
 /-- Polynomial permutation constraints make values constant along compiled cycles. -/
 theorem permutationValues_of_constraintSatisfaction
@@ -740,9 +741,9 @@ def resolverPermutationCycle_or_relation
         ((fullSigma top)
           pp urs relation.polynomial proofIndex)
         chunk column hval
-    simpa only [top.toVerifierKey_omega,
-      top.toVerifierKey_delta,
-      top.toVerifierKey_chunkLen] using hidentified
+    simp only [top.toVerifierKey_omega, top.toVerifierKey_delta,
+      top.toVerifierKey_chunkLen] at hidentified
+    exact hidentified
   -- The successful cycle is returned as data; only its sigma equality is proof-valued.
   exact bindOrRelationWitness
     (finForallOrRelationWitness fun chunk =>

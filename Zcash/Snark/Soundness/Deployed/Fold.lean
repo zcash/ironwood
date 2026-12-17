@@ -1,7 +1,11 @@
-import Mathlib.Data.List.GetD
-import Zcash.Snark.Soundness.Ipa.IpaSoundness
-import Zcash.Snark.Soundness.Ipa.Consistency
-import Zcash.Snark.Verifier.Ipa
+module
+
+public import Mathlib.Data.List.GetD
+public import Zcash.Snark.Soundness.Ipa.IpaSoundness
+public import Zcash.Snark.Soundness.Ipa.Consistency
+public import Zcash.Snark.Verifier.Ipa
+
+@[expose] public section
 
 /-!
 # The deployed flattened IPA MSM and generator fold
@@ -57,13 +61,15 @@ theorem getD_map_mul (l : List F) (c : F) (j : ℕ) :
 theorem sFun_getD (u : List F) (init : F) (i : Fin (2 ^ u.length)) :
     sFun u init i = (computeS u init).getD i.val 0 := by
   induction u with
-  | nil => simp [sFun, computeS]
+  | nil =>
+    have hi : (i : ℕ) = 0 := Nat.lt_one_iff.mp i.isLt
+    simp [sFun, computeS, hi]
   | cons uⱼ rest ih =>
     have hlen : (computeS rest init).length = 2 ^ rest.length := computeS_length rest init
     rw [computeS_cons, sFun]
     by_cases h : i.val < 2 ^ rest.length
-    · rw [append, dif_pos h, ih, List.getD_append _ _ _ _ (by rw [hlen]; exact h)]
-    · rw [append, dif_neg h, Pi.smul_apply, ih, smul_eq_mul,
+    · rw [append, dite_eq_left h, ih, List.getD_append _ _ _ _ (by rw [hlen]; exact h)]
+    · rw [append, dite_eq_right h, Pi.smul_apply, ih, smul_eq_mul,
         List.getD_append_right _ _ _ _ (by rw [hlen]; omega), getD_map_mul, hlen]
       ring
 
@@ -104,7 +110,9 @@ generator fold. -/
 theorem commitGen_sFun_foldAll (u : List F) (init : F) (g : Fin (2 ^ u.length) → G) :
     commitGen g (sFun u init) = init • foldAll u g 0 := by
   induction u with
-  | nil => simp [sFun, foldAll, commitGen]
+  | nil =>
+    simp only [sFun, foldAll, commitGen, List.length_nil]
+    exact Fin.sum_univ_one _
   | cons uⱼ rest ih => rw [sFun_fold, ih, foldAll]
 
 /-- The deployed `g`-scalars are `[-c] G'₀` (faithful to halo2 `Guard::use_challenges` +

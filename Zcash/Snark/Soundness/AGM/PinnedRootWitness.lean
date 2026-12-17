@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.DeployedPinnedRoots
+module
+
+public import Zcash.Snark.Soundness.AGM.DeployedPinnedRoots
+
+@[expose] public section
 
 /-!
 # The strict-prefix root premise is satisfiable
@@ -16,8 +20,6 @@ open Zcash.Common
 open Zcash.Arithmetic (Msm Msm.zero Msm.eval Msm.appendTerm Msm.scale Msm.add)
 
 open scoped ENNReal
-
-local instance vestaInhabitedPinnedRootWitness : Inhabited VestaG := ⟨0⟩
 
 /-- The degenerate shape of the witness family: no proofs, no queries, a one-element basis. -/
 def witnessShape : Shape :=
@@ -367,7 +369,7 @@ theorem x4BatchCommitments_witness (ν : Fin 11 → Fp)
       (chRecord (k := witnessShape.k) ν (fun _ => 0))) := by
     have h0 := deployedX4PairCount_witness ν
     omega
-  simp only [x4BatchCommitments, if_neg hi, witnessPs_multiopenQPrime]
+  simp only [x4BatchCommitments, ite_eq_right hi, witnessPs_multiopenQPrime]
 
 /-- The witness `x₄` power batch: all coordinates zero. -/
 def witnessX4Batch (ν : Fin 11 → Fp)
@@ -524,7 +526,7 @@ theorem witnessFamily_run (basis : AugmentedIndex (2 ^ witnessShape.k) → Vesta
     (X : BTranscript Fp VestaG
       (preIpaLen witnessShape witnessFamily.init.length 10 + 3 * witnessShape.k) → Fp) :
     (witnessFamily.adversary basis).run X = witnessProof basis := by
-  simp only [witnessFamily, OracleComp.run_pure]
+  rfl
 
 /-- The witness family absorbs nothing before the proof. -/
 theorem witnessFamily_init : witnessFamily.init = [] := rfl
@@ -630,10 +632,10 @@ theorem deployedX2RootSet_of_pairCount_zero
     (b : DeployedAlgebraicBatches urs hk vk ic ps ch agg aggU aggW)
     (hcount : deployedX4PairCount vk ic ps ch = 0) :
     deployedX2RootSet urs hk vk ic ps ch b = ∅ := by
-  haveI : IsEmpty (Fin (deployedX4PairCount vk ic ps ch)) := by
+  have : IsEmpty (Fin (deployedX4PairCount vk ic ps ch)) := by
     rw [hcount]; infer_instance
   ext x
-  simp only [deployedX2RootSet, Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+  simp only [deployedX2RootSet, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
   rintro ⟨node, -, hx⟩
   rw [show nodeBindingErrorPolynomial (deployedAllPts vk ic ps ch)
       (deployedAlgebraicSetPoints vk ic ps ch)
@@ -660,7 +662,7 @@ theorem deployedX3RootSet_of_zero
     (hc : b.x4.coeffs = fun _ _ => 0)
     (hcount : deployedX4PairCount vk ic ps ch = 0) :
     deployedX3RootSet urs hk vk ic ps ch b = ↑(deployedAllPts vk ic ps ch) := by
-  haveI : IsEmpty (Fin (deployedX4PairCount vk ic ps ch)) := by
+  have : IsEmpty (Fin (deployedX4PairCount vk ic ps ch)) := by
     rw [hcount]; infer_instance
   have hq : deployedAlgebraicQPrime urs hk vk ic ps ch b.x4 = 0 := by
     rw [deployedAlgebraicQPrime, hc, coeffsToPoly]
@@ -710,7 +712,7 @@ theorem x4BatchEvals_witness (ν : Fin 11 → Fp) :
       (chRecord (k := witnessShape.k) ν (fun _ => 0))) := by
     have h0 := deployedX4PairCount_witness ν
     omega
-  simp only [x4BatchEvals, if_neg hi]
+  simp only [x4BatchEvals, ite_eq_right hi]
   exact deployedBaseEval_witness_zero _
 
 /-- The `x₄` batch evaluations vanish at the wrapped run. -/
@@ -918,14 +920,14 @@ theorem witnessRootStage_agrees
         ((wrappedAdversary witnessFamily basis).run O) O i := by
   rw [deployedRootBad_witness]
   by_cases h3 : i.val = 3
-  · rw [witnessRootStage, if_pos h3, OracleComp.run_bind, OracleComp.run_readFin,
-      OracleComp.run_pure, if_pos h3]
+  · rw [witnessRootStage, ite_eq_left h3, OracleComp.run_bind, OracleComp.run_readFin,
+      OracleComp.run_pure, ite_eq_left h3]
     rw [witnessPreMultiopenAllPts]
     rw [witnessFamily_wrapped_run]
     change (↑(deployedAllPts witnessVk witnessIc witnessPs _) : Set Fp) =
       ↑(deployedAllPts witnessVk witnessIc (witnessAps basis).erase _)
     rw [witnessAps_erase]
-  · rw [witnessRootStage, if_neg h3, OracleComp.run_pure, if_neg h3]
+  · rw [witnessRootStage, ite_eq_right h3, OracleComp.run_pure, ite_eq_right h3]
 
 /-- The `x₃` squeeze point is not among the five points queried by `witnessRootStage`. -/
 theorem witnessRootStage_fresh
@@ -950,7 +952,7 @@ theorem witnessRootStage_fresh
       rfl
     rw [hpoint] at hj
     fin_cases j <;> exact witnessProof_prefixesPre_injective basis (by decide) hj
-  · rw [witnessRootStage, if_neg h3]
+  · rw [witnessRootStage, ite_eq_right h3]
     exact List.not_mem_nil
 
 /-- A fully executable staged root trace for the degenerate witness family. -/
@@ -1014,7 +1016,8 @@ theorem deployedRootPrefixDetermined_witness :
           (runProof witnessFamily basis O).proof.1 j).length < _
       rw [preIpaSqueezePoints_length_eq witnessFamily.init _
         (runProof witnessFamily basis O).proof.2 j]
-      simpa only [show witnessFamily.init.length = 0 by rfl] using hlen
+      simpa only [show witnessFamily.init.length = 0 by rfl,
+        show deployedRootChallengeIndex 3 = 7 from rfl] using hlen
     rw [witnessFamily_wrapped_run, witnessFamily_wrapped_run]
     refine congrArg (fun s : Finset Fp => (↑s : Set Fp)) ?_
     apply deployedAllPts_congr_preMultiopen
@@ -1029,7 +1032,7 @@ theorem deployedRootPrefixDetermined_witness :
     · simpa only [wrappedPreIpaRecord, chRecord] using
         hread 4 (by decide)
   · rw [deployedRootBad_witness, deployedRootBad_witness]
-    simp only [if_neg h3]
+    simp only [ite_eq_right h3]
 
 /-- The witness family with its online multiopen and member-coverage evidence packaged. -/
 def witnessOnlineMemberFamily :

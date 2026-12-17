@@ -1,6 +1,9 @@
-import Zcash.Meta.LibrarySuggestionsDeny
-import Zcash.Snark.Soundness.AGM.OnlineMultiopen
-import Zcash.Snark.Soundness.AGM.DeployedX1
+module
+
+public import Zcash.Snark.Soundness.AGM.OnlineMultiopen
+public import Zcash.Snark.Soundness.AGM.DeployedX1
+
+@[expose] public section
 
 /-!
 # Prefix-covered deployed member representations
@@ -17,8 +20,6 @@ namespace Zcash.Snark
 open Zcash.Common
 
 open Classical
-
-local instance vestaInhabitedOnlineMembers : Inhabited VestaG := ⟨0⟩
 
 variable {shape : Shape} {basis : AugmentedIndex (2 ^ shape.k) -> VestaG}
 
@@ -358,10 +359,8 @@ def ofProofData
       ((adversary basis).run O).assemblyCovered
   membersCovered := by
     intro basis O
-    simpa only [OracleComp.run_bind, OracleComp.run_pure,
-      OnlineMemberProofData.toAlgebraicWfProof,
-      AlgebraicWfProof.ofOnlineMultiopenRepresented] using
-      ((adversary basis).run O).membersCovered
+    simp only [OracleComp.run_bind, OracleComp.run_pure]
+    exact ((adversary basis).run O).membersCovered
 
 end ComputedOnlineMemberFSFamily
 

@@ -1,4 +1,8 @@
-import Zcash.Common.DiscreteLogRelation
+module
+
+public import Zcash.Common.DiscreteLogRelation
+
+@[expose] public section
 
 /-!
 # The programmed-basis relation-to-DL adapter

@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.AGM.AdaptiveRootCore
+module
+
+public import Zcash.Snark.Soundness.AGM.AdaptiveRootCore
+
+@[expose] public section
 
 /-!
 # IPA-round surfaces for arbitrary adaptive online-AGM adversaries
@@ -15,8 +19,6 @@ open Classical CompPoly.CPolynomial
 open scoped ENNReal
 
 variable {shape : Shape}
-
-local instance vestaInhabitedAdaptiveIpaSurfaces : Inhabited VestaG := ⟨0⟩
 
 /-- Explicit algebraic coordinates sufficient to compute every straight-line IPA quadratic. -/
 structure AdaptiveIpaCoordinateData
@@ -60,7 +62,7 @@ theorem decodeIpaPrefix?_isSome
     (decodeIpaPrefix? (shape := shape) init j (fullPrefixes init p j)).isSome := by
   have h : Nonempty (DecodedIpaPrefix (shape := shape) init j
       (fullPrefixes init p j)) := ⟨⟨p, rfl⟩⟩
-  rw [decodeIpaPrefix?, dif_pos h]
+  rw [decodeIpaPrefix?, dite_eq_left h]
   rfl
 
 /-- Equality of a round-`j` query fixes every prover round pair already absorbed through `j`. -/
@@ -1122,10 +1124,10 @@ theorem adaptiveIpaSurfaceCore_eq
   adaptiveQueriedIpaSurfaceCore family basis j t label nu chi =
       adaptiveFallbackIpaSurfaceCore family basis j data t nu chi := by
   unfold adaptiveQueriedIpaSurfaceCore adaptiveFallbackIpaSurfaceCore
-  rw [if_pos hlen, hdecode]
+  rw [ite_eq_left hlen, hdecode]
   dsimp only
-  rw [dif_pos hqueryCover, if_pos hlen]
-  rw [dif_pos hfinalCover]
+  rw [dite_eq_left hqueryCover, ite_eq_left hlen]
+  rw [dite_eq_left hfinalCover]
   exact congrArg (fun s : Finset Fp => (s : Set Fp))
     (adaptiveIpaRootSet_congr_coordinates _ _ _ _ _ _ _ _ _ _ _
       hcanonical hcoordinates)
@@ -1240,8 +1242,8 @@ theorem OnlineMemberProofData.adaptiveIpaCanonicalRootPolynomial_eq
           intro rho pr hpr
           exact data.assemblyCovered rho pr hpr) nu chi j =
       data.toAlgebraicWfProof.straightLineIpaRootPolynomial nu chi j := by
-  unfold adaptiveIpaCanonicalProof
-  rw [adaptiveIpaRootPolynomial_spliceIpa]
-  exact data.adaptiveIpaRootPolynomial_eq nu chi j
+  exact (adaptiveIpaRootPolynomial_spliceIpa vk instanceCommitment data.algebraicProof.erase
+    0 0 0 data.adaptiveIpaCoordinates data.assemblyCovered _ nu chi j).trans
+    (data.adaptiveIpaRootPolynomial_eq nu chi j)
 
 end Zcash.Snark

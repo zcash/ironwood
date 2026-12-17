@@ -1,10 +1,14 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Security.Common.RandomOracle
-import Zcash.Security.Ledger.Pool
-import Zcash.Security.Ledger.SinsemillaDLR
+public import Zcash.Security.Common.RandomOracle
+public import Zcash.Security.Ledger.Pool
+public import Zcash.Security.Ledger.SinsemillaDLR
+
+@[expose] public section
 
 /-!
 # An Orchard-protocol Merkle collision computes a Sinsemilla discrete-log relation

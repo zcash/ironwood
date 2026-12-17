@@ -1,4 +1,8 @@
-import Zcash.Common.Oracle.OracleComp
+module
+
+public import Zcash.Common.Oracle.OracleComp
+
+@[expose] public section
 
 /-!
 # A pinned, table-reading squeeze
@@ -29,9 +33,9 @@ theorem xEscTable_measure_le [Fintype T] [DecidableEq T] (A : OracleComp T F P) 
       bad (A.run (Function.update O (xpt (A.run O)) v))
           (Function.update O (xpt (A.run O)) v) = bad (A.run O) O)
     {epsilon : ENNReal}
-    (hbad : forall p O, (PMF.uniformOfFintype F).toOuterMeasure (bad p O) <= epsilon)
+    (hbad : forall p O, (uniformPMF F).toOuterMeasure (bad p O) <= epsilon)
     {Q : Nat} (hQ : A.QueryBound Q) :
-    (PMF.uniformOfFintype (T -> F)).toOuterMeasure
+    (uniformPMF (T -> F)).toOuterMeasure
       {O : T -> F | O (xpt (A.run O)) ∈ bad (A.run O) O} <= (Q + 1 : Nat) * epsilon := by
   classical
   have hsub : {O : T -> F | O (xpt (A.run O)) ∈ bad (A.run O) O} <=
@@ -49,15 +53,15 @@ theorem xEscTable_measure_le [Fintype T] [DecidableEq T] (A : OracleComp T F P) 
       xEscTable A xpt bad t (Function.update O t v) = xEscTable A xpt bad t O := by
     intro t O v
     ext u
-    simp only [xEscTable, Set.mem_setOf_eq, Function.update_idem]
+    simp only [xEscTable, Set.mem_ofPred_eq, Function.update_idem]
   have hesc : forall (t : T) (O : T -> F),
-      (PMF.uniformOfFintype F).toOuterMeasure (xEscTable A xpt bad t O) <= epsilon := by
+      (uniformPMF F).toOuterMeasure (xEscTable A xpt bad t O) <= epsilon := by
     intro t O
     rcases Set.eq_empty_or_nonempty (xEscTable A xpt bad t O) with hemp | ⟨w, hw⟩
     · rw [hemp]
       simp
     obtain ⟨hwt, -⟩ := hw
-    refine le_trans ((PMF.uniformOfFintype F).toOuterMeasure.mono ?_)
+    refine le_trans ((uniformPMF F).toOuterMeasure.mono ?_)
       (hbad (A.run (Function.update O t w)) (Function.update O t w))
     intro v hv
     obtain ⟨-, hvbad⟩ := hv
@@ -78,9 +82,9 @@ reprogrammed run that still selects `t` is tested against the same `badAt t`. -/
 theorem xEscAtPoint_measure_le [Fintype T] [DecidableEq T]
     (A : OracleComp T F P) (xpt : P -> T) (badAt : T -> Set F)
     {epsilon : ENNReal}
-    (hbad : forall t, (PMF.uniformOfFintype F).toOuterMeasure (badAt t) <= epsilon)
+    (hbad : forall t, (uniformPMF F).toOuterMeasure (badAt t) <= epsilon)
     {Q : Nat} (hQ : A.QueryBound Q) :
-    (PMF.uniformOfFintype (T -> F)).toOuterMeasure
+    (uniformPMF (T -> F)).toOuterMeasure
       {O : T -> F | O (xpt (A.run O)) ∈ badAt (xpt (A.run O))}
         <= (Q + 1 : Nat) * epsilon := by
   let esc : T -> (T -> F) -> Set F := fun t O =>
@@ -98,11 +102,11 @@ theorem xEscAtPoint_measure_le [Fintype T] [DecidableEq T]
       esc t (Function.update O t v) = esc t O := by
     intro t O v
     ext u
-    simp only [esc, Set.mem_setOf_eq, Function.update_idem]
+    simp only [esc, Set.mem_ofPred_eq, Function.update_idem]
   have hesc : forall (t : T) (O : T -> F),
-      (PMF.uniformOfFintype F).toOuterMeasure (esc t O) <= epsilon := by
+      (uniformPMF F).toOuterMeasure (esc t O) <= epsilon := by
     intro t O
-    refine le_trans ((PMF.uniformOfFintype F).toOuterMeasure.mono ?_) (hbad t)
+    refine le_trans ((uniformPMF F).toOuterMeasure.mono ?_) (hbad t)
     intro v hv
     exact hv.2
   have h := escapesDuringC_measure_le' esc hblind hesc

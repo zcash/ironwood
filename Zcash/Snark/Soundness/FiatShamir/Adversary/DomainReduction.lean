@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.FiatShamir.Adversary.Adaptive
+module
+
+public import Zcash.Snark.Soundness.FiatShamir.Adversary.Adaptive
+
+@[expose] public section
 
 /-!
 # Reduce an unbounded oracle domain to finite support
@@ -34,7 +38,7 @@ theorem pts_run_mem_gamePoints {n : ℕ} (A : OracleComp T F α) (pts : α → F
     pts (A.run O) j ∈ gamePoints A pts f₀ := by
   have hagree : ∀ t ∈ A.reachSet, O t = extendOn A.reachSet (fun t' => O t'.1) f₀ t := by
     intro t ht
-    rw [extendOn, dif_pos ht]
+    rw [extendOn, dite_eq_left ht]
   rw [show A.run O = A.run (extendOn A.reachSet (fun t' => O t'.1) f₀) from
     OracleComp.run_congr_reachSet A hagree]
   exact Finset.mem_biUnion.mpr ⟨fun t' => O t'.1, Finset.mem_univ _,
@@ -84,14 +88,14 @@ theorem finite_domain_restriction {m k : ℕ} (hm : 0 < m)
       = fun i => O (prefixesPre (A.run O) i) := by
     funext i
     beta_reduce
-    rw [dif_pos (hpreS O i)]
+    rw [dite_eq_left (hpreS O i)]
   have h2 : (fun j => (fun t : {t // t ∈ S} => O t.1)
         ((fun p j => if h : prefixes p j ∈ S then
           (⟨prefixes p j, h⟩ : {t // t ∈ S}) else d) (A.run O) j))
       = fun j => O (prefixes (A.run O) j) := by
     funext j
     beta_reduce
-    rw [dif_pos (hptsS O j)]
+    rw [dite_eq_left (hptsS O j)]
   rw [h1, h2]
 
 /-- Adding independent junk coordinates to a finite game preserves its win probability. -/
@@ -99,17 +103,17 @@ theorem fsWinsFull_mapDomain_measure_eq {T₀ J : Type*} [Fintype T₀] [Decidab
     [Fintype J] [DecidableEq J] {m k : ℕ}
     (A : OracleComp T₀ F P) (accept : P → (Fin m → F) → (Fin k → F) → Prop)
     (prefixesPre : P → Fin m → T₀) (prefixes : P → Fin k → T₀) :
-    (PMF.uniformOfFintype ((T₀ ⊕ J) → F)).toOuterMeasure
+    (uniformPMF ((T₀ ⊕ J) → F)).toOuterMeasure
         {O' : (T₀ ⊕ J) → F | fsWinsFull (A.mapDomain Sum.inl) accept
           (fun p i => Sum.inl (prefixesPre p i)) (fun p j => Sum.inl (prefixes p j)) O'}
-      = (PMF.uniformOfFintype (T₀ → F)).toOuterMeasure
+      = (uniformPMF (T₀ → F)).toOuterMeasure
           {O : T₀ → F | fsWinsFull A accept prefixesPre prefixes O} := by
   have hset : {O' : (T₀ ⊕ J) → F | fsWinsFull (A.mapDomain Sum.inl) accept
         (fun p i => Sum.inl (prefixesPre p i)) (fun p j => Sum.inl (prefixes p j)) O'}
       = (fun O' : (T₀ ⊕ J) → F => O' ∘ Sum.inl) ⁻¹'
           {O : T₀ → F | fsWinsFull A accept prefixesPre prefixes O} := by
     ext O'
-    simp only [Set.mem_preimage, Set.mem_setOf_eq, fsWinsFull, OracleComp.run_mapDomain]
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq, fsWinsFull, OracleComp.run_mapDomain]
     exact Iff.rfl
   rw [hset, ← PMF.toOuterMeasure_map_apply,
     uniformOfFintype_map_precomp_injective Sum.inl Sum.inl_injective]
@@ -150,9 +154,9 @@ theorem fsWinsFull_unbounded_measure_le {T T_D : Type*} [DecidableEq T]
     (accept : P → (Fin m → F) → (Fin k → F) → Prop)
     (preD : P → Fin m → T_D) (ptsD : P → Fin k → T_D) {β : ℝ≥0∞}
     (hβ : ∀ A₀ : OracleComp T_D F P, A₀.QueryBound Q →
-      (PMF.uniformOfFintype (T_D → F)).toOuterMeasure
+      (uniformPMF (T_D → F)).toOuterMeasure
         {O : T_D → F | fsWinsFull A₀ accept preD ptsD O} ≤ β) :
-    (PMF.uniformOfFintype ((T_D ⊕ {t // t ∈ A.reachSet}) → F)).toOuterMeasure
+    (uniformPMF ((T_D ⊕ {t // t ∈ A.reachSet}) → F)).toOuterMeasure
       {O' : (T_D ⊕ {t // t ∈ A.reachSet}) → F |
         fsWinsFull (A.splitDomain ι ρ A.reachSet (Finset.Subset.refl _)) accept
           (fun p i => Sum.inl (preD p i)) (fun p j => Sum.inl (ptsD p j)) O'} ≤ β :=

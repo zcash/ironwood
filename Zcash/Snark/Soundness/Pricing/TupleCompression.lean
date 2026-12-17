@@ -1,7 +1,11 @@
-import Zcash.Snark.Soundness.Constraint.FoldSplit
-import Zcash.Snark.Soundness.Pricing.GoodChallenge
-import Zcash.Snark.Soundness.Canonical.LookupRows
-import Zcash.Common.RelationWitness
+module
+
+public import Zcash.Snark.Soundness.Constraint.FoldSplit
+public import Zcash.Snark.Soundness.Pricing.GoodChallenge
+public import Zcash.Snark.Soundness.Canonical.LookupRows
+public import Zcash.Common.RelationWitness
+
+@[expose] public section
 
 /-!
 # Tuple compression and finite collision families
@@ -55,7 +59,7 @@ theorem foldPoly_injective_of_length_eq
             rw [hvalue] at hpolyP
             exact add_right_cancel hpolyP
           have hfold : foldPoly left = foldPoly right := by
-            apply CPolynomial.toPoly_injective
+            apply CPolynomial.eq_of_toPoly_eq
             apply sub_eq_zero.mp
             apply (mul_eq_zero.mp ?_).resolve_right Polynomial.X_ne_zero
             rw [sub_mul, hmul, sub_self]

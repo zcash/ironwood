@@ -1,7 +1,11 @@
-import Zcash.Snark.Soundness.AGM.DeployedSyntheticOpened
-import Zcash.Snark.Soundness.AGM.DeployedValueUnbatch
-import Zcash.Snark.Soundness.Pricing.ChallengePricing
-import Zcash.Snark.Soundness.Composition.AlgebraicRootBudget
+module
+
+public import Zcash.Snark.Soundness.AGM.DeployedSyntheticOpened
+public import Zcash.Snark.Soundness.AGM.DeployedValueUnbatch
+public import Zcash.Snark.Soundness.Pricing.ChallengePricing
+public import Zcash.Snark.Soundness.Composition.AlgebraicRootBudget
+
+@[expose] public section
 
 /-!
 # Explicit deployed root sets for AGM multiopen decoding

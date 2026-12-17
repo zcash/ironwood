@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.AGM.StraightLineIpa
-import Zcash.Snark.Soundness.Composition.DeployedRuntime
-import Zcash.Snark.Soundness.FiatShamir.PinnedRoots
+module
+
+public import Zcash.Snark.Soundness.AGM.StraightLineIpa
+public import Zcash.Snark.Soundness.Composition.DeployedRuntime
+public import Zcash.Snark.Soundness.FiatShamir.PinnedRoots
+
+@[expose] public section
 
 /-!
 # Pinned IPA-round roots for the straight-line AGM extractor
@@ -21,8 +25,6 @@ open Zcash.Common
 
 open Classical CompPoly.CPolynomial
 open scoped ENNReal
-
-local instance vestaInhabitedStraightLinePinnedRoots : Inhabited VestaG := ⟨0⟩
 
 variable {shape : Shape}
 
@@ -162,7 +164,7 @@ theorem pinnedIpaRoots_budget (family : ComputedStraightLineIpaFSFamily shape)
 theorem pinnedIpaRoots_landing_measure_le
     (family : ComputedStraightLineIpaFSFamily shape)
     (basis : AugmentedIndex (2 ^ shape.k) -> VestaG) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       (BTranscript Fp VestaG
         (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp)).toOuterMeasure
         {O | (family.pinnedIpaRoots basis).Landing O} <=
@@ -219,7 +221,7 @@ def straightLineIpaRelationFinder (family : ComputedStraightLineIpaFSFamily shap
 theorem straightLineIpaRelation_prob_le_of_textbookDL
     (B : VestaG) (family : ComputedStraightLineIpaFSFamily shape) {bound : ENNReal}
     (hDL : TextbookDLWithCoinsAdvantageLE B family.straightLineIpaRelationFinder bound) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -260,7 +262,7 @@ theorem pinnedIpaRoots_landing_or_relation
             (fun j => O (algebraicFullPrefixes family.init
               ((family.adversary basis).run O) j)) hattack' = PSum.inr relation := hsplit
       simp only [straightLineIpaRelationFinder]
-      rw [dif_pos hattack', hsplit']
+      rw [dite_eq_left hattack', hsplit']
       simp
   | inl root =>
       apply Or.inl
@@ -308,7 +310,7 @@ with no expectation or truncation term. -/
 theorem straightLineBindingAttackZ_prob_le_of_textbookDL
     (B : VestaG) (family : ComputedStraightLineIpaFSFamily shape) {bound : ENNReal}
     (hDL : TextbookDLWithCoinsAdvantageLE B family.straightLineIpaRelationFinder bound) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -324,7 +326,7 @@ theorem straightLineBindingAttackZ_prob_le_of_textbookDL
       (BTranscript Fp VestaG
         (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp)) :=
     relSetWithCoins B family.straightLineIpaRelationFinder
-  have hroot : (PMF.uniformOfFintype
+  have hroot : (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -335,7 +337,7 @@ theorem straightLineBindingAttackZ_prob_le_of_textbookDL
       (fun logs => {O | (family.pinnedIpaRoots (scalarBasis B logs)).Landing O})
     intro logs
     exact family.pinnedIpaRoots_landing_measure_le (scalarBasis B logs)
-  have hrelation : (PMF.uniformOfFintype
+  have hrelation : (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -389,7 +391,7 @@ theorem straightLineBindingAttackSet_subset
 /-- The adaptive `z = 0` slice costs one field element with the standard query loss. -/
 theorem straightLineBindingZero_prob_le
     (B : VestaG) (family : ComputedStraightLineIpaFSFamily shape) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure
@@ -417,7 +419,7 @@ term is the additive `2k` IPA-root budget; there is no expectation or Markov tai
 theorem straightLineBindingAttack_prob_le_of_textbookDL
     (B : VestaG) (family : ComputedStraightLineIpaFSFamily shape) {bound : ENNReal}
     (hDL : TextbookDLWithCoinsAdvantageLE B family.straightLineIpaRelationFinder bound) :
-    (PMF.uniformOfFintype
+    (uniformPMF
       ((AugmentedIndex (2 ^ shape.k) -> Fp) ×
         (BTranscript Fp VestaG
           (preIpaLen shape family.init.length 10 + 3 * shape.k) -> Fp))).toOuterMeasure

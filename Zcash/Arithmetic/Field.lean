@@ -1,5 +1,9 @@
-import Mathlib.Logic.Equiv.PartialEquiv
-import CompElliptic.Fields.Pasta
+module
+
+public import Mathlib.Logic.Equiv.PartialEquiv
+public import CompElliptic.Fields.Pasta
+
+@[expose] public section
 
 /-!
 # The verifier's scalar field `F_p`

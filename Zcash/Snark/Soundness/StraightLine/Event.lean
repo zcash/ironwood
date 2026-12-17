@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.StraightLineConstraint
-import Zcash.Snark.Soundness.StraightLine.Terminal
+module
+
+public import Zcash.Snark.Soundness.Composition.StraightLineConstraint
+public import Zcash.Snark.Soundness.StraightLine.Terminal
+
+@[expose] public section
 
 /-!
 # Straight-line semantic events for any top-level circuit
@@ -13,8 +17,6 @@ namespace Zcash.Snark
 
 open Halo2 CompPoly.CPolynomial Keygen
 open Zcash.Arithmetic (scalarFieldOrder)
-
-local instance topLevelStraightLineEventInhabitedVesta : Inhabited VestaG := ⟨0⟩
 
 /-- The canonical constraint model accepted at a straight-line run's own decode. -/
 abbrev topLevelRunModel

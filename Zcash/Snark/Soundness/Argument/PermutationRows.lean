@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Constraint.FoldSplit
-import Zcash.Snark.Soundness.Argument.GrandProductBridge
+module
+
+public import Zcash.Snark.Soundness.Constraint.FoldSplit
+public import Zcash.Snark.Soundness.Argument.GrandProductBridge
+
+@[expose] public section
 
 /-!
 # The verifier's permutation constraints, read row by row
@@ -132,7 +136,7 @@ theorem name_injective_of_coset {omega : Fp} {u : ℕ} {ι : Type}
   -- multiply by `ω^{u−i}` to clear the row factor without dividing
   have hshift : colName j = omega ^ (u - (i : ℕ) + (i' : ℕ)) * colName j' := by
     have hmul := congrArg (fun v => omega ^ (u - (i : ℕ)) * v) h
-    simp only at hmul
+    beta_reduce at hmul
     rw [← _root_.mul_assoc, ← pow_add, Nat.sub_add_cancel (le_of_lt i.isLt), homega, _root_.one_mul] at hmul
     rw [hmul, ← _root_.mul_assoc, ← pow_add]
   have hj : j = j' := hcoset _ _ _ hshift
@@ -554,14 +558,14 @@ theorem perm_copy_constraints_of_chunk_products {nc m : ℕ} {k : Fin nc → ℕ
     have hzcc : zc c = Z c 0 := by simp [hzc, hc]
     have hzcc1 : zc (c + 1) = Z c m := by
       rcases lt_or_ge (c + 1) nc with h1 | h1
-      · simp only [hzc, if_pos h1]
+      · simp only [hzc, ite_eq_left h1]
         exact hchain c h1
       · have hce : c = nc - 1 := by omega
         subst hce
         have hif : ¬ (nc - 1 + 1 < nc) := by omega
-        simp only [hzc, if_neg hif]
+        simp only [hzc, ite_eq_right hif]
     rw [hzcc, hzcc1, hA, hB]
-    simp only [dif_pos hc]
+    simp only [dite_eq_left hc]
     exact htel
   rcases prod_eq_or_factor_eq_zero zc A B hrec' (by simp [hzc, hnc, hz0])
       (by simpa [hzc, lt_irrefl] using hzend) with hprod | ⟨c, hc, hzero⟩
@@ -621,7 +625,7 @@ theorem perm_copy_constraints_of_chunk_products {nc m : ℕ} {k : Fin nc → ℕ
   · -- a factor on the identity-name side vanished: surface the cell
     rw [hA] at hzero
     have hc' : c < nc := mem_range.mp hc
-    simp only [dif_pos hc'] at hzero
+    simp only [dite_eq_left hc'] at hzero
     obtain ⟨i, hi, h2⟩ := prod_eq_zero_iff.mp hzero
     obtain ⟨j, hj, h3⟩ := prod_eq_zero_iff.mp h2
     exact Or.inr ⟨⟨⟨c, hc'⟩, ⟨i, mem_range.mp hi⟩, ⟨j, mem_range.mp hj⟩⟩, h3⟩
@@ -662,7 +666,7 @@ theorem chunkName_injective_of_coset {omega delta : Fp} {nc m chunkLen : ℕ} {k
   have hshift : delta ^ ((c : ℕ) * chunkLen + (j : ℕ))
       = omega ^ (m - (i : ℕ) + (i' : ℕ)) * delta ^ ((c' : ℕ) * chunkLen + (j' : ℕ)) := by
     have hmul := congrArg (fun v => omega ^ (m - (i : ℕ)) * v) h
-    simp only at hmul
+    beta_reduce at hmul
     rw [← _root_.mul_assoc, ← pow_add, Nat.sub_add_cancel (le_of_lt i.isLt), homega, _root_.one_mul] at hmul
     rw [hmul, ← _root_.mul_assoc, ← pow_add]
   have hcol : (c : ℕ) * chunkLen + (j : ℕ) = (c' : ℕ) * chunkLen + (j' : ℕ) :=

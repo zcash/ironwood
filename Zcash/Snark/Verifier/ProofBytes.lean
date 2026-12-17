@@ -1,5 +1,9 @@
-import Mathlib.Data.Fin.Tuple.Basic
-import Zcash.Snark.Verifier.Transcript
+module
+
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Zcash.Snark.Verifier.Transcript
+
+@[expose] public section
 
 /-!
 # Halo2's proof-string byte layer
@@ -143,7 +147,7 @@ theorem decodeScalar32_eq_some_iff {enc : List UInt8} {s : Fp} :
   · intro heq
     rw [heq]
     unfold decodeScalar32
-    rw [if_pos (by simp), leInt_toList, LEOS2IP_scalarRepr, if_pos (ZMod.val_lt s),
+    rw [ite_eq_left (by simp), leInt_toList, LEOS2IP_scalarRepr, ite_eq_left (ZMod.val_lt s),
       ZMod.natCast_zmod_val]
 
 /-! ## Decoding one point
@@ -189,7 +193,7 @@ def decodePoint32 (enc : List UInt8) : Option VestaG :=
 
 /-- The Vesta base field has odd order, so negation flips the parity of a nonzero value. -/
 theorem neg_val_parity_ne {r : VestaBaseField} (hr : r ≠ 0) : (-r).val % 2 ≠ r.val % 2 := by
-  rw [ZMod.neg_val, if_neg hr]
+  rw [ZMod.neg_val, ite_eq_right hr]
   have hlt := ZMod.val_lt r
   have hpos : 0 < r.val := Nat.pos_of_ne_zero (fun h => hr ((ZMod.val_eq_zero r).mp h))
   have hodd : PALLAS_SCALAR_CARD % 2 = 1 := by decide
@@ -289,7 +293,7 @@ theorem decodePoint32_eq_some_iff {enc : List UInt8} {P : VestaG} :
     have hdiv : leInt (toBytes P).toList / signBit = P.y.val % 2 := by
       rw [hint, Nat.add_mul_div_right _ _ signBit_pos, Nat.div_eq_of_lt hxlt, Nat.zero_add]
     unfold decodePoint32
-    rw [if_pos (by simp), if_pos (by rw [hmod]; exact ZMod.val_lt P.x)]
+    rw [ite_eq_left (by simp), ite_eq_left (by rw [hmod]; exact ZMod.val_lt P.x)]
     simp only [hmod, hdiv, ZMod.natCast_zmod_val]
     have hyy : P.y * P.y = P.x ^ 3 + Vesta.a * P.x + Vesta.b := by
       have hc : P.y ^ 2 = P.x ^ 3 + Vesta.a * P.x + Vesta.b := hOn
@@ -304,10 +308,10 @@ theorem decodePoint32_eq_some_iff {enc : List UInt8} {P : VestaG} :
     have hsel : paritySelect r (P.y.val % 2) = P.y := by
       unfold paritySelect
       rcases hcases with rfl | rfl
-      · rw [if_pos rfl]
-      · rw [if_neg (neg_val_parity_ne hy0), _root_.neg_neg]
+      · rw [ite_eq_left rfl]
+      · rw [ite_eq_right (neg_val_parity_ne hy0), _root_.neg_neg]
     simp only [hsel]
-    rw [dif_pos hOn]
+    rw [dite_eq_left hOn]
 
 /-- `decodePoint32` rejects 32 bytes whose low 255 bits read at or above the base-field order:
 the non-canonical-coordinate branch, stated so the rejection can be shown without rewriting
@@ -315,7 +319,7 @@ under the decoder's dependent branches. -/
 theorem decodePoint32_eq_none_of_x_ge {enc : List UInt8} (hlen : enc.length = 32)
     (hge : ¬ leInt enc % signBit < PALLAS_SCALAR_CARD) : decodePoint32 enc = none := by
   unfold decodePoint32
-  rw [if_pos hlen, if_neg hge]
+  rw [ite_eq_left hlen, ite_eq_right hge]
 
 /-- `decodePoint32` rejects 32 bytes whose curve-equation radicand has no square root: the
 no-point branch, stated so the rejection can be shown without rewriting under the decoder's
@@ -326,7 +330,7 @@ theorem decodePoint32_eq_none_of_sqrt_none {enc : List UInt8} (hlen : enc.length
       + Vesta.a * ((leInt enc % signBit : ℕ) : VestaBaseField) + Vesta.b) = none) :
     decodePoint32 enc = none := by
   unfold decodePoint32
-  rw [if_pos hlen, if_pos hlt, hsq]
+  rw [ite_eq_left hlen, ite_eq_left hlt, hsq]
 
 /-- A square-root routine cannot return a value for a proved non-square. This uses its checked
 output equation, not native evaluation of the routine. -/
@@ -435,7 +439,7 @@ theorem read32_eq_some_iff {α : Type} {decode : List UInt8 → Option α} {enc 
   · rintro rfl
     unfold read32
     simp only [StateT.run]
-    rw [if_pos (by simp [hlen]), List.take_left' (hlen x), List.drop_left' (hlen x),
+    rw [ite_eq_left (by simp [hlen]), List.take_left' (hlen x), List.drop_left' (hlen x),
       (hiff _ _ (hlen x)).mpr rfl]
     rfl
 
@@ -466,7 +470,7 @@ theorem pointReader_eq_some_iff {bs : List UInt8} {P : VestaG} {rest : List UInt
     unfold pointReader read32
     simp only [StateT.run]
     have hlen : (toBytes P).toList.length = 32 := by simp
-    rw [if_pos (by simp), List.take_left' hlen, List.drop_left' hlen,
+    rw [ite_eq_left (by simp), List.take_left' hlen, List.drop_left' hlen,
       decodePoint32_eq_some_iff.mpr ⟨hP, rfl⟩]
     rfl
 
@@ -476,7 +480,7 @@ theorem pointReader_eq_none_of_prefix {enc rest : List UInt8} (hlen : enc.length
     (hdecode : decodePoint32 enc = none) : pointReader.run (enc ++ rest) = none := by
   unfold pointReader read32
   simp only [StateT.run]
-  rw [if_pos (by simp [hlen]), List.take_left' hlen, hdecode]
+  rw [ite_eq_left (by simp [hlen]), List.take_left' hlen, hdecode]
   rfl
 
 /-- Read `n` elements in index order, the reader at index `i` producing element `i`. -/
@@ -635,7 +639,7 @@ theorem permSetReader_eq_some {hasLast : Bool} {bs rest : List UInt8} {e : PermS
   cases hasLast with
   | false =>
       simp only [permSetReader, StateT.run_bind, Option.bind_eq_bind, Bool.false_eq_true,
-        if_false] at hread
+        ite_false] at hread
       obtain ⟨⟨eval, bs₁⟩, heval, hread⟩ := Option.bind_eq_some_iff.mp hread
       obtain ⟨⟨nextEval, bs₂⟩, hnext, hpure⟩ := Option.bind_eq_some_iff.mp hread
       simp only [StateT.run_pure, Option.pure_def, Option.some.injEq, Prod.mk.injEq] at hpure
@@ -645,7 +649,7 @@ theorem permSetReader_eq_some {hasLast : Bool} {bs rest : List UInt8} {e : PermS
       simp only [serializePermSet, Option.map_none, Option.getD_none, List.append_nil,
         List.append_assoc]
   | true =>
-      simp only [permSetReader, StateT.run_bind, Option.bind_eq_bind, if_true] at hread
+      simp only [permSetReader, StateT.run_bind, Option.bind_eq_bind, ite_true] at hread
       obtain ⟨⟨eval, bs₁⟩, heval, hread⟩ := Option.bind_eq_some_iff.mp hread
       obtain ⟨⟨nextEval, bs₂⟩, hnext, hread⟩ := Option.bind_eq_some_iff.mp hread
       obtain ⟨⟨lastEval, bs₃⟩, hlast, hpure⟩ := Option.bind_eq_some_iff.mp hread
@@ -1062,7 +1066,7 @@ theorem permSetReader_length {hasLast : Bool} {bs rest : List UInt8} {e : PermSe
   cases hasLast with
   | false =>
       simp only [permSetReader, StateT.run_bind, Option.bind_eq_bind, Bool.false_eq_true,
-        if_false] at h
+        ite_false] at h
       obtain ⟨⟨eval, bs₁⟩, heval, h⟩ := Option.bind_eq_some_iff.mp h
       obtain ⟨⟨nextEval, bs₂⟩, hnext, hpure⟩ := Option.bind_eq_some_iff.mp h
       simp only [StateT.run_pure, Option.pure_def, Option.some.injEq, Prod.mk.injEq] at hpure
@@ -1070,10 +1074,10 @@ theorem permSetReader_length {hasLast : Bool} {bs rest : List UInt8} {e : PermSe
       change scalarReader.run bs₁ = some (nextEval, bs₂) at hnext
       have h1 := read32_length heval
       have h2 := read32_length hnext
-      simp only [Bool.false_eq_true, if_false]
+      simp only [Bool.false_eq_true, ite_false]
       omega
   | true =>
-      simp only [permSetReader, StateT.run_bind, Option.bind_eq_bind, if_true] at h
+      simp only [permSetReader, StateT.run_bind, Option.bind_eq_bind, ite_true] at h
       obtain ⟨⟨eval, bs₁⟩, heval, h⟩ := Option.bind_eq_some_iff.mp h
       obtain ⟨⟨nextEval, bs₂⟩, hnext, h⟩ := Option.bind_eq_some_iff.mp h
       obtain ⟨⟨lastEval, bs₃⟩, hlast, hpure⟩ := Option.bind_eq_some_iff.mp h
@@ -1084,7 +1088,7 @@ theorem permSetReader_length {hasLast : Bool} {bs rest : List UInt8} {e : PermSe
       have h1 := read32_length heval
       have h2 := read32_length hnext
       have h3 := read32_length hlast
-      simp only [if_true]
+      simp only [ite_true]
       omega
 
 /-- A successful lookup-evaluation read consumed 160 bytes. -/

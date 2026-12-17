@@ -1,6 +1,10 @@
-import Zcash.Snark.Soundness.AGM.DeployedX1
-import Zcash.Snark.Soundness.AGM.ValueUnbatch
-import Zcash.Snark.Soundness.Multiopen.NodeBinding
+module
+
+public import Zcash.Snark.Soundness.AGM.DeployedX1
+public import Zcash.Snark.Soundness.AGM.ValueUnbatch
+public import Zcash.Snark.Soundness.Multiopen.NodeBinding
+
+@[expose] public section
 
 /-!
 # Deployed rewind-free multiopen value unbatching

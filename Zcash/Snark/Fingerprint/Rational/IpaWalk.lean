@@ -1,10 +1,14 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import Zcash.Snark.Fingerprint.Rational.ConstraintWalk
-import Zcash.Snark.Soundness.Deployed.Fold
-import Zcash.Snark.Soundness.FiatShamir.Assembly
+public import Zcash.Snark.Fingerprint.Rational.ConstraintWalk
+public import Zcash.Snark.Soundness.Deployed.Fold
+public import Zcash.Snark.Soundness.FiatShamir.Assembly
+
+@[expose] public section
 
 /-!
 # The IPA-side representation walk

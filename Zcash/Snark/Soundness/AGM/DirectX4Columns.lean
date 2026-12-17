@@ -1,7 +1,11 @@
-import Zcash.Snark.Soundness.AGM.DeployedX1
-import Zcash.Snark.Soundness.AGM.OnlineMembers
-import Zcash.Snark.Soundness.AGM.DeployedMultiopen
-import Zcash.Snark.Soundness.AGM.DeployedPinnedRoots
+module
+
+public import Zcash.Snark.Soundness.AGM.DeployedX1
+public import Zcash.Snark.Soundness.AGM.OnlineMembers
+public import Zcash.Snark.Soundness.AGM.DeployedMultiopen
+public import Zcash.Snark.Soundness.AGM.DeployedPinnedRoots
+
+@[expose] public section
 
 /-!
 # Direct `x₄` column representations
@@ -21,8 +25,6 @@ namespace Zcash.Snark
 open scoped BigOperators
 
 variable {shape : Shape} {basis : AugmentedIndex (2 ^ shape.k) → VestaG}
-
-local instance vestaInhabitedDirectX4 : Inhabited VestaG := ⟨0⟩
 
 
 /-- The set index whose compressed aggregate is `x₄` batch column `j`: the batch reads the pair
@@ -96,7 +98,7 @@ def deployedX4ColumnRepresentationsOfCovered
           (chRecord nu (fun _ => 0))
           (x4ColumnSetIndex vk instanceCommitment p.proof.1
             (chRecord nu (fun _ => 0)) (j : ℕ))).length,
-        (chRecord nu (fun _ => 0)).x1 ^ (m : ℕ) •
+        (chRecord nu (fun _ => 0) : Challenges shape.k Fp).x1 ^ (m : ℕ) •
         (deployedMemberRepresentationsOfCovered p fixed hcovered nu
           (x4ColumnSetIndex vk instanceCommitment p.proof.1 (chRecord nu (fun _ => 0)) (j : ℕ))
           (by unfold x4ColumnSetIndex; omega)).coeffs m
@@ -108,7 +110,7 @@ def deployedX4ColumnRepresentationsOfCovered
           (chRecord nu (fun _ => 0))
           (x4ColumnSetIndex vk instanceCommitment p.proof.1
             (chRecord nu (fun _ => 0)) (j : ℕ))).length,
-        (chRecord nu (fun _ => 0)).x1 ^ (m : ℕ) *
+        (chRecord nu (fun _ => 0) : Challenges shape.k Fp).x1 ^ (m : ℕ) *
         (deployedMemberRepresentationsOfCovered p fixed hcovered nu
           (x4ColumnSetIndex vk instanceCommitment p.proof.1 (chRecord nu (fun _ => 0)) (j : ℕ))
           (by unfold x4ColumnSetIndex; omega)).uComp m
@@ -120,7 +122,7 @@ def deployedX4ColumnRepresentationsOfCovered
           (chRecord nu (fun _ => 0))
           (x4ColumnSetIndex vk instanceCommitment p.proof.1
             (chRecord nu (fun _ => 0)) (j : ℕ))).length,
-        (chRecord nu (fun _ => 0)).x1 ^ (m : ℕ) *
+        (chRecord nu (fun _ => 0) : Challenges shape.k Fp).x1 ^ (m : ℕ) *
         (deployedMemberRepresentationsOfCovered p fixed hcovered nu
           (x4ColumnSetIndex vk instanceCommitment p.proof.1 (chRecord nu (fun _ => 0)) (j : ℕ))
           (by unfold x4ColumnSetIndex; omega)).wComp m
@@ -129,14 +131,14 @@ def deployedX4ColumnRepresentationsOfCovered
     intro j
     by_cases hj : (j : ℕ) < deployedX4PairCount vk instanceCommitment p.proof.1
         (chRecord nu (fun _ => 0))
-    · simp only [dif_pos hj]
+    · simp only [dite_eq_left hj]
       rw [(deployedMemberRepresentationsOfCovered p fixed hcovered nu
         (x4ColumnSetIndex vk instanceCommitment p.proof.1 (chRecord nu (fun _ => 0)) (j : ℕ))
         (by unfold x4ColumnSetIndex; omega)).power_commitment
         (chRecord nu (fun _ => 0)).x1]
       exact (x4BatchCommitments_eq_memberPowerSum _ rfl vk instanceCommitment _ _ hj).symm
-    · simp only [dif_neg hj]
-      rw [x4BatchCommitments, if_neg hj]
+    · simp only [dite_eq_right hj]
+      rw [x4BatchCommitments, ite_eq_right hj]
       exact (AlgebraicPoint.point_eq_components _).symm
 
 /-- The direct column representation is transport-stable in its proof and challenge inputs.

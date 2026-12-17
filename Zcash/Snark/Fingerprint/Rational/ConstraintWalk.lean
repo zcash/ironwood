@@ -1,10 +1,15 @@
+module
+
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Set
-import Zcash.Snark.Fingerprint.Rational.Representation
-import Zcash.Snark.Soundness.Pricing.DegreeWalk
+public import Mathlib.Algebra.MvPolynomial.CommRing
+public import Zcash.Snark.Fingerprint.Rational.Representation
+public import Zcash.Snark.Soundness.Pricing.DegreeWalk
+
+@[expose] public section
 
 /-!
 # The representation walk, query side: Lagrange basis, constraints, `expectedHEval`
@@ -190,7 +195,7 @@ theorem lagDen_mem :
   refine Submonoid.list_prod_mem _ fun φ hφ => ?_
   obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hφ
   refine Submonoid.subset_closure ?_
-  simp only [Set.mem_setOf_eq, denFactors, List.mem_append]
+  simp only [Set.mem_ofPred_eq, denFactors, List.mem_append]
   exact Or.inl (Or.inl (Or.inr (List.mem_map.mpr ⟨i, hi, rfl⟩)))
 
 /-- `vanDen` is a product of enumerated factors. -/

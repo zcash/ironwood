@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Action.AdaptiveStatementKnowledge
+module
+
+public import Zcash.Snark.Soundness.Action.AdaptiveStatementKnowledge
+
+@[expose] public section
 
 /-!
 # One-execution adaptive-statement reduction
@@ -21,8 +25,6 @@ one-execution shape, and the cost language it uses is defined in
 namespace Zcash.Snark
 
 open Keygen
-
-local instance adaptiveStatementCachedVestaInhabited : Inhabited VestaG := ⟨0⟩
 
 namespace ComputedAdaptiveActionStatementFSFamily
 
@@ -58,7 +60,7 @@ def cachedRun {pp : ProofParams} (family : ComputedAdaptiveActionStatementFSFami
   family.cachedRunOfExecution basis O ((family.adversary basis).runWithAnnotations O)
 
 /-- The non-provenance view of a shared execution. -/
-def CachedRun.toRunView {pp : ProofParams}
+abbrev CachedRun.toRunView {pp : ProofParams}
     {family : ComputedAdaptiveActionStatementFSFamily pp}
     {basis : AugmentedIndex (2 ^ (AdaptiveActionStatementShape pp).k) → VestaG}
     (cache : CachedRun pp family basis) : RunView pp family basis :=
@@ -211,8 +213,7 @@ arguments equal. -/
       family.cachedRun_pairCount_lt hchar basis O⟩
   let right : {view : RunView pp family basis // HasPairCount view} :=
     ⟨runView family basis O, by
-      simpa only [runView_output, runView_pre, runView_rounds,
-        family.runRecord_eq_chRecord] using hchar basis O⟩
+      exact hchar basis O⟩
   have hready : left = right :=
     Subtype.ext (family.cachedRun_toRunView_eq basis O)
   have hresult := congrArg
@@ -254,8 +255,7 @@ theorem identityRelationFinderV_cachedRun {pp : ProofParams}
       ((family.provenanceRelationFinder_eq_none_iff basis O).1 hprovenanceOld).2.2.2.2
   let right : {view : RunView pp family basis // Ready view} :=
     ⟨runView family basis O,
-      by simpa only [runView_output, runView_pre, runView_rounds,
-        family.runRecord_eq_chRecord] using hchar basis O,
+      hchar basis O,
       oldFacts⟩
   have hready : left = right :=
     Subtype.ext (family.cachedRun_toRunView_eq basis O)
@@ -543,8 +543,7 @@ theorem cachedKnowledgeExtractor_isSome_eq {pp : ProofParams}
           hnone)⟩
   let right : {data : Base // Ready data} :=
     ⟨(runView family basis O, family.relationFinder hchar basis O),
-      by simpa only [runView_output, runView_pre, runView_rounds,
-        family.runRecord_eq_chRecord] using hchar basis O,
+      hchar basis O,
       fun hnone => family.semanticStageFacts_of_sourceFinder_none basis O
         (family.relationFinder_none_provenance hchar basis O hnone).2.2.2.2.1⟩
   have hfinder : finder.1 = family.relationFinder hchar basis O := by
@@ -559,7 +558,7 @@ theorem cachedKnowledgeExtractor_isSome_eq {pp : ProofParams}
   unfold cachedKnowledgeExtractor cachedKnowledgeExecution
   dsimp only
   rw [Option.isSome_transport]
-  simpa only [left, right, cache, hcharV, facts, finder] using hsuccess
+  exact hsuccess
 
 end ComputedAdaptiveActionStatementFSFamily
 end Zcash.Snark

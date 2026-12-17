@@ -1,5 +1,9 @@
-import Zcash.Snark.Soundness.Composition.Bridge
-import Zcash.Snark.Soundness.Multiopen.Deployed
+module
+
+public import Zcash.Snark.Soundness.Composition.Bridge
+public import Zcash.Snark.Soundness.Multiopen.Deployed
+
+@[expose] public section
 
 /-!
 # Acceptance at the deployed verifier decision
@@ -9,8 +13,6 @@ algebraic bound.
 -/
 
 namespace Zcash.Snark
-
-local instance vestaInhabitedDeployedAcceptance : Inhabited VestaG := ⟨0⟩
 
 /-- The Fiat--Shamir acceptance predicate strengthened to the actual deployed verifier decision. -/
 def fullAlgebraicAcceptDeployed {shape : Shape}

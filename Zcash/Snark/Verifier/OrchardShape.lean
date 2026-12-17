@@ -1,4 +1,8 @@
-import Zcash.Snark
+module
+
+public import Zcash.Snark
+
+@[expose] public section
 
 /-!
 # The captured Orchard verifier shape at any action count

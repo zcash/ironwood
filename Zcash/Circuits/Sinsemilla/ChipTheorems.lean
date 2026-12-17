@@ -1,15 +1,19 @@
-import Clean.Circuit
-import Zcash.Circuits.Ecc.Defs
-import Zcash.Circuits.Ecc.DoubleAndAdd
-import Zcash.Circuits.Ecc.AddTheorems
-import Zcash.Circuits.Ecc.AddIncompleteTheorems
-import Zcash.Circuits.Ecc.MulAssignTheorems
-import Zcash.Circuits.Ecc.MulFixed.Theorems
-import Zcash.Circuits.Ecc.MulFixed.BaseFieldElemTheorems
-import Zcash.Circuits.Ecc.MulFixed.ShortTheorems
-import Zcash.Circuits.Ecc.DoubleAndAdd
+module
+
+public import Clean.Circuit
+public import Zcash.Circuits.Ecc.Defs
+public import Zcash.Circuits.Ecc.DoubleAndAdd
+public import Zcash.Circuits.Ecc.AddTheorems
+public import Zcash.Circuits.Ecc.AddIncompleteTheorems
+public import Zcash.Circuits.Ecc.MulAssignTheorems
+public import Zcash.Circuits.Ecc.MulFixed.Theorems
+public import Zcash.Circuits.Ecc.MulFixed.BaseFieldElemTheorems
+public import Zcash.Circuits.Ecc.MulFixed.ShortTheorems
+public import Zcash.Circuits.Ecc.DoubleAndAdd
 import Clean.Utils.Tactics
-import Clean.Utils.Tactics.ProvableStructDeriving
+public import Clean.Utils.Tactics.ProvableStructDeriving
+
+@[expose] public section
 
 /-!
 # Sinsemilla chip custom gates

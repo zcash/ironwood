@@ -1,4 +1,8 @@
-import Zcash.Snark.Soundness.Multiopen.ValueCheckDeployed
+module
+
+public import Zcash.Snark.Soundness.Multiopen.ValueCheckDeployed
+
+@[expose] public section
 
 /-!
 # The action-dependent budget, capped at the consensus maximum
@@ -28,7 +32,7 @@ variable {G : Type*} [AddCommGroup G] [Module Fp G]
 private theorem length_flatMap_le {α β : Type*} (l : List α) (f : α → List β) (c : ℕ)
     (hf : ∀ a, (f a).length ≤ c) : (l.flatMap f).length ≤ c * l.length := by
   rw [List.length_flatMap]
-  refine le_trans (List.sum_le_card_nsmul _ c ?_) ?_
+  refine le_trans (List.sum_le_length_nsmul _ c ?_) ?_
   · intro n hn
     obtain ⟨a, -, rfl⟩ := List.mem_map.mp hn
     exact hf a
@@ -38,7 +42,7 @@ private theorem length_flatMap_le {α β : Type*} (l : List α) (f : α → List
 private theorem length_flatten_ofFn_le {α : Type*} {n : ℕ} (f : Fin n → List α) (c : ℕ)
     (hf : ∀ i, (f i).length ≤ c) : ((List.ofFn f).flatten).length ≤ n * c := by
   rw [List.length_flatten]
-  refine le_trans (List.sum_le_card_nsmul _ c ?_) ?_
+  refine le_trans (List.sum_le_length_nsmul _ c ?_) ?_
   · intro m hm
     obtain ⟨l, hl, rfl⟩ := List.mem_map.mp hm
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hl
@@ -157,9 +161,9 @@ private theorem mem_dedup_points_foldl {k : Nat} {F G' : Type*} [DecidableEq F] 
       rw [List.foldl_cons] at hx
       rcases ih _ x hx with hin | ⟨q', hq', hpt⟩
       · by_cases hq : q.point ∈ init
-        · rw [if_pos hq] at hin
+        · rw [ite_eq_left hq] at hin
           exact Or.inl hin
-        · rw [if_neg hq] at hin
+        · rw [ite_eq_right hq] at hin
           rcases List.mem_append.mp hin with h | h
           · exact Or.inl h
           · exact Or.inr ⟨q, List.mem_cons_self .., (List.mem_singleton.mp h).symm⟩

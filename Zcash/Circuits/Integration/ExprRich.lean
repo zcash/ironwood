@@ -1,5 +1,9 @@
-import Zcash.Common.Expr
-import Clean.Halo2.Keygen.RichExpression
+module
+
+public import Zcash.Common.Expr
+public import Clean.Halo2.Keygen.RichExpression
+
+@[expose] public section
 
 /-!
 # The verifier `Expr` ↔ pinned `RichExpression` boundary
