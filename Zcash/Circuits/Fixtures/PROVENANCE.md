@@ -1,9 +1,9 @@
 # Fixture provenance
 
 The files in this directory are the empirical binding between the Lean circuit model
-(`Zcash/Circuits/Action/Circuit.lean` and the isolated Add/Mul chains) and the actual
-Rust halo2 circuit. They were dumped from the Rust circuits, **not** written by hand, and
-are consumed by the `CircuitCheck` build target (`Zcash/Circuits/Tests/TestVk*`). This file
+(`Zcash/Circuits/Action/Circuit.lean` and the isolated Add/Mul chains) and the actual Rust
+halo2 circuit. They were dumped from the Rust circuits, **not** written by hand, and are
+consumed by the `CircuitCheck` build target (`Zcash/Circuits/Tests/TestVk*`). This file
 records where each artifact comes from, how it is pinned, and how it is checked.
 
 ## Generator tooling
@@ -56,18 +56,18 @@ the ones that work.
 | Post-NU6.3 circuit | orchard 0.15.0 (`Circuit::synthesize` with `synthesize_cross_address_checks`) |
 
 At those two commits, the commands above reproduce all ten generated files in this
-directory byte for byte. The pins are single-sourced in the regeneration script. CI runs it
-([`.github/workflows/fixtures.yml`](../../../.github/workflows/fixtures.yml)) when a
+directory byte for byte. The pins are single-sourced in the regeneration script. CI runs
+it ([`.github/workflows/fixtures.yml`](../../../.github/workflows/fixtures.yml)) when a
 generated fixture, the script, or the workflow changes, and weekly.
 
 zcash/halo2#922 concerns the *separate* verifier-fingerprint exporter
 (`dump_vesta_lean_fixture` → `Zcash/Snark/Fixtures/`), not this pipeline.
 
 The regeneration does not run on every change. What guards the fixtures on every run is
-the pair of checks under [Content pinning](#content-pinning). One is the SHA-256 pin in `SHA256SUMS`, a
-CI `sha256sum -c` drift/tamper guard. The other is the `CircuitCheck` reconstruction
-(`TestVk*`), which asserts the projected Lean CS/layout equals the dumped bytes — a
-divergence on either side fails the build.
+the pair of checks under [Content pinning](#content-pinning). One is the SHA-256 pin in
+`SHA256SUMS`, a CI `sha256sum -c` drift/tamper guard. The other is the `CircuitCheck`
+reconstruction (`TestVk*`), which asserts the projected Lean CS/layout equals the dumped
+bytes — a divergence on either side fails the build.
 
 ## Content pinning
 
@@ -115,10 +115,10 @@ failure).
 selector-compression map, permutation σ, and fixed cells. The files are not hand-written
 and not from a reimplementation.
 
-**How the committed bytes relate to the published tooling.** The committed files were first
-taken from instrumented local checkouts, before the tooling was published, and the commits
-they were taken at were not recorded. That no longer matters for the bytes: the published
-harnesses reproduce every file exactly, at the commits under
+**How the committed bytes relate to the published tooling.** The committed files were
+first taken from instrumented local checkouts, before the tooling was published, and the
+commits they were taken at were not recorded. That no longer matters for the bytes: the
+published harnesses reproduce every file exactly, at the commits under
 [Source versions](#source-versions).
 
 **Independent corroboration.**
