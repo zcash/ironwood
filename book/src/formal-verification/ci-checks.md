@@ -11,11 +11,14 @@ here.
 CI builds with
 
 ```sh
-lake build --wfail Zcash FixtureCheck CircuitCheck MetaCheck SecurityCheck CensusCheck
+lake build --wfail --no-cache Zcash FixtureCheck CircuitCheck MetaCheck SecurityCheck CensusCheck
 ```
 
-The named targets are exactly the lakefile's default set, so `lake build --wfail`
-is equivalent. The `--wfail` treats warnings as errors. `sorry` elaborates with a
+The named targets are exactly the lakefile's default set, so
+`lake build --wfail --no-cache` is equivalent. The `--wfail` treats warnings as errors.
+The `--no-cache` stops Lake from trying to download a prebuilt archive of Clean. An
+archive does not exist for a pin between Clean's release tags, and Lake's warning that
+it is building from source would otherwise fail the build. `sorry` elaborates with a
 warning, so among other things this causes any use of `sorry` to fail CI even where
 no census entry reaches it.
 
