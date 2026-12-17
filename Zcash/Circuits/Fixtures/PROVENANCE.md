@@ -2,53 +2,69 @@
 
 The files in this directory are the empirical binding between the Lean circuit model
 (`Zcash/Circuits/Action/Circuit.lean` and the isolated Add/Mul chains) and the actual
-Rust halo2 circuit. They were dumped from instrumented Rust checkouts, **not** written
-by hand, and are consumed by the `CircuitCheck` build target
-(`Zcash/Circuits/Tests/TestVk*`). This file records where each artifact came from, how
-it is pinned, and what is — and is not — currently reproducible.
+Rust halo2 circuit. They were dumped from the Rust circuits, **not** written by hand, and
+are consumed by the `CircuitCheck` build target (`Zcash/Circuits/Tests/TestVk*`). This file
+records where each artifact comes from, how it is pinned, and what is — and is not —
+checked automatically.
 
 ## Generator tooling
 
-Two custom dump entry points, living in **sibling checkouts** of the Rust repositories
-(not in this repository):
+The dump tooling is published. A recorder in `halo2_proofs` hooks the real
+`Circuit::configure` and synthesis path. It captures the constraint system, the
+selector-compression map, the permutation, and the fixed cells. Two test harnesses render
+them in the formats of this directory.
 
-| Tool | Location (in the instrumented checkout) | Produces |
-|---|---|---|
-| `dump_lean` | `halo2_proofs::plonk::dump_lean` (a fork of github.com/zcash/halo2, halo2_proofs 0.3.2 era — not upstream `main`) | `CsFixture` / `LayoutFixture` dumps: `AddPre/AddPost/MulPre/MulPost.lean`, `AddLayout/MulLayout.lean`, `actionPost.json`, `action{,Base}Layout.json` |
-| `layout_dump` | `halo2_gadgets/src/ecc/chip/layout_dump.rs` (`dump_layout_add`, `dump_layout_mul`) and `dump_layout_action` (orchard checkout) | the `*SelMap.lean` selector-compression maps |
+| Source | Feature | Harness | Produces |
+|---|---|---|---|
+| [zcash/halo2#934](https://github.com/zcash/halo2/pull/934) (merged) | `unstable-circuit-fixtures` of `halo2_proofs` | `ecc::chip::layout_dump::dump_ironwood_fixtures` in `halo2_gadgets` | `AddLayout.lean`, `AddPost.lean`, `AddSelMap.lean`, `MulLayout.lean`, `MulPost.lean`, `MulSelMap.lean` |
+| [zcash/orchard#547](https://github.com/zcash/orchard/pull/547) (open) | `circuit-fixtures` of `orchard` | `circuit::layout_dump::dump_ironwood_action_fixtures` | `ActionSelMap.lean`, `actionPost.json`, `actionLayout.json`, `actionBaseLayout.json` |
 
-Example regeneration command (Add chain, from the instrumented halo2 checkout):
+Regeneration commands, each writing its files into `<dir>`:
 
 ```
-cargo test --release -p halo2_gadgets --lib ecc::chip::layout_dump::dump_layout_add -- --nocapture
+IRONWOOD_FIXTURE_OUT=<dir> cargo test --release -p halo2_gadgets --lib \
+  ecc::chip::layout_dump::dump_ironwood_fixtures -- --ignored --nocapture
 ```
 
-The isolated Mul chain uses `MulDumpCircuit` (`halo2_gadgets/src/ecc/chip/dump.rs`):
-one real variable-base scalar mul, `Value::unknown()` witnesses, `k = 11`, run through
-the `SimpleFloorPlanner` exactly as `keygen_vk` does.
+```
+IRONWOOD_ACTION_FIXTURE_OUT=<dir> cargo test --release -p orchard --lib \
+  circuit::layout_dump::dump_ironwood_action_fixtures --features circuit-fixtures \
+  -- --ignored --nocapture
+```
+
+The isolated Mul chain is one real variable-base scalar multiplication with
+`Value::unknown()` witnesses at `k = 11`, run through the `SimpleFloorPlanner` exactly as
+`keygen_vk` does. The Action harness captures two versions of the circuit:
+`OrchardCircuitVersion::PostNu6_3` for `ActionSelMap.lean`, `actionPost.json`, and
+`actionLayout.json`, and `OrchardCircuitVersion::FixedPostNu6_2` for
+`actionBaseLayout.json`.
+
+The header comments inside the generated Lean files name earlier entry points
+(`dump_layout_add`, `dump_layout_action`, "sibling-checkout"). The harnesses emit those
+headers verbatim, so that the output matches the committed bytes; the commands above are
+the ones that work.
 
 ## Source versions
 
 | Fact | Status |
 |---|---|
-| halo2_proofs version | 0.3.2 (github.com/zcash/halo2) — recorded in `Layout.lean` |
+| halo2 commit | `e3172f987a8e1274e678d7993b1c9061dd4408b0` of github.com/zcash/halo2, on its `main` |
+| orchard commit | `ffa2a50717e132c673cbf72b5ea3540c9996ac05`, on the branch of zcash/orchard#547, which pins halo2 at the commit above |
 | Pre-NU6.3 circuit | orchard 0.14.0 — the `actionBase` dump is byte-identical to the 0.14.0 circuit (`TestVkLayoutActionBase.lean`) |
 | Post-NU6.3 circuit | orchard 0.15.0 (`Circuit::synthesize` with `synthesize_cross_address_checks`) |
-| Instrumented halo2 / orchard commit hashes | Not pinned to a public commit. The `dump_lean` / `layout_dump` / `dump_layout_action` instrumentation is one-off tooling in local checkouts of halo2/orchard — it exists only to emit these fixtures for the VK-match tests, is not production code, and by decision is not being upstreamed to main. So there is no public commit to pin and no byte-for-byte regeneration from public sources. |
 
-Note that zcash/halo2#922 does **not** close this: it concerns the *separate*
-verifier-fingerprint exporter (`dump_vesta_lean_fixture` → `Zcash/Snark/Fixtures/`), not
-this circuit-VK dump pipeline.
+At those two commits, the commands above reproduce all ten generated files in this
+directory byte for byte. That was checked by hand, once; CI does not repeat it (see
+[Follow-ups](#follow-ups)).
 
-Because the dump instrumentation is intentionally unpublished, these fixtures are **not**
-reproducible from pinned public sources the way the `Zcash/Snark/Fixtures/` verifier
-fingerprint captures are (those regenerate in CI from pinned public sources —
-`.github/workflows/fixtures.yml`). What certifies them instead is the pair of guards under
-[Content pinning](#content-pinning): the SHA-256 pin in `SHA256SUMS` (a CI `sha256sum -c`
-drift/tamper guard) and the `CircuitCheck` reconstruction (`TestVk*`), which asserts the
-projected Lean CS/layout equals the dumped bytes — a divergence on either side fails the
-build. Making regeneration reproducible would mean upstreaming the dump behind a feature
-flag; there is no current plan to do that.
+zcash/halo2#922 concerns the *separate* verifier-fingerprint exporter
+(`dump_vesta_lean_fixture` → `Zcash/Snark/Fixtures/`), not this pipeline.
+
+Until a CI job regenerates these fixtures, what guards them on every run is the pair of
+checks under [Content pinning](#content-pinning). One is the SHA-256 pin in `SHA256SUMS`, a
+CI `sha256sum -c` drift/tamper guard. The other is the `CircuitCheck` reconstruction
+(`TestVk*`), which asserts the projected Lean CS/layout equals the dumped bytes — a
+divergence on either side fails the build.
 
 ## Content pinning
 
@@ -84,50 +100,45 @@ cannot be read by a test at all.
 
 **What the hash does and does not guarantee.** The pin guarantees the bytes have not
 drifted since the hash was recorded; it does **not** by itself certify the bytes were
-produced from the claimed circuit. That certification rests on the one-time generation
-event plus the `CircuitCheck` equality checks (the projected Lean CS must equal the
-dump — a divergence in either side surfaces as a build failure). Reproducing the bytes
-from public sources would need the dump instrumentation upstreamed, which is not planned
-(see [Source versions](#source-versions)).
+produced from the claimed circuit. That rests on the regeneration recorded under
+[Source versions](#source-versions), and on the `CircuitCheck` equality checks (the
+projected Lean CS must equal the dump — a divergence in either side surfaces as a build
+failure).
 
 ## What these dumps are, and what they are not
 
-**What they are.** The `Zcash/Circuits/Fixtures/` artifacts were produced by running
-instrumented checkouts of the actual `zcash/halo2` (halo2_proofs 0.3.2) and
-`zcash/orchard` code: the dump tooling (`halo2_proofs::plonk::dump_lean`,
-`layout_dump`) hooks the real `Circuit::configure` / `keygen_vk` path and serializes
-the real constraint system, selector-compression map, permutation σ, and fixed cells.
-They are not hand-written and not from a reimplementation. The post-NU6.3 circuit is
-now released in orchard 0.15.0, but these dumps were taken earlier, from an
-instrumented pre-release commit rather than from the 0.15.0 release — a commit that
-was never recorded (see *What's missing*).
+**What they are.** The recorder hooks the real `Circuit::configure` / `keygen_vk` path of
+`zcash/halo2` and `zcash/orchard` and serializes the real constraint system,
+selector-compression map, permutation σ, and fixed cells. The files are not hand-written
+and not from a reimplementation.
 
-**What's missing.** Any machine-checkable proof of that lineage. The instrumented
-forks were never published and their commit hashes never recorded, so the generation
-cannot currently be re-run to confirm the checked-in bytes correspond to orchard
-0.14.0 / 0.15.0 as claimed. Those claims exist only as prose in test docstrings.
-This file therefore marks the fork commits **UNKNOWN** rather than inventing pins.
+**How the committed bytes relate to the published tooling.** The committed files were first
+taken from instrumented local checkouts, before the tooling was published, and the commits
+they were taken at were not recorded. That no longer matters for the bytes: the published
+harnesses reproduce every file exactly, at the commits under
+[Source versions](#source-versions).
 
-**What limits the damage.** Two independent corroborations:
+**What is not checked automatically.** The regeneration. It was run by hand, and a change
+to a fixture, to the pins, or to the upstream harnesses would not re-run it.
+
+**Independent corroboration.**
 
 1. The Lean `configure` was ported by hand from the orchard source (with line-level
-   citations), and the projected constraint system matches the dump exactly — now
+   citations), and the projected constraint system matches the dump exactly —
    build-verified by the `CircuitCheck` target. A fabricated or drifted dump would
    have to coincidentally agree with an independent port of the real source across
    193 gate polynomials, all lookup arguments, the query layouts, ~3,000 ordered copy
    constraints, and ~17k fixed cells.
 2. The Lean gate definitions were separately diffed term-for-term against
-   halo2_gadgets / orchard source during review. Dump, port, and upstream source all
-   agree; the missing link is only the *reproducibility* of the dump.
+   halo2_gadgets / orchard source during review.
 
-**Follow-ups.**
+## Follow-ups
 
-- Publish the instrumented halo2/orchard branches (or upstream the dump tooling
-  behind a feature flag), record the exact commits here, and add a CI
-  job that regenerates the JSON fixtures from those pins and diffs them against the
-  checked-in bytes — the circuit-side analogue of what `fixtures.yml` already does
+- Add a CI job that regenerates these fixtures from the pinned commits and diffs them
+  against the checked-in bytes — the circuit-side analogue of what `fixtures.yml` does
   for the `Zcash/Snark/Fixtures/` verifier-fingerprint captures (see
-  `Zcash/Snark/Fixtures/PROVENANCE.md`).
+  `Zcash/Snark/Fixtures/PROVENANCE.md`). This is
+  [#207](https://github.com/zcash/ironwood/issues/207).
 - For the pre-NU6.3 circuit, a stronger check is available: verify the
   dumped constraint system against the actual mainnet Orchard verifying key — a
   fixed public artifact — tying the chain to the deployed network rather than to

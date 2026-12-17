@@ -83,11 +83,11 @@ and diffs each committed artifact. CI runs the full regeneration when a
 fixture-relevant path changes; on every other run, the manifest check above still
 binds the artifacts to their recorded digests.
 
-The circuit-side layout dumps have no regeneration pipeline: their generator is
-unpublished one-off instrumentation in local halo2/orchard checkouts
-(`Zcash/Circuits/Fixtures/PROVENANCE.md` records the lineage). This should not be
-confused with the *verifier-fingerprint* exporter above, which is published and
-pinned. Publishing the layout instrumentation is
+The circuit-side layout dumps have no regeneration pipeline in CI. Their generator
+is published, and reproduces them byte for byte when run by hand
+(`Zcash/Circuits/Fixtures/PROVENANCE.md` records the commits and commands). It is
+separate from the *verifier-fingerprint* exporter above. Regenerating the layout
+dumps in CI is
 [#207](https://github.com/zcash/ironwood/issues/207). CI instead pins the bytes of
 the layout dumps: `SHA256SUMS` must list exactly the committed dumps, each digest
 must match, and the `Stamp.lean` rendering of those pins —which carries a fixture
