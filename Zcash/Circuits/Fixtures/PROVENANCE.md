@@ -4,8 +4,7 @@ The files in this directory are the empirical binding between the Lean circuit m
 (`Zcash/Circuits/Action/Circuit.lean` and the isolated Add/Mul chains) and the actual
 Rust halo2 circuit. They were dumped from the Rust circuits, **not** written by hand, and
 are consumed by the `CircuitCheck` build target (`Zcash/Circuits/Tests/TestVk*`). This file
-records where each artifact comes from, how it is pinned, and what is — and is not —
-checked automatically.
+records where each artifact comes from, how it is pinned, and how it is checked.
 
 ## Generator tooling
 
@@ -19,7 +18,10 @@ them in the formats of this directory.
 | [zcash/halo2#934](https://github.com/zcash/halo2/pull/934) (merged) | `unstable-circuit-fixtures` of `halo2_proofs` | `ecc::chip::layout_dump::dump_ironwood_fixtures` in `halo2_gadgets` | `AddLayout.lean`, `AddPost.lean`, `AddSelMap.lean`, `MulLayout.lean`, `MulPost.lean`, `MulSelMap.lean` |
 | [zcash/orchard#547](https://github.com/zcash/orchard/pull/547) (open) | `circuit-fixtures` of `orchard` | `circuit::layout_dump::dump_ironwood_action_fixtures` | `ActionSelMap.lean`, `actionPost.json`, `actionLayout.json`, `actionBaseLayout.json` |
 
-Regeneration commands, each writing its files into `<dir>`:
+[`scripts/regenerate-circuit-fixtures.sh`](../../../scripts/regenerate-circuit-fixtures.sh)
+checks out both sources at the commits under [Source versions](#source-versions), runs the
+two harnesses, and diffs every generated file against the committed one. The commands it
+runs, each writing its files into `<dir>`:
 
 ```
 IRONWOOD_FIXTURE_OUT=<dir> cargo test --release -p halo2_gadgets --lib \
@@ -54,14 +56,15 @@ the ones that work.
 | Post-NU6.3 circuit | orchard 0.15.0 (`Circuit::synthesize` with `synthesize_cross_address_checks`) |
 
 At those two commits, the commands above reproduce all ten generated files in this
-directory byte for byte. That was checked by hand, once; CI does not repeat it (see
-[Follow-ups](#follow-ups)).
+directory byte for byte. The pins are single-sourced in the regeneration script. CI runs it
+([`.github/workflows/fixtures.yml`](../../../.github/workflows/fixtures.yml)) when a
+generated fixture, the script, or the workflow changes, and weekly.
 
 zcash/halo2#922 concerns the *separate* verifier-fingerprint exporter
 (`dump_vesta_lean_fixture` → `Zcash/Snark/Fixtures/`), not this pipeline.
 
-Until a CI job regenerates these fixtures, what guards them on every run is the pair of
-checks under [Content pinning](#content-pinning). One is the SHA-256 pin in `SHA256SUMS`, a
+The regeneration does not run on every change. What guards the fixtures on every run is
+the pair of checks under [Content pinning](#content-pinning). One is the SHA-256 pin in `SHA256SUMS`, a
 CI `sha256sum -c` drift/tamper guard. The other is the `CircuitCheck` reconstruction
 (`TestVk*`), which asserts the projected Lean CS/layout equals the dumped bytes — a
 divergence on either side fails the build.
@@ -118,9 +121,6 @@ they were taken at were not recorded. That no longer matters for the bytes: the 
 harnesses reproduce every file exactly, at the commits under
 [Source versions](#source-versions).
 
-**What is not checked automatically.** The regeneration. It was run by hand, and a change
-to a fixture, to the pins, or to the upstream harnesses would not re-run it.
-
 **Independent corroboration.**
 
 1. The Lean `configure` was ported by hand from the orchard source (with line-level
@@ -134,11 +134,8 @@ to a fixture, to the pins, or to the upstream harnesses would not re-run it.
 
 ## Follow-ups
 
-- Add a CI job that regenerates these fixtures from the pinned commits and diffs them
-  against the checked-in bytes — the circuit-side analogue of what `fixtures.yml` does
-  for the `Zcash/Snark/Fixtures/` verifier-fingerprint captures (see
-  `Zcash/Snark/Fixtures/PROVENANCE.md`). This is
-  [#207](https://github.com/zcash/ironwood/issues/207).
+- Move the orchard pin to a commit on orchard's `main` once zcash/orchard#547 is merged.
+  Until then the pin is a commit on that pull request's branch, fetched by its SHA.
 - For the pre-NU6.3 circuit, a stronger check is available: verify the
   dumped constraint system against the actual mainnet Orchard verifying key — a
   fixed public artifact — tying the chain to the deployed network rather than to

@@ -23,6 +23,10 @@ name: Fixtures
 # pipeline; these draft follow-ups add direct proof-byte export, pinned-key preimage
 # export, and deployed decoder checks. All four families -- honest pair included --
 # regenerate from those exact snapshots.
+#
+# The same job regenerates the circuit fixtures under `Zcash/Circuits/Fixtures/` -- the
+# Add/Mul and Action dumps -- by running `scripts/regenerate-circuit-fixtures.sh`, whose
+# pins are zcash/halo2 main after zcash/halo2#934 and a snapshot of zcash/orchard#547.
 
 # Always triggers, so the `Fixtures CI` gate always reports (a workflow skipped by
 # `on.paths` would leave a required check pending). The heavy regeneration is instead
@@ -77,6 +81,11 @@ jobs:
       # recorded provenance on every run, not only when a full regeneration executes.
       - name: Check the fixture provenance manifest
         run: ./scripts/check_fixture_manifest.sh
+      # The circuit-side counterpart of the first guard: the committed generated circuit
+      # fixtures (every JSON dump, and every Lean file with a generator's header) must equal
+      # the pinned list in the circuit regeneration script.
+      - name: Check the committed circuit-fixture set against the pinned list
+        run: ./scripts/regenerate-circuit-fixtures.sh --check-set
       # Regeneration is expensive (real k=11 Orchard proofs + verifier runs), so only run
       # it when a committed capture artifact or the pins change.
       #
@@ -102,6 +111,15 @@ jobs:
               - 'Zcash/Snark/Fixtures/MultiAction/Random/Fixture.lean'
               - 'Zcash/Snark/Fixtures/MultiAction/Random/proof-bytes.hex'
               - 'scripts/regenerate-fingerprint-fixtures.sh'
+              - 'Zcash/Circuits/Fixtures/*.json'
+              - 'Zcash/Circuits/Fixtures/AddLayout.lean'
+              - 'Zcash/Circuits/Fixtures/AddPost.lean'
+              - 'Zcash/Circuits/Fixtures/AddSelMap.lean'
+              - 'Zcash/Circuits/Fixtures/MulLayout.lean'
+              - 'Zcash/Circuits/Fixtures/MulPost.lean'
+              - 'Zcash/Circuits/Fixtures/MulSelMap.lean'
+              - 'Zcash/Circuits/Fixtures/ActionSelMap.lean'
+              - 'scripts/regenerate-circuit-fixtures.sh'
               - '.github/workflows/fixtures.yml'
 
   verify:
@@ -123,6 +141,13 @@ jobs:
       # when the path filter above fires.
       - name: Regenerate every fixture family from the pinned upstream snapshots
         run: ./scripts/regenerate-fingerprint-fixtures.sh
+      # The circuit fixtures under `Zcash/Circuits/Fixtures/`: the script checks out pinned
+      # Halo2 and Orchard commits (zcash/halo2#934, zcash/orchard#547), runs the two dump
+      # harnesses, and diffs all ten generated files byte-for-byte. Its pins differ from the
+      # step above, so it compiles its own trees; the harnesses only synthesize, with no
+      # proving.
+      - name: Regenerate the circuit fixtures from the pinned upstream snapshots
+        run: ./scripts/regenerate-circuit-fixtures.sh
 
   fixtures-ci:
     # The single stable check to mark as a required status check. It always runs, so it
