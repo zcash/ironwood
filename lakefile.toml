@@ -10,8 +10,8 @@ autoImplicit = false
 [[require]]
 name = "Clean"
 git = "https://github.com/Verified-zkEVM/clean"
-# The head of Clean's `ironwood` branch (Verified-zkEVM/clean#527).
-rev = "6d830ab1d322a5daa51c26c9c379523d26dca7bd"
+# Clean main, at the merge of Verified-zkEVM/clean#535.
+rev = "5555f218821b9c0555d63a8710a03141282a87de"
 
 [[require]]
 name = "CompElliptic"
