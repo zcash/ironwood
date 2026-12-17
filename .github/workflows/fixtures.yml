@@ -26,7 +26,7 @@ name: Fixtures
 #
 # The same job regenerates the circuit fixtures under `Zcash/Circuits/Fixtures/` -- the
 # Add/Mul and Action dumps -- by running `scripts/regenerate-circuit-fixtures.sh`, whose
-# pins are zcash/halo2 main after zcash/halo2#934 and a snapshot of zcash/orchard#547.
+# pins are the Halo2 release with zcash/halo2#934 and Orchard's main with zcash/orchard#547.
 
 # Always triggers, so the `Fixtures CI` gate always reports (a workflow skipped by
 # `on.paths` would leave a required check pending). The heavy regeneration is instead

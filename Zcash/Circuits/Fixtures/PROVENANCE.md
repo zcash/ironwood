@@ -16,7 +16,7 @@ them in the formats of this directory.
 | Source | Feature | Harness | Produces |
 |---|---|---|---|
 | [zcash/halo2#934](https://github.com/zcash/halo2/pull/934) (merged) | `unstable-circuit-fixtures` of `halo2_proofs` | `ecc::chip::layout_dump::dump_ironwood_fixtures` in `halo2_gadgets` | `AddLayout.lean`, `AddPost.lean`, `AddSelMap.lean`, `MulLayout.lean`, `MulPost.lean`, `MulSelMap.lean` |
-| [zcash/orchard#547](https://github.com/zcash/orchard/pull/547) (open) | `circuit-fixtures` of `orchard` | `circuit::layout_dump::dump_ironwood_action_fixtures` | `ActionSelMap.lean`, `actionPost.json`, `actionLayout.json`, `actionBaseLayout.json` |
+| [zcash/orchard#547](https://github.com/zcash/orchard/pull/547) (merged) | `circuit-fixtures` of `orchard` | `circuit::layout_dump::dump_ironwood_action_fixtures` | `ActionSelMap.lean`, `actionPost.json`, `actionLayout.json`, `actionBaseLayout.json` |
 
 [`scripts/regenerate-circuit-fixtures.sh`](../../../scripts/regenerate-circuit-fixtures.sh)
 checks out both sources at the commits under [Source versions](#source-versions), runs the
@@ -50,8 +50,8 @@ the ones that work.
 
 | Fact | Status |
 |---|---|
-| halo2 commit | `e3172f987a8e1274e678d7993b1c9061dd4408b0` of github.com/zcash/halo2, on its `main` |
-| orchard commit | `ffa2a50717e132c673cbf72b5ea3540c9996ac05`, on the branch of zcash/orchard#547, which pins halo2 at the commit above |
+| halo2 commit | `31bae80e65763594e455101911f3fc3f7da4ed21` of github.com/zcash/halo2, tagged `halo2_proofs-0.4.0` and `halo2_gadgets-0.6.0` |
+| orchard commit | `a8a1880230faa6c4ce45b6149fe7f9fa0085aced` of github.com/zcash/orchard, on its `main`, which depends on those two releases |
 | Pre-NU6.3 circuit | orchard 0.14.0 — the `actionBase` dump is byte-identical to the 0.14.0 circuit (`TestVkLayoutActionBase.lean`) |
 | Post-NU6.3 circuit | orchard 0.15.0 (`Circuit::synthesize` with `synthesize_cross_address_checks`) |
 
@@ -134,8 +134,6 @@ published harnesses reproduce every file exactly, at the commits under
 
 ## Follow-ups
 
-- Move the orchard pin to a commit on orchard's `main` once zcash/orchard#547 is merged.
-  Until then the pin is a commit on that pull request's branch, fetched by its SHA.
 - For the pre-NU6.3 circuit, a stronger check is available: verify the
   dumped constraint system against the actual mainnet Orchard verifying key — a
   fixed public artifact — tying the chain to the deployed network rather than to

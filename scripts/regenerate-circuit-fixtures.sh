@@ -2,11 +2,12 @@
 # Regenerate the circuit fixtures under Zcash/Circuits/Fixtures/ from pinned upstream commits,
 # and diff the results against the committed files.
 #
-# The six Add/Mul files come from the harness in halo2_gadgets (zcash/halo2#934, merged). The
-# four Action files come from the harness in orchard (zcash/orchard#547). Both commits are
-# fetched through the canonical zcash repositories, and Orchard's Cargo.lock entries for
-# halo2_proofs and halo2_gadgets are asserted to resolve exactly the Halo 2 commit pinned
-# here. Every Cargo invocation runs --locked. CI runs this script (fixtures.yml).
+# The six Add/Mul files come from the harness in halo2_gadgets (zcash/halo2#934). The four
+# Action files come from the harness in orchard (zcash/orchard#547). Both commits are fetched
+# through the canonical zcash repositories. The Halo 2 commit is a release, and Orchard's
+# Cargo.lock entries for halo2_proofs and halo2_gadgets are asserted to resolve that
+# release's versions from crates.io. Every Cargo invocation runs --locked. CI runs this
+# script (fixtures.yml).
 #
 # Sources are cloned from the canonical public repositories; set HALO2_SRC or ORCHARD_SRC to
 # a local checkout that contains the pinned commit to clone from that instead. Set
@@ -20,13 +21,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Exact reviewed snapshots. The SHAs, not movable branch or pull-request heads, are the
+# Exact reviewed snapshots. The SHAs, not movable branch heads or tags, are the
 # reproducibility pins.
-HALO2_COMMIT=e3172f987a8e1274e678d7993b1c9061dd4408b0 # zcash/halo2 main, after zcash/halo2#934
-HALO2_CANONICAL_URL=https://github.com/zcash/halo2
-HALO2_URL=${HALO2_SRC:-$HALO2_CANONICAL_URL.git}
-ORCHARD_COMMIT=ffa2a50717e132c673cbf72b5ea3540c9996ac05 # zcash/orchard#547
-ORCHARD_PR=547
+HALO2_COMMIT=31bae80e65763594e455101911f3fc3f7da4ed21 # tags halo2_proofs-0.4.0, halo2_gadgets-0.6.0
+HALO2_URL=${HALO2_SRC:-https://github.com/zcash/halo2.git}
+ORCHARD_COMMIT=a8a1880230faa6c4ce45b6149fe7f9fa0085aced # zcash/orchard main, the merge of #547
 ORCHARD_URL=${ORCHARD_SRC:-https://github.com/zcash/orchard.git}
 
 FIXTURE_DIR=Zcash/Circuits/Fixtures
@@ -90,9 +89,9 @@ fi
 
 # Clone (or reuse) a source tree and force it to exactly the pinned commit. `git clean`
 # keeps target/ so a reused REGEN_WORK_DIR stays warm.
-#   prepare NAME URL COMMIT [PULL_REQUEST]
+#   prepare NAME URL COMMIT
 prepare() {
-  local name=$1 url=$2 commit=$3 pull_request=${4:-}
+  local name=$1 url=$2 commit=$3
   local dest="$WORK_DIR/$name"
   # The checkout slot must be a directory the work dir owns: a symlink here would aim the
   # hard reset and clean below at whatever it points to.
@@ -104,13 +103,12 @@ prepare() {
     echo "Cloning $name from $url"
     git clone --quiet "$url" "$dest"
   fi
-  if [[ -n "$pull_request" ]] && ! git -C "$dest" cat-file -e "${commit}^{commit}" 2>/dev/null; then
-    # GitHub exposes fork-backed pull requests through this repository-owned ref.
-    git -C "$dest" fetch --quiet origin "refs/pull/$pull_request/head"
+  if ! git -C "$dest" cat-file -e "${commit}^{commit}" 2>/dev/null; then
+    # A reused checkout may predate the pin.
+    git -C "$dest" fetch --quiet origin || true
   fi
   if ! git -C "$dest" cat-file -e "${commit}^{commit}" 2>/dev/null; then
-    # A pull-request ref is movable. GitHub serves any pushed commit by full SHA, so fetch
-    # the pin itself before giving up.
+    # GitHub serves any pushed commit by full SHA, so fetch the pin itself before giving up.
     git -C "$dest" fetch --quiet origin "$commit" || true
   fi
   if ! git -C "$dest" cat-file -e "${commit}^{commit}" 2>/dev/null; then
@@ -132,21 +130,24 @@ prepare() {
 }
 
 prepare halo2 "$HALO2_URL" "$HALO2_COMMIT"
-prepare orchard "$ORCHARD_URL" "$ORCHARD_COMMIT" "$ORCHARD_PR"
+prepare orchard "$ORCHARD_URL" "$ORCHARD_COMMIT"
 
-# Orchard pins its Halo 2 dependencies through the canonical zcash/halo2 URL. Assert that
-# its lockfile resolves exactly the commit pinned above, so that both harnesses run against
-# the same recorder.
-halo2_source="git+$HALO2_CANONICAL_URL?rev=$HALO2_COMMIT#$HALO2_COMMIT"
+# Orchard depends on released Halo 2 crates. Assert that its lockfile resolves, from
+# crates.io, exactly the versions that the pinned Halo 2 commit declares, so that both
+# harnesses run against the same recorder.
 for crate in halo2_proofs halo2_gadgets; do
-  lock_source=$(grep -A2 "^name = \"$crate\"\$" "$WORK_DIR/orchard/Cargo.lock" | grep '^source = ' || true)
-  if [[ "$lock_source" != "source = \"$halo2_source\"" ]]; then
-    echo "VIOLATION: Orchard's lockfile does not resolve $crate at the pinned Halo 2 commit:" >&2
-    echo "$lock_source" >&2
+  version=$(grep -m1 '^version = ' "$WORK_DIR/halo2/$crate/Cargo.toml")
+  lock_entry=$(grep -A2 "^name = \"$crate\"\$" "$WORK_DIR/orchard/Cargo.lock")
+  expected_entry="name = \"$crate\"
+$version
+source = \"registry+https://github.com/rust-lang/crates.io-index\""
+  if [[ "$lock_entry" != "$expected_entry" ]]; then
+    echo "VIOLATION: Orchard's lockfile does not resolve $crate at the pinned Halo 2 release:" >&2
+    echo "$lock_entry" >&2
     exit 1
   fi
+  echo "Orchard's Cargo.lock resolves $crate at the pinned release (${version#version = })."
 done
-echo "Orchard's Cargo.lock resolves Halo 2 at $HALO2_COMMIT through the canonical URL."
 
 # Each checkout pins its own toolchain in rust-toolchain.toml; `rustup toolchain install`
 # with no argument installs it.
