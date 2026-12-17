@@ -182,17 +182,17 @@ history are recorded in
 [#66](https://github.com/zcash/ironwood/issues/66). Neither claims to discharge the universal
 Rust-refinement assumption, which remains the explicit deployment boundary named above.
 
-**The circuit-side layout fixtures are pinned, not regenerated.** The CS and layout dumps behind
-`CircuitCheck`'s `TestVk*` comparisons (`Zcash/Circuits/Fixtures/*.json`) were emitted by one-off
-instrumentation of halo2/orchard that was never published, so unlike the verifier-fingerprint
-captures they have no regenerate-and-diff pipeline: CI pins their bytes (`SHA256SUMS`, with a
-set-equality check so an unpinned dump cannot be added), and those pins live in the same
-repository they guard. Independent anchoring exists at verifying-key granularity —
-`Keygen/Certificate.lean` checks the key derived from the ported circuit against the
-upstream-regenerated capture — but the row-level layout content below the key, and the
-base-circuit dump (`actionBaseLayout.json`), which has no capture-side anchor at all, rest on the
-pinned bytes plus review. Lineage, and the follow-up to regenerate these from released sources,
-are recorded in `Zcash/Circuits/Fixtures/PROVENANCE.md`.
+**The circuit-side layout fixtures are pinned, and regenerated in CI.** The CS and layout dumps
+behind `CircuitCheck`'s `TestVk*` comparisons (`Zcash/Circuits/Fixtures/*.json`) are emitted by
+instrumentation of halo2 and orchard. It is published
+([zcash/halo2#934](https://github.com/zcash/halo2/pull/934),
+[zcash/orchard#547](https://github.com/zcash/orchard/pull/547)), and the dumps regenerate from it
+byte for byte. Like the verifier-fingerprint captures, they have a regenerate-and-diff pipeline
+(`scripts/regenerate-circuit-fixtures.sh`), which CI runs when a fixture or a pin changes. On every
+run, CI also pins their bytes (`SHA256SUMS`, with a set-equality check so an unpinned dump cannot be
+added). A second anchor exists at verifying-key granularity: `Keygen/Certificate.lean` checks the
+key derived from the ported circuit against the upstream-regenerated capture. The commits and
+commands are recorded in `Zcash/Circuits/Fixtures/PROVENANCE.md`.
 
 ## Modelling boundaries
 
