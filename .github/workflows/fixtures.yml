@@ -135,10 +135,10 @@ jobs:
         with:
           persist-credentials: false
       # The script checks out pinned Orchard and Halo2 PR snapshots through canonical URLs,
-      # installs Orchard's pinned toolchain (`rustup show` against its `rust-toolchain.toml`),
-      # regenerates all four families plus the proof-byte siblings, and diffs every committed
-      # artifact byte-for-byte, exiting non-zero on any mismatch. Uncached: the job only runs
-      # when the path filter above fires.
+      # installs Orchard's pinned toolchain (`rustup toolchain install` against its
+      # `rust-toolchain.toml`), regenerates all four families plus the proof-byte siblings,
+      # and diffs every committed artifact byte-for-byte, exiting non-zero on any mismatch.
+      # Uncached: the job only runs when the path filter above fires.
       - name: Regenerate every fixture family from the pinned upstream snapshots
         run: ./scripts/regenerate-fingerprint-fixtures.sh
       # The circuit fixtures under `Zcash/Circuits/Fixtures/`: the script checks out pinned

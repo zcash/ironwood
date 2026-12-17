@@ -179,7 +179,7 @@ echo "Cargo.lock resolves zcash/halo2#$HALO2_PR commit $HALO2_COMMIT through the
 # three-action match-only driver; it runs here but its output is not ingested, so only the four
 # committed families below are diffed.
 if command -v rustup >/dev/null 2>&1; then
-  (cd "$WORK_DIR/orchard" && rustup show >/dev/null)
+  (cd "$WORK_DIR/orchard" && rustup toolchain install)
 fi
 mkdir -p "$WORK_DIR/out"
 (

@@ -148,18 +148,19 @@ for crate in halo2_proofs halo2_gadgets; do
 done
 echo "Orchard's Cargo.lock resolves Halo 2 at $HALO2_COMMIT through the canonical URL."
 
-# Each checkout pins its own toolchain in rust-toolchain.toml; `rustup show` installs it.
+# Each checkout pins its own toolchain in rust-toolchain.toml; `rustup toolchain install`
+# with no argument installs it.
 mkdir -p "$WORK_DIR/out"
 (
   cd "$WORK_DIR/halo2"
-  if command -v rustup >/dev/null 2>&1; then rustup show >/dev/null; fi
+  if command -v rustup >/dev/null 2>&1; then rustup toolchain install; fi
   IRONWOOD_FIXTURE_OUT="$WORK_DIR/out" \
     cargo test --locked --release -p halo2_gadgets --lib \
     ecc::chip::layout_dump::dump_ironwood_fixtures -- --ignored --nocapture
 )
 (
   cd "$WORK_DIR/orchard"
-  if command -v rustup >/dev/null 2>&1; then rustup show >/dev/null; fi
+  if command -v rustup >/dev/null 2>&1; then rustup toolchain install; fi
   IRONWOOD_ACTION_FIXTURE_OUT="$WORK_DIR/out" \
     cargo test --locked --release -p orchard --lib --features circuit-fixtures \
     circuit::layout_dump::dump_ironwood_action_fixtures -- --ignored --nocapture
