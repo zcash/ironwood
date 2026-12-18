@@ -116,20 +116,43 @@ def wordLE (bs : List UInt8) : UInt64 :=
 
 /-- Read a 128-byte block as sixteen little-endian words; a short block is zero-padded. -/
 def loadBlock (bs : List UInt8) : Vector UInt64 16 :=
-  Vector.ofFn fun i : Fin 16 => wordLE ((bs.drop (8 * i.val)).take 8)
+  Vector.ofFn fun i : Fin 16 => wordLE (bs.drop (8 * i.val))
+
+/-- Loading directly from the remaining message never reads into the next block. -/
+theorem loadBlock_take (bs : List UInt8) : loadBlock (bs.take 128) = loadBlock bs := by
+  unfold loadBlock
+  congr 1
+  funext i
+  unfold wordLE
+  rw [List.drop_take, List.take_take, Nat.min_eq_left (by omega)]
 
 /-- Compress the remaining message `rest` into `h`, `counter` bytes having been compressed already.
 Every block but the last is full and not final; the last block — the whole of a message of at most
 128 bytes, the empty message included — is zero-padded and flagged final with the total byte count
-(RFC 7693 §3.3). -/
+(RFC 7693 §3.3). Look ahead one block and reuse the suffix: measuring its length at each step
+would be quadratic. Only the final block needs a byte count. -/
 def hashBlocks (h : Vector UInt64 8) (counter : ℕ) (rest : List UInt8) : Vector UInt64 8 :=
-  if rest.length ≤ 128 then
+  let tail := rest.drop 128
+  if tail.isEmpty then
     compress h (loadBlock rest) (counter + rest.length) true
   else
-    hashBlocks (compress h (loadBlock (rest.take 128)) (counter + 128) false)
-      (counter + 128) (rest.drop 128)
+    hashBlocks (compress h (loadBlock rest) (counter + 128) false) (counter + 128) tail
 termination_by rest.length
-decreasing_by simp only [List.length_drop]; omega
+decreasing_by
+  simp +zetaDelta only [List.isEmpty_iff, List.drop_eq_nil_iff, List.length_drop] at *
+  omega
+
+/-- The linear traversal satisfies the original length-based block recurrence, including when
+the final block is exactly full. -/
+theorem hashBlocks_eq (h : Vector UInt64 8) (counter : ℕ) (rest : List UInt8) :
+    hashBlocks h counter rest =
+      if rest.length ≤ 128 then
+        compress h (loadBlock rest) (counter + rest.length) true
+      else
+        hashBlocks (compress h (loadBlock (rest.take 128)) (counter + 128) false)
+          (counter + 128) (rest.drop 128) := by
+  rw [hashBlocks]
+  simp only [List.isEmpty_iff, List.drop_eq_nil_iff, loadBlock_take]
 
 /-- The initial state for an unkeyed sequential hash of `outLen` output bytes with the 16-byte
 personalization `personal`: `IV` xor the parameter block, whose first word packs the digest length,
@@ -158,12 +181,12 @@ def halo2Personal : Vector UInt8 16 :=
 
 /-! ## Known answers
 
-The RFC 7693 Appendix A vector (`"abc"`, unkeyed, 64 bytes), and five digests of the halo2
+The RFC 7693 Appendix A vector (`"abc"`, unkeyed, 64 bytes), and six digests of the halo2
 personalization computed by Python's `hashlib.blake2b(msg, digest_size=64,
-person=b"Halo2-Transcript")`. The five cover the padding boundaries: the empty message, one byte,
-exactly one block, one block plus one byte, and three blocks with a partial tail.
+person=b"Halo2-Transcript")`. They cover the padding boundaries: the empty message, one byte,
+exactly one block, one block plus one byte, exactly two blocks, and three blocks with a partial tail.
 
-All six are checked by the kernel (`decide +kernel`, under a second per block), so they add
+All seven are checked by the kernel (`decide +kernel`, under a second per block), so they add
 nothing to the trusted base. These are regression tests, not trust elements: nothing downstream
 depends on them. -/
 
@@ -209,6 +232,14 @@ example : (digest64 halo2Personal (countingBytes 129)).toList =
      0x46, 0xb7, 0x5b, 0xbc, 0xe7, 0x72, 0x85, 0x2c, 0xd8, 0x7e, 0x2f, 0xbd,
      0x0a, 0x53, 0x83, 0x40, 0x38, 0x32, 0xd5, 0x85, 0x8e, 0xc6, 0x31, 0x41,
      0x49, 0xeb, 0x5c, 0x91] := by decide +kernel
+
+example : (digest64 halo2Personal (countingBytes 256)).toList =
+    [0xb2, 0x19, 0x8b, 0xd3, 0xf2, 0xf4, 0x26, 0x7b, 0xde, 0x71, 0x4d,
+     0x40, 0x8b, 0x84, 0x55, 0xfc, 0x4d, 0x52, 0x6c, 0x78, 0xa5, 0x4f,
+     0xa4, 0xef, 0x74, 0xa7, 0x0f, 0x8e, 0x1a, 0xb1, 0x5f, 0x91, 0xad,
+     0xf6, 0xce, 0xb2, 0xcf, 0x30, 0xd0, 0xf6, 0x37, 0xa8, 0xda, 0x61,
+     0x4d, 0x0a, 0x38, 0x0f, 0xe4, 0xd9, 0x15, 0xd0, 0x8b, 0xf4, 0x54,
+     0x47, 0x78, 0xa3, 0x1b, 0xb9, 0x9e, 0xde, 0x11, 0xf7] := by decide +kernel
 
 example : (digest64 halo2Personal (countingBytes 300)).toList =
     [0x17, 0x22, 0xcf, 0xfd, 0x15, 0xb7, 0x8c, 0x07, 0x3f, 0xaa, 0x6f, 0xa5,
